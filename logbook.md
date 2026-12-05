@@ -680,3 +680,14 @@ Order inside a pair (counterbalanced): in kinds 2 and 3 the step run goes first 
 - `tools/m4a-isolation2.sh [--dry-run] [prefix]`: the 30-run schedule of rule 2 (k = 1..5: null, sham, plain; step first for k = 1, 3, 5 in the sham and plain pairs; names `<prefix>_<kind>_<k>_r1/_r2`, suffix `b` on the repeat), test (b) setup, invalid pairs renamed `DESCARTADA_<run>` and repeated once, `<prefix>_pairs.txt` and the verdict copied to `data/manifests/`. `--dry-run` lists the 30 runs and runs nothing. The run function is a copy of the one in `tools/m4a-isolation.sh` (left unchanged so rule-1 data stay reproducible) with the extra `sham` mode.
 - `tools/m4a-stats.py isolation2 <results> <pairs.txt>`: SD_null (n − 1) of Δ_null = second − first, limit 2·SD_null/√5, primary |mean(step − sham)| for p50 and p99, secondary step − plain and sham − plain with order splits (for sham − plain the split is by the order of the sham pair). Checked **mechanically** on a made-up pairing of the 20 rule-1 runs (not a result, no meaning); it ran end to end and handled empty order groups.
 - Start (owner, quiet host, about 135 min): `nohup tools/m4a-isolation2.sh > results/m4a-isolation2.log 2>&1 &`. `results/m4a_step2_rule2_tools_check_down/` holds only stack logs of the live check.
+
+## 2026-12-05 — M4a step 2, rule 2 result: NOT ISOLATED under rule 2 (p50 passes, p99 fails by 0.004 ms)
+Run: `tools/m4a-isolation2.sh`, finished 2026-12-05 10:41 -03. 15 pairs, 30 runs, all `instrument_valid=1`, no pair repeated, no `DESCARTADA_*`. Window [32, 60) s, test (b) setup. Output: `data/manifests/m4a_iso2_2026-12-05_verdict.txt` and `_pairs.txt`. Rule applied as written (both metrics must pass).
+
+| Metric | SD_null | limit 2·SD/√5 | mean Δ null (order effect) | mean(step − sham) | Result |
+|---|---|---|---|---|---|
+| p50 (ms) | 0.1296 | 0.1159 | −0.0607 | −0.0708 | pass |
+| p99 (ms) | 0.2050 | 0.1834 | +0.0109 | −0.1874 | **FAIL** (exceeds by 0.0040 ms) |
+
+Δ null (second − first), p50: −0.219, +0.114, −0.086, +0.018, −0.131; p99: +0.074, +0.127, −0.175, +0.255, −0.227. Step − sham, p50: −0.078, +0.037, −0.106, −0.153, −0.053; p99: −0.040, −0.247, −0.330, −0.346, +0.026. Secondary (no verdict): step − plain mean p50 −0.0610, p99 −0.0763; sham − plain mean p50 −0.0060, p99 +0.0732.
+**Facts only.** (1) Verdict under rule 2: NOT ISOLATED, because p99 fails; it is recorded as is. (2) The p99 failure is 2% over the limit, and the step run has the **lower** p99 in 4 of 5 pairs (as in rule 1, the sign is negative, not a rise of A's delay). (3) SD_null of p50 here (0.130 ms) is 14 times the single-run SD of the K = 1 regression (0.0093 ms), so rule 1's limit was far below the pair scatter of this session, consistent with the rule-1 error logged on 2026-12-05. (4) The limit comes from five null values, so it is itself uncertain (said in the rule). No conclusion about the cause is drawn here.

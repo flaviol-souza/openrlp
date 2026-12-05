@@ -1,0 +1,52 @@
+date=2026-12-05T09:32:08-03:00
+uptime= 09:32:08 up 1 day, 16:40,  1 user,  load average: 0,93, 0,92, 0,91
+git_commit=162ebefb9667a6f29e43d8e28eb4874adc44919d
+git_dirty=7
+kernel=6.8.0-149-generic
+image_free5gc-compose-drone=sha256:25de1fdcf27260dbd59c6a2325eae2e163a93e460107bc401e826affe62e4e7a
+image_free5gc-compose-gcs=sha256:8cfed7abb855f28a9aa314a7cc917cd2a9771c85c04da745b9c6b33be37603f1
+--- C2 telemetry profile (drone)
+profile=waypoints file=/tools/telemetry/waypoints.txt sha256=c2211e231b60bc0a8a34faf64bd18051232fe268c301289524d85edd91f27a1d
+stream HEARTBEAT 1Hz
+stream GLOBAL_POSITION_INT 1Hz
+stream SYS_STATUS 1Hz
+--- testbed containers (id, cpuset)
+c2_cpuset_net=none c2_cpuset_sim=none
+testbed_container=cc617f03c5ebbf7beafc5b361d2515a03014b5d18dfb5f694c0c07e978adad49 /gcs cpuset=
+testbed_container=37ffdb6917506d1c8dbbfb3358b761ddd803ead7646978f79c7ac49faedc1db0 /drone cpuset=
+testbed_container=e67829f2f1847f6e67f6f3516ba5ac6d21f0b97c58aadb8c8438404d68de4822 /cell cpuset=
+testbed_container=2846da58f394f5a149742080b02d9bd18ad653e0e1060782b890ce5adecec6ca /ue cpuset=
+testbed_container=3e12169bbaef2c3948554a85feb0e4acd5cb7b4b100512a40e766d48683cbe57 /chf cpuset=
+testbed_container=c47d1da8d79ceacda25d9dfd3e561ee0747d104b2390678047b15295adc77253 /ueransim cpuset=
+testbed_container=922654de6338540f6685b39dc93b3e6e5bfce5e63b51fb2da7c965bfcb9e42c9 /udr cpuset=
+testbed_container=56bf6ac499a62551ee698b4efb432ac5efdabc579029e8f84deebdbe7ebed9a9 /ausf cpuset=
+testbed_container=dd8bf0864b77cb18e0f2bfa2f1d1bc6a81590bed9309dbd90eeb1581e7223ca2 /smf cpuset=
+testbed_container=a5acf871fb0c8640feb11f450257225655f619bddd632830fd0b0c55cad8abf0 /pcf cpuset=
+testbed_container=fbf5c70387cc2fbe83bfbca399ff1c14b79ed338260d133bea7fa1d55aa6ee93 /webui cpuset=
+testbed_container=91d4635e881de8c65e959ea8a82e7f71df2b397e71e3f357b74c82fc2b42ae66 /udm cpuset=
+testbed_container=03b6b8a62084ec1018e585d3e66df877160b153806e142a07f4fdd69e1d293d6 /nssf cpuset=
+testbed_container=9dbf5b0e476964f346a249dde368b4dc1475b03fbe7b337786972ee5671284f1 /amf cpuset=
+testbed_container=599b1f72017e4fb0196bda2979035b81273ffb0a14fe8d22e77cc4ffc6d99c20 /nrf cpuset=
+testbed_container=c16f736655a6842754f340cb5b0f44f91e09afbb8ffaf7fbc199a1842174dee1 /mongodb cpuset=
+testbed_container=107012aeef5d4de5e81a0af552ba025cd49bce1614385c58ab0ef43e4686168d /upf cpuset=
+--- power / thermal (start)
+thermal_thermal_zone0_acpitz_mC=61000
+thermal_thermal_zone1_acpitz_mC=61000
+thermal_thermal_zone2_pch_cometlake_mC=67000
+thermal_thermal_zone3_iwlwifi_1_mC=55000
+thermal_thermal_zone4_x86_pkg_temp_mC=76000
+cpu_cur_freq_kHz mean=4199157 max=4201560 cpus=12
+ac_power=online
+--- cpu power
+cpu_model=Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+scaling_driver=intel_pstate
+governor=powersave x12 
+intel_pstate_status=active
+no_turbo=0
+platform_profile=n/a
+cpuidle_driver=intel_idle cpuidle_governor=menu
+cstate_state0=POLL latency_us=0 disabled=0
+cstate_state1=C1_ACPI latency_us=1 disabled=0
+cstate_state2=C2_ACPI latency_us=151 disabled=0
+cstate_state3=C3_ACPI latency_us=1034 disabled=0
+perf_mode=not_applied
