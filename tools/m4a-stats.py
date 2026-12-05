@@ -3,6 +3,7 @@
 
   baseline  <run>...                   between-run SD of p50 and p99 of the RTT over the 1 Mb/s windows
                                        of step-trace runs (windows [2,30) s and [62,90) s of the trace)
+  isolation2 <results_dir> <pairs.txt>  verdict of rule 2 (tools/m4a-isolation2.sh), logbook 2026-12-05
   isolation <results_dir> <pairs.txt>   verdict of tools/m4a-isolation.sh: per test (a, b), Delta = metric(step run) -
                                        metric(control run) over trace window [30+guard, 60) s, 5 pairs
 
@@ -91,8 +92,75 @@ def isolation(results, pairs_file):
     print("\n".join(out))
 
 
+def mean0(v):
+    return st.mean(v) if v else float("nan")
+
+
+def isolation2(results, pairs_file):
+    """Rule 2 (logbook 2026-12-05). pairs.txt lines: `kind k run_first role_first run_second role_second`
+    (kind null|sham|plain; roles ctl|step|sham; first = earlier in time; INVALID in place of runs = no valid pair)."""
+    results = Path(results)
+    pairs = {"null": {}, "sham": {}, "plain": {}}
+    for line in open(pairs_file):
+        kind, k, r1, role1, r2, role2 = line.split()
+        pairs[kind][int(k)] = None if r1 == "INVALID" else {role1: r1, role2: r2, "first": role1}
+    out, inconclusive = [], False
+    for kind in pairs:
+        if sorted(pairs[kind]) != [1, 2, 3, 4, 5] or any(v is None for v in pairs[kind].values()):
+            inconclusive = True
+            out.append(f"{kind}: fewer than 5 valid pairs")
+    if inconclusive:
+        out.append("VERDICT rule 2: INCONCLUSIVE")
+        print("\n".join(out))
+        return
+
+    def w(run):
+        return window_stats(results / run, *B_WINDOW)
+
+    def d(a, b, m):      # metric m of run a minus run b
+        return w(a)[m] - w(b)[m]
+
+    res = {}
+    nulls = {}      # a null pair has two runs with the same role: keep (first, second) by time
+    for line in open(pairs_file):
+        kind, k, r1, role1, r2, role2 = line.split()
+        if kind == "null":
+            nulls[int(k)] = (r1, r2)
+    for m in ("p50", "p99"):
+        dn = [d(nulls[k][1], nulls[k][0], m) for k in range(1, 6)]
+        sd = st.stdev(dn)
+        limit = 2 * sd / 5 ** 0.5
+        dsh = [d(pairs["sham"][k]["step"], pairs["sham"][k]["sham"], m) for k in range(1, 6)]
+        dpl = [d(pairs["plain"][k]["step"], pairs["plain"][k]["ctl"], m) for k in range(1, 6)]
+        dsp = [d(pairs["sham"][k]["sham"], pairs["plain"][k]["ctl"], m) for k in range(1, 6)]
+        ok = abs(st.mean(dsh)) <= limit
+        res[m] = ok
+        f = lambda v: " ".join(f"{x:+.4f}" for x in v)
+        out.append(f"[{m}] null: delta (second - first) = {f(dn)} | mean {st.mean(dn):+.4f} (order effect) | "
+                   f"SD_null {sd:.4f} | limit 2*SD/sqrt(5) = {limit:.4f} ms")
+        out.append(f"[{m}] PRIMARY step - sham: {f(dsh)} | mean {st.mean(dsh):+.4f} | {'PASS' if ok else 'FAIL'}")
+        sf = [x for k, x in zip(range(1, 6), dsh) if pairs["sham"][k]["first"] == "step"]
+        so = [x for k, x in zip(range(1, 6), dsh) if pairs["sham"][k]["first"] != "step"]
+        out.append(f"[{m}]   split by order: step first (n={len(sf)}) mean {mean0(sf):+.4f}; other first (n={len(so)}) "
+                   f"mean {mean0(so):+.4f}")
+        out.append(f"[{m}] secondary step - plain: {f(dpl)} | mean {mean0(dpl):+.4f}   "
+                   f"sham - plain: {f(dsp)} | mean {mean0(dsp):+.4f}   (limit {limit:.4f}, no verdict)")
+        pf = [x for k, x in zip(range(1, 6), dpl) if pairs["plain"][k]["first"] == "step"]
+        po = [x for k, x in zip(range(1, 6), dpl) if pairs["plain"][k]["first"] != "step"]
+        spf = [x for k, x in zip(range(1, 6), dsp) if pairs["sham"][k]["first"] == "sham"]
+        spo = [x for k, x in zip(range(1, 6), dsp) if pairs["sham"][k]["first"] != "sham"]
+        out.append(f"[{m}]   step - plain by order: step first {mean0(pf):+.4f} (n={len(pf)}), plain first "
+                   f"{mean0(po):+.4f} (n={len(po)}); sham - plain by order of the sham pair: sham first "
+                   f"{mean0(spf):+.4f} (n={len(spf)}), step first {mean0(spo):+.4f} (n={len(spo)})")
+    out.append("VERDICT rule 2: " + ("NO STEP EFFECT DETECTED beyond the null scatter" if all(res.values())
+                                     else "NOT ISOLATED under rule 2"))
+    print("\n".join(out))
+
+
 if __name__ == "__main__":
-    if len(sys.argv) >= 4 and sys.argv[1] == "isolation":
+    if len(sys.argv) >= 4 and sys.argv[1] == "isolation2":
+        isolation2(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) >= 4 and sys.argv[1] == "isolation":
         isolation(sys.argv[2], sys.argv[3])
     elif len(sys.argv) >= 3 and sys.argv[1] == "baseline":
         res, sd50, sd99 = baseline(sys.argv[2:])

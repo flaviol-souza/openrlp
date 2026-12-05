@@ -215,7 +215,11 @@ def run(a):
         for _, d, u in rows:
             if d < MIN_RATE_BPS or u < MIN_RATE_BPS:
                 sys.exit(f"rate below the floor of {MIN_RATE_BPS} b/s (risk of losing RLS heartbeats)")
-        cells.append({"n": n, "rows": rows, "out": out, "prev": None, "log": []})
+        # SHAM (M4a rule 2): the cell's trace gives the INSTANTS of the changes, but the value applied at each
+        # of them is the unchanged first value: same tc calls, same moments, no capacity change.
+        sham = n in (a.sham_cell or [])
+        cells.append({"n": n, "rows": rows, "out": out, "prev": None, "log": [], "sham": sham,
+                      "prev_trace": None})
     dev = ran_iface()
 
     def apply(ifname, parent, handle, bps):
@@ -237,11 +241,15 @@ def run(a):
         actual = clock()
         for c in cells:
             down, up = value_at(c["rows"], k * a.dt)
+            changed_in_trace = (down, up) != c["prev_trace"]
+            c["prev_trace"] = (down, up)
+            if c["sham"]:
+                down, up = c["rows"][0][1], c["rows"][0][2]
             down_eff = data_rate(down, CTRL_BPS_DOWN, a.control)
             up_eff = data_rate(up, CTRL_BPS_UP, a.control)
             applied = 0
             call_us = 0.0
-            if (down, up) != c["prev"]:
+            if (down, up) != c["prev"] or (c["sham"] and changed_in_trace and k > 0):
                 c0 = clock()
                 apply(dev, f"1:{cell_class(c['n'])}", cell_handle(1, c["n"]), down_eff)
                 apply("ifb0", f"2:{cell_class(c['n'])}", cell_handle(2, c["n"]), up_eff)
@@ -288,6 +296,8 @@ if __name__ == "__main__":
     r.add_argument("--trace", help="trace of the primary cell (--cell); stats and the self-check use this cell")
     r.add_argument("--cell-trace", action="append", metavar="N:CSV:OUT",
                    help="trace and log of one more cell, driven in the same loop (repeatable)")
+    r.add_argument("--sham-cell", type=int, action="append", metavar="N",
+                   help="SHAM: cell N issues the tc calls of its trace at the same instants with the unchanged first value")
     r.add_argument("--duration", type=float, required=True)
     r.add_argument("--dt", type=float, default=0.1)
     r.add_argument("--queue-limit", type=int, default=50)
