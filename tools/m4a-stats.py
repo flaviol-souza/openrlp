@@ -3,6 +3,7 @@
 
   baseline  <run>...                   between-run SD of p50 and p99 of the RTT over the 1 Mb/s windows
                                        of step-trace runs (windows [2,30) s and [62,90) s of the trace)
+  isolation3 <results_dir> <pairs.txt>  verdict of rule 3 (tools/m4a-isolation3.sh): equivalence, margin 0.5 ms
   isolation2 <results_dir> <pairs.txt>  verdict of rule 2 (tools/m4a-isolation2.sh), logbook 2026-12-05
   isolation <results_dir> <pairs.txt>   verdict of tools/m4a-isolation.sh: per test (a, b), Delta = metric(step run) -
                                        metric(control run) over trace window [30+guard, 60) s, 5 pairs
@@ -157,8 +158,63 @@ def isolation2(results, pairs_file):
     print("\n".join(out))
 
 
+# Rule 3 constants, FIXED in logbook.md (2026-12-07) before any rule-3 data exist:
+DELTA_MS = 0.5          # equivalence margin for p50 and p99
+T_CRIT_9DF = 1.8331     # Student t, 9 degrees of freedom, two-sided 90% (= two one-sided tests at 5%)
+N_STEPSHAM = 10
+N_NULL = 5
+
+
+def isolation3(results, pairs_file):
+    """Rule 3 (logbook 2026-12-07): equivalence of cell A under a step in cell B (TOST via the 90% CI).
+    pairs.txt lines: `kind k run_first role_first run_second role_second`, kind stepsham (k = 1..10) | null (k = 1..5);
+    INVALID in place of the runs = the pair failed twice (verdict INCONCLUSIVE)."""
+    results = Path(results)
+    ss, nl = {}, {}
+    for line in open(pairs_file):
+        kind, k, r1, role1, r2, role2 = line.split()
+        if r1 == "INVALID":
+            continue
+        (ss if kind == "stepsham" else nl)[int(k)] = {role1: r1, role2: r2, "order": (r1, r2)}
+    if sorted(ss) != list(range(1, N_STEPSHAM + 1)) or sorted(nl) != list(range(1, N_NULL + 1)):
+        print(f"stepsham pairs valid: {sorted(ss)}; null pairs valid: {sorted(nl)}")
+        print("VERDICT rule 3: INCONCLUSIVE (a pair is missing)")
+        return
+
+    def w(run):
+        return window_stats(results / run, *B_WINDOW)
+
+    out, ok_all = [], True
+    plain = [r for k in nl for r in nl[k]["order"]]            # the 10 control runs of the null pairs
+    for m in ("p50", "p99"):
+        d = [w(ss[k]["step"])[m] - w(ss[k]["sham"])[m] for k in range(1, N_STEPSHAM + 1)]
+        mean, s = st.mean(d), st.stdev(d)
+        half = T_CRIT_9DF * s / N_STEPSHAM ** 0.5
+        lo, hi = mean - half, mean + half
+        ok = (-DELTA_MS <= lo) and (hi <= DELTA_MS)
+        ok_all &= ok
+        out.append(f"[{m}] step - sham (k=1..10): " + " ".join(f"{x:+.4f}" for x in d))
+        out.append(f"[{m}] mean {mean:+.4f} ms, s {s:.4f}, 90% CI [{lo:+.4f}, {hi:+.4f}] vs margin +-{DELTA_MS}: "
+                   f"{'EQUIVALENT' if ok else 'NOT SHOWN EQUIVALENT'}")
+        sf = [x for k, x in zip(range(1, N_STEPSHAM + 1), d) if ss[k]["order"][0] == ss[k]["step"]]
+        so = [x for k, x in zip(range(1, N_STEPSHAM + 1), d) if ss[k]["order"][0] != ss[k]["step"]]
+        out.append(f"[{m}]   by order: step first (n={len(sf)}) mean {mean0(sf):+.4f}; sham first (n={len(so)}) mean {mean0(so):+.4f}")
+        dn = [w(nl[k]["order"][1])[m] - w(nl[k]["order"][0])[m] for k in range(1, N_NULL + 1)]
+        out.append(f"[{m}] REPORTED (no verdict) null pairs (second - first): " + " ".join(f"{x:+.4f}" for x in dn)
+                   + f" | mean {st.mean(dn):+.4f} (order effect), SD {st.stdev(dn):.4f} (between-session scatter)")
+        pm = st.mean(w(r)[m] for r in plain)
+        sm = st.mean(w(ss[k]["step"])[m] for k in ss)
+        hm = st.mean(w(ss[k]["sham"])[m] for k in ss)
+        out.append(f"[{m}] REPORTED (no verdict, unpaired vs the 10 plain runs): step - plain {sm - pm:+.4f}, sham - plain {hm - pm:+.4f}")
+    out.append("VERDICT rule 3: " + ("cell A equivalent to within +-0.5 ms (90% CI) under a step in cell B" if ok_all
+                                     else "equivalence within +-0.5 ms NOT SHOWN (record the CI as a limitation; no rule 4)"))
+    print("\n".join(out))
+
+
 if __name__ == "__main__":
-    if len(sys.argv) >= 4 and sys.argv[1] == "isolation2":
+    if len(sys.argv) >= 4 and sys.argv[1] == "isolation3":
+        isolation3(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) >= 4 and sys.argv[1] == "isolation2":
         isolation2(sys.argv[2], sys.argv[3])
     elif len(sys.argv) >= 4 and sys.argv[1] == "isolation":
         isolation(sys.argv[2], sys.argv[3])

@@ -228,19 +228,33 @@ def switch_ue(dev, ip, to, t_ho):
     t_drop_on = clock()
     point_data_filters(dev, prio, ip, to)
     t_pointed = clock()
-    if (t_pointed - t_on0) / 1e9 >= t_ho:
-        sys.exit(f"T_HO={t_ho}s is shorter than the filter updates ({(t_pointed - t_on0) / 1e6:.1f} ms)")
-    while clock() < t_on0 + int(t_ho * 1e9):
-        time.sleep(0.0005)
+    # T_HO runs from the moment the drop is EFFECTIVE (both drop filters installed, tc returned) to a monotonic
+    # deadline; the removal is issued at the deadline and its own tc latency is logged, not hidden in a sleep.
+    deadline = t_drop_on + int(t_ho * 1e9)
+    if t_pointed >= deadline:
+        sys.exit(f"T_HO={t_ho}s is shorter than the filter updates ({(t_pointed - t_drop_on) / 1e6:.1f} ms)")
+    while True:
+        rem = deadline - clock()
+        if rem <= 0:
+            break
+        if rem > 2_000_000:
+            time.sleep(0.0005)
+    t_del0 = clock()
     sh("tc", "filter", "del", "dev", dev, "parent", "1:", "prio", DROP_PRIO)
     sh("tc", "filter", "del", "dev", "ifb0", "parent", "2:", "prio", DROP_PRIO)
     t_drop_off = clock()
     return {"ue": ip, "from": frm, "to": to, "t_ho_s": t_ho, "t_start_ns": t_on0, "t_drop_on_ns": t_drop_on,
-            "t_pointed_ns": t_pointed, "t_drop_off_ns": t_drop_off,
+            "t_pointed_ns": t_pointed, "t_deadline_ns": deadline, "t_del_start_ns": t_del0,
+            "t_drop_off_ns": t_drop_off,
+            "add_ms": (t_drop_on - t_on0) / 1e6, "point_ms": (t_pointed - t_drop_on) / 1e6,
+            "del_ms": (t_drop_off - t_del0) / 1e6, "late_ms": (t_del0 - deadline) / 1e6,
             "window_ms": (t_drop_off - t_drop_on) / 1e6}
 
 
-SWITCH_FIELDS = ("ue", "from", "to", "t_ho_s", "t_start_ns", "t_drop_on_ns", "t_pointed_ns", "t_drop_off_ns", "window_ms")
+# window_ms = effective drop installed -> effective drop removed (what the probe can see); add_ms/point_ms/del_ms =
+# tc apply latencies of the three steps; late_ms = how long after the deadline the removal was issued.
+SWITCH_FIELDS = ("ue", "from", "to", "t_ho_s", "t_start_ns", "t_drop_on_ns", "t_pointed_ns", "t_deadline_ns",
+                 "t_del_start_ns", "t_drop_off_ns", "add_ms", "point_ms", "del_ms", "late_ms", "window_ms")
 
 
 def write_switch_log(path, events):
