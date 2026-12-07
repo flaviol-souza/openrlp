@@ -22,8 +22,16 @@ Subcommands (run in the `cell` container, gNB netns):
            [--rate-down BPS] [--rate-up BPS]       (the rates apply to every cell)
   run      --trace CSV --duration S [--dt 0.1] [--cell N] --out CSV   (trace-driven controller)
            [--cell-trace N:CSV:OUT ...]    more cells in the same loop (one tc update per cell per change)
+           [--plan CSV --plan-ue IP --t-ho S [--switch-log CSV]]   cell plan: H0 switches during the run
+  switch   --ue-ip IP --to N --t-ho S [--log CSV]    one H0 switch now (data of the UE dropped for T_HO)
   teardown
   show
+
+Cell plan (CSV): t_s,serving_cell — the serving cell is valid from t_s on; the first row is t_s = 0 and must be
+the cell chosen at setup. A later row with a different cell makes the UE switch at that time (H0:
+break-before-make, data dropped for --t-ho in both directions; RLS control is never dropped). A switch runs
+in its own thread, so the tick loop keeps its rate; exit code 4 if a switch fails (run INVALID). The format is
+deliberately simple: M6 will derive the same two columns from the flight plan.
 
 Trace (CSV): t_s,down_bps,up_bps — piecewise constant, valid from t_s on.
 
@@ -32,7 +40,9 @@ if it deviates by more than --tol (5%) from the requested one (1/dt). Clock: CLO
 """
 import argparse
 import csv
+import re
 import subprocess
+import threading
 import sys
 import time
 
@@ -153,6 +163,114 @@ def setup(a):
           f"limit={a.queue_limit} pkts")
 
 
+# ---- M4a step 3: cell switch (H0 = break-before-make with DROP) -------------------------------------------
+# Only the DATA filters of the UE move; RLS control (prio 1 filters, class :20) is never touched, so heartbeats
+# are never dropped by a switch. Sequence (t = instant of the switch):
+#   1. add a DROP filter (prio 5, before the data filters at prio 10+i) for the UE, both directions -> class :40,
+#      leaf `netem loss 100%`: from here on the UE's data packets are discarded;
+#   2. re-point the data filters (prio 10+i) to the new cell class (the drop filter still shadows them);
+#   3. wait until t + T_HO; 4. delete the drop filter: data flows into the new cell.
+# Interruption window = [step 1 returns, step 4 returns] ~ T_HO (+ one tc call).
+DROP_CLASS = "40"
+DROP_PRIO = "5"
+
+
+def ue_hex(ip):
+    return "".join(f"{int(x):02x}" for x in ip.split("."))
+
+
+def find_ue(dev, ip):
+    """(prio of the UE data filter, current cell) from the downlink filters on the ran egress."""
+    h = ue_hex(ip)
+    for prio in range(10, 20):
+        out = sh("tc", "filter", "show", "dev", dev, "parent", "1:", "prio", str(prio), check=False)
+        m = re.search(r"flowid 1:(\d+)", out)
+        if h in out and m:
+            return prio, int(m.group(1)) - 100
+    sys.exit(f"no data filter for UE {ip} on {dev}")
+
+
+def ensure_drop_class(dev):
+    for d, root in ((dev, 1), ("ifb0", 2)):
+        sh("tc", "class", "replace", "dev", d, "parent", f"{root}:1", "classid", f"{root}:{DROP_CLASS}",
+           "htb", "rate", LINK_RATE, "ceil", LINK_RATE)
+        sh("tc", "qdisc", "replace", "dev", d, "parent", f"{root}:{DROP_CLASS}", "handle", f"{root}90:",
+           "netem", "loss", "100%")
+
+
+def dl_match(ip):
+    return ["match", "ip", "dst", f"{ip}/32", "match", "ip", "protocol", "17", "0xff",
+            "match", "ip", "sport", str(RLS_PORT), "0xffff"]
+
+
+def point_data_filters(dev, prio, ip, cell):
+    """(Re)create the UE data filters (downlink on the ran egress, uplink on ifb0) towards `cell`."""
+    p = str(prio)
+    sh("tc", "filter", "del", "dev", dev, "parent", "1:", "prio", p, check=False)
+    sh("tc", "filter", "add", "dev", dev, "protocol", "ip", "parent", "1:", "prio", p, "u32",
+       *dl_match(ip), "flowid", f"1:{cell_class(cell)}")
+    sh("tc", "filter", "del", "dev", "ifb0", "parent", "2:", "prio", p, check=False)
+    sh("tc", "filter", "add", "dev", "ifb0", "protocol", "ip", "parent", "2:", "prio", p, "u32",
+       "match", "ip", "src", f"{ip}/32", "flowid", f"2:{cell_class(cell)}")
+
+
+def switch_ue(dev, ip, to, t_ho):
+    """H0 switch of one UE to cell `to`, with data dropped for t_ho seconds. Returns the event record."""
+    prio, frm = find_ue(dev, ip)
+    if frm == to:
+        sys.exit(f"UE {ip} is already in cell {to}")
+    ensure_drop_class(dev)
+    t_on0 = clock()
+    sh("tc", "filter", "add", "dev", dev, "protocol", "ip", "parent", "1:", "prio", DROP_PRIO, "u32",
+       *dl_match(ip), "flowid", f"1:{DROP_CLASS}")
+    sh("tc", "filter", "add", "dev", "ifb0", "protocol", "ip", "parent", "2:", "prio", DROP_PRIO, "u32",
+       "match", "ip", "src", f"{ip}/32", "flowid", f"2:{DROP_CLASS}")
+    t_drop_on = clock()
+    point_data_filters(dev, prio, ip, to)
+    t_pointed = clock()
+    if (t_pointed - t_on0) / 1e9 >= t_ho:
+        sys.exit(f"T_HO={t_ho}s is shorter than the filter updates ({(t_pointed - t_on0) / 1e6:.1f} ms)")
+    while clock() < t_on0 + int(t_ho * 1e9):
+        time.sleep(0.0005)
+    sh("tc", "filter", "del", "dev", dev, "parent", "1:", "prio", DROP_PRIO)
+    sh("tc", "filter", "del", "dev", "ifb0", "parent", "2:", "prio", DROP_PRIO)
+    t_drop_off = clock()
+    return {"ue": ip, "from": frm, "to": to, "t_ho_s": t_ho, "t_start_ns": t_on0, "t_drop_on_ns": t_drop_on,
+            "t_pointed_ns": t_pointed, "t_drop_off_ns": t_drop_off,
+            "window_ms": (t_drop_off - t_drop_on) / 1e6}
+
+
+SWITCH_FIELDS = ("ue", "from", "to", "t_ho_s", "t_start_ns", "t_drop_on_ns", "t_pointed_ns", "t_drop_off_ns", "window_ms")
+
+
+def write_switch_log(path, events):
+    with open(path, "w") as f:
+        f.write(",".join(SWITCH_FIELDS) + "\n")
+        for e in events:
+            f.write(",".join(str(e[k]) for k in SWITCH_FIELDS) + "\n")
+
+
+def load_plan(path):
+    """Cell plan (CSV): t_s,serving_cell. The serving cell is valid from t_s on; the first row is t_s = 0 (the
+    cell chosen at setup). Later rows with a different cell trigger a switch at that time."""
+    rows = []
+    with open(path) as f:
+        for r in csv.DictReader(f):
+            rows.append((float(r["t_s"]), int(r["serving_cell"])))
+    rows.sort()
+    if not rows or rows[0][0] != 0:
+        sys.exit("the cell plan must start at t_s=0")
+    return rows
+
+
+def switch(a):
+    dev = ran_iface()
+    ev = switch_ue(dev, a.ue_ip, a.to, a.t_ho)
+    if a.log:
+        write_switch_log(a.log, [ev])
+    print("SWITCH " + " ".join(f"{k}={ev[k]}" for k in SWITCH_FIELDS))
+
+
 def teardown(_, quiet=False):
     dev = ran_iface()
     sh("tc", "qdisc", "del", "dev", dev, "root", check=False)
@@ -230,6 +348,28 @@ def run(a):
 
     n_ticks = int(a.duration / a.dt)
     dt_ns = int(a.dt * 1e9)
+    # Cell plan (step 3): switches run in a thread so the tick loop keeps its 10 Hz rate during T_HO.
+    plan_events, sw_threads, sw_events = [], [], []
+    if a.plan:
+        if not a.plan_ue:
+            sys.exit("--plan needs --plan-ue IP")
+        prows = load_plan(a.plan)
+        _, cur = find_ue(dev, a.plan_ue)
+        if prows[0][1] != cur:
+            sys.exit(f"plan starts in cell {prows[0][1]} but UE {a.plan_ue} is in cell {cur}")
+        for (_, c_prev), (t_s, c_new) in zip(prows, prows[1:]):
+            if c_new != c_prev:
+                plan_events.append((t_s, c_new))
+        ensure_drop_class(dev)
+
+    sw_failed = []
+
+    def do_switch(to):
+        try:
+            sw_events.append(switch_ue(dev, a.plan_ue, to, a.t_ho))
+        except SystemExit as e:      # `sh` exits on a tc failure; in a thread that would vanish silently
+            sw_failed.append(str(e))
+
     t0 = clock() + 200_000_000
     for k in range(n_ticks):
         due = t0 + k * dt_ns
@@ -239,6 +379,11 @@ def run(a):
                 break
             time.sleep(min(rem / 1e9, 0.005) if rem > 2_000_000 else 0)
         actual = clock()
+        while plan_events and k * a.dt >= plan_events[0][0] - 1e-9:
+            _, to = plan_events.pop(0)
+            th = threading.Thread(target=do_switch, args=(to,))
+            th.start()
+            sw_threads.append(th)
         for c in cells:
             down, up = value_at(c["rows"], k * a.dt)
             changed_in_trace = (down, up) != c["prev_trace"]
@@ -258,6 +403,15 @@ def run(a):
                 c["prev"] = (down, up)
             c["log"].append((k, due, actual, down, up, applied, call_us, down_eff, up_eff))
 
+    for th in sw_threads:
+        th.join()
+    if sw_failed:
+        print(f"ERROR: cell switch failed: {sw_failed}; run INVALID.", file=sys.stderr)
+        sys.exit(4)
+    if a.plan:
+        write_switch_log(a.switch_log or (cells[0]["out"] + ".switch.csv"), sw_events)
+        for e in sw_events:
+            print("SWITCH " + " ".join(f"{k}={e[k]}" for k in SWITCH_FIELDS))
     log = cells[0]["log"]
     span = (log[-1][2] - log[0][2]) / 1e9
     got = (n_ticks - 1) / span if span > 0 else float("inf")
@@ -298,6 +452,10 @@ if __name__ == "__main__":
                    help="trace and log of one more cell, driven in the same loop (repeatable)")
     r.add_argument("--sham-cell", type=int, action="append", metavar="N",
                    help="SHAM: cell N issues the tc calls of its trace at the same instants with the unchanged first value")
+    r.add_argument("--plan", help="cell plan CSV (t_s,serving_cell): switches the UE --plan-ue between cells (H0, drop)")
+    r.add_argument("--plan-ue", metavar="IP", help="ran IP of the UE that follows the plan")
+    r.add_argument("--t-ho", type=float, default=0.1, help="T_HO in s: data of the UE dropped for this long per switch")
+    r.add_argument("--switch-log", help="CSV of the switch events (default: <out>.switch.csv)")
     r.add_argument("--duration", type=float, required=True)
     r.add_argument("--dt", type=float, default=0.1)
     r.add_argument("--queue-limit", type=int, default=50)
@@ -305,7 +463,12 @@ if __name__ == "__main__":
     r.add_argument("--tol", type=float, default=0.05)
     r.add_argument("--control", choices=("bypass", "shared"), default="bypass")
     r.add_argument("--out", help="log of the primary cell")
+    w = sub.add_parser("switch", help="H0 switch of one UE to another cell, data dropped for T_HO")
+    w.add_argument("--ue-ip", required=True)
+    w.add_argument("--to", type=int, required=True)
+    w.add_argument("--t-ho", type=float, required=True, help="seconds")
+    w.add_argument("--log", help="CSV with the switch event")
     sub.add_parser("teardown")
     sub.add_parser("show")
     a = p.parse_args()
-    {"setup": setup, "run": run, "teardown": teardown, "show": show}[a.cmd](a)
+    {"setup": setup, "run": run, "switch": switch, "teardown": teardown, "show": show}[a.cmd](a)
