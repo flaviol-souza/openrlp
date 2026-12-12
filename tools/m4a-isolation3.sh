@@ -46,7 +46,7 @@ mkdir -p "$RES"
 [ ! -e "$RES/${PFX}_pairs.txt" ] || { echo "$RES/${PFX}_pairs.txt exists: pick another prefix (names are never reused)"; exit 1; }
 # Rule 3 needs a NEW boot: refuse if this boot_id was used by any earlier M4a isolation session.
 BOOT="$(cat /proc/sys/kernel/random/boot_id)"
-if grep -l "^boot_id=$BOOT\$" "$RES"/m4a_iso_*/session.txt "$RES"/m4a_iso2_*/session.txt "$RES"/m4a_iso3_*/session.txt 2>/dev/null | head -1 | grep -q .; then
+if grep -lq "^boot_id=$BOOT\$" "$RES"/m4a_iso_*/session.txt "$RES"/m4a_iso2_*/session.txt "$RES"/m4a_iso3_*/session.txt 2>/dev/null; then
   echo "boot_id $BOOT was already used by an earlier isolation session: reboot the host first"; exit 1
 fi
 echo "boot_id=$BOOT" > "$RES/${PFX}_boot.txt"
