@@ -1,0 +1,5 @@
+boot_id=00bbd7d8-f973-489b-9ebf-7239c95d1b6b
+test=b
+b_mode=step
+ue_ran= drone= ue2_ran= ue2= gnb_ran_if=
+probe 

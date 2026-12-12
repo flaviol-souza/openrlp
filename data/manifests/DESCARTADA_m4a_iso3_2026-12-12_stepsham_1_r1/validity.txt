@@ -1,0 +1,3 @@
+instrument_valid=0
+invalid_reasons=ue_not_found ue2_no_pdu_session controller_rc=1 probe_rc=1 probe_csv_short
+result_flags=

@@ -1,0 +1,5 @@
+sent=4900 received=4900 loss=0.00% requested_rate=50.0Hz size=100B dst=10.61.0.2
+SEND: duration=97.98s achieved_rate=50.000Hz deviation=0.00% interval p50=20.000 p99=20.070 ms | scheduling_delay p99=0.148 max=0.222 ms
+RTT         ms  min=3.389 p50=3.526 p99=3.888 p99.9=3.978 max=4.031
+GCS->drone  ms  min=1.692 p50=1.756 p99=1.936 p99.9=2.027 max=2.112
+drone->GCS  ms  min=1.676 p50=1.724 p99=1.984 p99.9=2.097 max=2.167

@@ -1,0 +1,15 @@
+stepsham 1 m4a_iso3_2026-12-12_stepsham_1_r1b step m4a_iso3_2026-12-12_stepsham_1_r2b sham
+stepsham 2 m4a_iso3_2026-12-12_stepsham_2_r1 sham m4a_iso3_2026-12-12_stepsham_2_r2 step
+null 1 m4a_iso3_2026-12-12_null_1_r1 ctl m4a_iso3_2026-12-12_null_1_r2 ctl
+stepsham 3 m4a_iso3_2026-12-12_stepsham_3_r1 step m4a_iso3_2026-12-12_stepsham_3_r2 sham
+stepsham 4 m4a_iso3_2026-12-12_stepsham_4_r1 sham m4a_iso3_2026-12-12_stepsham_4_r2 step
+null 2 m4a_iso3_2026-12-12_null_2_r1 ctl m4a_iso3_2026-12-12_null_2_r2 ctl
+stepsham 5 m4a_iso3_2026-12-12_stepsham_5_r1 step m4a_iso3_2026-12-12_stepsham_5_r2 sham
+stepsham 6 m4a_iso3_2026-12-12_stepsham_6_r1 sham m4a_iso3_2026-12-12_stepsham_6_r2 step
+null 3 m4a_iso3_2026-12-12_null_3_r1 ctl m4a_iso3_2026-12-12_null_3_r2 ctl
+stepsham 7 m4a_iso3_2026-12-12_stepsham_7_r1 step m4a_iso3_2026-12-12_stepsham_7_r2 sham
+stepsham 8 m4a_iso3_2026-12-12_stepsham_8_r1 sham m4a_iso3_2026-12-12_stepsham_8_r2 step
+null 4 m4a_iso3_2026-12-12_null_4_r1 ctl m4a_iso3_2026-12-12_null_4_r2 ctl
+stepsham 9 m4a_iso3_2026-12-12_stepsham_9_r1 step m4a_iso3_2026-12-12_stepsham_9_r2 sham
+stepsham 10 m4a_iso3_2026-12-12_stepsham_10_r1 sham m4a_iso3_2026-12-12_stepsham_10_r2 step
+null 5 m4a_iso3_2026-12-12_null_5_r1 ctl m4a_iso3_2026-12-12_null_5_r2 ctl
