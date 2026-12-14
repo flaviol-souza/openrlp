@@ -15,7 +15,7 @@ achieved and EXITS WITH AN ERROR (code 3) if it deviates by more than --tol (5%)
 the requested one. The lack of this check let a baseline measured in a burst instead
 of at 25 Hz go unnoticed (see logbook, correction of 2026-12-04).
 
-  server (on the drone):  c2probe.py server [--port 14999]
+  server (on the drone):  c2probe.py server [--port 14999] [--rx-log /tmp/server_rx.csv]
   client (on the GCS):    c2probe.py client --dst 10.61.0.1 --rate 25 --size 100 --duration 200 --out /results/x.csv
   calibration (loopback, same namespace): server and client with --dst 127.0.0.1
 CSV: seq,t_send_ns,t_srv_rx_ns,t_recv_ns,proc_ns  (lost: empty fields)
@@ -31,10 +31,16 @@ HDR = struct.Struct("!IQQI")  # 24 bytes
 clock = time.monotonic_ns
 
 
-def server(port):
+def server(port, rx_log=None):
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     s.bind(("0.0.0.0", port))
     print(f"[c2probe] server on 0.0.0.0:{port}", flush=True)
+    log = None
+    if rx_log:
+        # Optional (M4a, per-direction loss): one line per packet received, written line by line so that a
+        # container restart loses nothing. The log is written AFTER the reply is sent: it adds no delay to the echo.
+        log = open(rx_log, "w", buffering=1)
+        log.write("seq,t_srv_rx_ns\n")
     while True:
         data, addr = s.recvfrom(2048)
         t_rx = clock()
@@ -43,6 +49,8 @@ def server(port):
         seq, t_send, _, _ = HDR.unpack_from(data)
         proc = clock() - t_rx
         s.sendto(HDR.pack(seq, t_send, t_rx, min(proc, 0xFFFFFFFF)) + data[HDR.size:], addr)
+        if log:
+            log.write(f"{seq},{t_rx}\n")
 
 
 def pct(v, p):
@@ -132,6 +140,7 @@ if __name__ == "__main__":
     sub = p.add_subparsers(dest="mode", required=True)
     sv = sub.add_parser("server")
     sv.add_argument("--port", type=int, default=14999)
+    sv.add_argument("--rx-log", help="CSV (seq,t_srv_rx_ns) of every packet received; off by default (M4a)")
     c = sub.add_parser("client")
     c.add_argument("--dst", required=True)
     c.add_argument("--port", type=int, default=14999)
@@ -142,4 +151,4 @@ if __name__ == "__main__":
     c.add_argument("--tol", type=float, default=0.05, help="maximum rate deviation (fraction)")
     c.add_argument("--out")
     a = p.parse_args()
-    server(a.port) if a.mode == "server" else client(a)
+    server(a.port, a.rx_log) if a.mode == "server" else client(a)
