@@ -135,7 +135,7 @@ def main(run, plan_path):
                      f"uplink (not observable by echo) N={rec['n_up']} | "
                      f"gap between replies {rec['gap_ms']:.1f} ms | effective window {rec['window_ms']:.2f} ms "
                      f"(tc: add {rec['add_ms']:.2f}, point {rec['point_ms']:.2f}, del {rec['del_ms']:.2f}, late {rec['late_ms']:.3f} ms)")
-        if not (rec["ok_down"] and rec["ok_total"]):    # PENDING OWNER DECISION (logbook 2026-12-14, S4-4 amendment)
+        if not (rec["ok_down"] and rec["ok_total"]):    # S4-4' (logbook 2026-12-14): total + downlink; the uplink is reported only
             flags.append(f"interruption_outside_10pct(t={rec['t_switch_s']:.0f}s)")
     windows_ns = [(int(e["t_drop_on_ns"]), int(e["t_drop_off_ns"])) for e in sw]
     outside = [s for s in (dl_lost | ul_lost)
