@@ -1,0 +1,7 @@
+probe: sent=17600 received=17558 lost=42 (downlink 42, uplink 0); achieved send rate 200.000 Hz; reference (100 Mb/s) n=4000 median=0.319 ms
+switch cell 1->2 at t=20.01s T_HO=100 ms: total N=21 est=105.0 ms OK | downlink N=21 est=105.0 ms OK | uplink (not observable by echo) N=0 | gap between replies 111.9 ms | effective window 102.28 ms (tc: add 1.99, point 3.91, del 2.28, late 0.001 ms)
+switch cell 2->1 at t=50.01s T_HO=100 ms: total N=21 est=105.0 ms OK | downlink N=21 est=105.0 ms OK | uplink (not observable by echo) N=0 | gap between replies 108.7 ms | effective window 102.28 ms (tc: add 2.10, point 3.82, del 2.28, late 0.001 ms)
+window cell 1 [2.0, 20) s R=2 Mb/s n=3600 RTT median=1.877 p99=2.557 ms | added=1.558 predicted=1.568 ms error=-0.7% OK
+window cell 2 [22.1, 50) s R=1 Mb/s n=5580 RTT median=3.464 p99=3.805 ms | added=3.145 predicted=3.138 ms error=+0.2% OK
+window cell 1 [52.1, 80) s R=2 Mb/s n=5580 RTT median=1.850 p99=2.208 ms | added=1.532 predicted=1.568 ms error=-2.4% OK
+flags: none | invalid: none

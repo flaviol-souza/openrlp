@@ -1,0 +1,18 @@
+RLS control mode: bypass (control outside the data queue)
+outliers (RTT > step median + 1.0 ms): 26; not explained: 5
+    16  probable: host load
+     5  UE/drone side
+     5  not explained (GCS->drone, no queue on ran; candidate: host event)
+host-load criterion base rate (all samples): 19%  <- above 10%: the host-load class does not discriminate in this run
+detail (all not explained and up to 3 of each other class):
+  seq=  593 t=  2.854s R=2000k RTT=3.26 (median 1.94) up+1.13 down+0.20 -> probable: host load  non-testbed process >= 50% of a core within ±1 s: chrome 67%
+  seq=  597 t=  2.874s R=2000k RTT=4.68 (median 1.94) up+2.62 down+0.13 -> probable: host load  non-testbed process >= 50% of a core within ±1 s: chrome 67%
+  seq=  936 t=  4.570s R=2000k RTT=3.90 (median 1.94) up+1.78 down+0.19 -> probable: host load  non-testbed process >= 50% of a core within ±1 s: chrome 129%
+  seq=  959 t=  4.684s R=2000k RTT=3.61 (median 1.94) up+0.04 down+1.64 -> UE/drone side  drone->GCS: reply reached the gNB +1.61 ms late
+  seq= 1960 t=  9.689s R=2000k RTT=3.85 (median 1.94) up+1.13 down+0.79 -> UE/drone side  drone->GCS: reply reached the gNB +1.13 ms late
+  seq= 2342 t= 11.599s R=2000k RTT=3.06 (median 1.94) up+0.28 down+0.84 -> UE/drone side  drone->GCS: reply reached the gNB +1.00 ms late
+  seq= 2372 t= 11.749s R=2000k RTT=4.58 (median 1.94) up+2.54 down+0.11 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=11121 t= 55.494s R=2000k RTT=2.92 (median 1.90) up+0.98 down+0.08 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=11626 t= 58.019s R=2000k RTT=3.00 (median 1.90) up+1.06 down+0.07 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=13666 t= 68.219s R=2000k RTT=3.01 (median 1.90) up+1.05 down+0.09 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=14695 t= 73.364s R=2000k RTT=2.97 (median 1.90) up+1.03 down+0.07 -> not explained (GCS->drone, no queue on ran; candidate: host event)  

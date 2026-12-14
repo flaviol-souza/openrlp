@@ -1,0 +1,16 @@
+RLS control mode: bypass (control outside the data queue)
+outliers (RTT > step median + 1.0 ms): 22; not explained: 3
+    15  probable: host load
+     4  UE/drone side
+     3  not explained (GCS->drone, no queue on ran; candidate: host event)
+host-load criterion base rate (all samples): 18%  <- above 10%: the host-load class does not discriminate in this run
+detail (all not explained and up to 3 of each other class):
+  seq=  664 t=  3.208s R=2000k RTT=3.13 (median 1.88) up+1.07 down+0.18 -> probable: host load  non-testbed process >= 50% of a core within ±1 s: chrome 66%
+  seq=  685 t=  3.313s R=2000k RTT=3.04 (median 1.88) up+0.23 down+0.94 -> UE/drone side  drone->GCS: reply reached the gNB +0.95 ms late
+  seq= 1176 t=  5.768s R=2000k RTT=3.10 (median 1.88) up+0.94 down+0.29 -> probable: host load  non-testbed process >= 50% of a core within ±1 s: chrome 141%, chrome 102%, chrome 98%
+  seq= 1183 t=  5.803s R=2000k RTT=3.05 (median 1.88) up+0.24 down+0.94 -> probable: host load  non-testbed process >= 50% of a core within ±1 s: chrome 141%, chrome 102%, chrome 98%
+  seq= 1609 t=  7.933s R=2000k RTT=4.67 (median 1.88) up+1.78 down+1.03 -> UE/drone side  drone->GCS: reply reached the gNB +1.06 ms late
+  seq= 1611 t=  7.943s R=2000k RTT=3.48 (median 1.88) up+0.58 down+1.02 -> UE/drone side  drone->GCS: reply reached the gNB +1.45 ms late
+  seq=12136 t= 60.568s R=2000k RTT=3.20 (median 1.85) up+1.24 down+0.12 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=13681 t= 68.293s R=2000k RTT=3.17 (median 1.85) up+1.25 down+0.08 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=15233 t= 76.053s R=2000k RTT=2.91 (median 1.85) up+0.97 down+0.09 -> not explained (GCS->drone, no queue on ran; candidate: host event)  

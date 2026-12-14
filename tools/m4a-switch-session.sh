@@ -40,8 +40,12 @@ echo "boot_id=$THIS_BOOT" > "$RES/${PFX}_boot${BOOT}.txt"
 wait_drone() { for _ in $(seq 1 120); do docker logs drone 2>&1 | grep -q "Startup script returned successfully" && break; sleep 1; done; sleep 10; }
 
 echo "### $(date -Is) boot $BOOT: bring-up, check.sh and calibration"
+for m in gtp5g sctp; do
+  lsmod | grep -q "^$m" || { echo "kernel module $m is not loaded (it is lost at every reboot): run host/load-modules.sh first; nothing was run"; exit 1; }
+done
+UPLOG="$RES/${PFX}_boot${BOOT}_up.log"
 RUN_NAME="${PFX}_boot${BOOT}_down_before" "$ROOT/compose/down.sh" --purge >/dev/null 2>&1
-"$ROOT/compose/up.sh" >/dev/null 2>&1
+"$ROOT/compose/up.sh" > "$UPLOG" 2>&1 || { echo "up.sh failed: see $UPLOG; nothing was run"; exit 1; }
 wait_drone
 "$ROOT/compose/check.sh" > "$RES/${PFX}_boot${BOOT}_check.txt" 2>&1
 tail -2 "$RES/${PFX}_boot${BOOT}_check.txt" | grep -q "ALL OK" || { echo "check.sh is not ALL OK: see $RES/${PFX}_boot${BOOT}_check.txt"; exit 1; }
@@ -64,7 +68,7 @@ while read -r T R <&3; do
     RUN="${PFX}_t${T}_${R}${ATTEMPT}"
     echo "########## $RUN (T_HO ${T} ms): new session"
     RUN_NAME="${RUN}_down_before" "$ROOT/compose/down.sh" --purge >/dev/null 2>&1
-    "$ROOT/compose/up.sh" >/dev/null 2>&1
+    "$ROOT/compose/up.sh" >> "$UPLOG" 2>&1 || { echo "up.sh failed before $RUN: see $UPLOG"; exit 1; }
     wait_drone
     "$ROOT/tools/m4a-switch.sh" "$RUN" "$T"
     if [ $? = 0 ]; then break; fi

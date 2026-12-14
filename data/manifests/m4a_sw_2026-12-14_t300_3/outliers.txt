@@ -1,0 +1,19 @@
+RLS control mode: bypass (control outside the data queue)
+outliers (RTT > step median + 1.0 ms): 19; not explained: 7
+    10  probable: host load
+     7  not explained (GCS->drone, no queue on ran; candidate: host event)
+     2  UE/drone side
+host-load criterion base rate (all samples): 16%  <- above 10%: the host-load class does not discriminate in this run
+detail (all not explained and up to 3 of each other class):
+  seq= 3606 t= 17.919s R=2000k RTT=4.81 (median 1.82) up+0.06 down+2.93 -> probable: host load  non-testbed process >= 50% of a core within ±1 s: chrome 133%, chrome 64%
+  seq= 3641 t= 18.094s R=2000k RTT=4.89 (median 1.82) up+0.08 down+3.00 -> probable: host load  non-testbed process >= 50% of a core within ±1 s: chrome 133%, chrome 64%
+  seq= 3732 t= 18.549s R=2000k RTT=4.39 (median 1.82) up+2.31 down+0.27 -> probable: host load  non-testbed process >= 50% of a core within ±1 s: chrome 133%, chrome 85%, chrome 64%
+  seq= 3733 t= 18.554s R=2000k RTT=3.59 (median 1.82) up+0.18 down+1.59 -> UE/drone side  drone->GCS: reply reached the gNB +1.36 ms late
+  seq=10495 t= 52.364s R=2000k RTT=5.40 (median 1.84) up+2.79 down+0.78 -> UE/drone side  drone->GCS: reply reached the gNB +2.72 ms late
+  seq=11562 t= 57.699s R=2000k RTT=4.64 (median 1.84) up+2.58 down+0.23 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=12497 t= 62.374s R=2000k RTT=3.01 (median 1.84) up+1.13 down+0.05 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=12582 t= 62.799s R=2000k RTT=3.43 (median 1.84) up+1.46 down+0.14 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=13095 t= 65.364s R=2000k RTT=2.84 (median 1.84) up+0.93 down+0.08 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=13381 t= 66.794s R=2000k RTT=5.07 (median 1.84) up+3.04 down+0.20 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=13610 t= 67.939s R=2000k RTT=2.94 (median 1.84) up+1.04 down+0.06 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=14640 t= 73.089s R=2000k RTT=3.04 (median 1.84) up+1.12 down+0.09 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
