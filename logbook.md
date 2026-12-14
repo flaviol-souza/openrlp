@@ -739,3 +739,18 @@ Run: `tools/m4a-isolation3.sh` (committed and pushed before), started after the 
 - **p50:** the 90% CI [−0.0001, +0.0634] ms almost excludes zero (lower limit −0.0001): a difference of up to about 0.06 ms cannot be ruled out. It is irrelevant against the margin, and it is stated, not hidden. Check of the arithmetic: half-width = 1.8331 × 0.0548/√10 ≈ 0.032 ms around +0.0317.
 - **p99 order effect:** step first −0.0325 ms, sham first +0.1610 ms. The balanced design (5 and 5) cancels it in the mean; that is the reason the order was balanced.
 - **For the paper:** the full sequence is reported: rule 1 (not isolated, threshold mis-specified), rule 2 (not isolated, wrong question), rule 3 (equivalent, confirmatory session in a new boot). `docs/roadmap.md`: the isolation criterion was rewritten as tested (equivalence within ±0.5 ms) and marked done.
+
+## 2026-12-12 — M4a step 3: functional check of the cell switch (H0, drop) PASSES (not data; same boot as rule 3)
+`tools/m4a-step3-check.sh 1.0` (a new run name every time): stack up, drone UE in cell 1 of 2 at 1 Mb/s, probe 25 Hz × 100 B, at about 5 s `cellctl switch --to 2 --t-ho 1.0`; captures on the gNB `ran` interface and on `ifb0`; analysis by `tools/m4a-step3-analyze.py`. Run `m4a_step3_check_20261212-174100` (manifest in `data/manifests/`).
+
+| Item | Result |
+|---|---|
+| 1. RLS control in both directions during the drop, zero data PDUs forwarded | PASS. Downlink (frames not sent by the UE, gNB `ran` egress): before control 4 / data 78; during **control 1 / data 0**; after 3 / 79. Uplink (`ifb0` egress): before 2 / 88; during **1 / 0**; after 3 / 88. The control frame in the window is one heartbeat per direction. |
+| 2. Drone C2 IP unchanged | PASS (10.61.0.1) |
+| 3. No RLF, no new PDU-session log lines | PASS (0 rlf lines before and after; 10 PDU-session lines before and after) |
+| 4. 2 PDU sessions intact, `check.sh` after the switch | PASS (2 `uesimtun` interfaces; ALL OK) |
+| 5. Switch log | drop window 1002.37 ms for T_HO = 1000 ms; `tc` latencies: drop install 2.04 ms, filters re-pointed 3.90 ms, removal 2.37 ms; removal issued 0.001 ms after the monotonic deadline |
+
+The probe lost 25 of 350 packets (7.14%), as expected for a 1 s drop at 25 Hz.
+**Analyzer error, found and fixed (mine).** The first check run, `m4a_step3_check_20261212-173806` (same stack, same behaviour), was reported FAIL by the first version of the analyzer: 4 "data" frames in the downlink drop window. Cause: `tcpdump` on the gNB `ran` interface also sees the UE's **uplink** frames on ingress, before the `ifb0` queue and before the drop, and the analyzer counted them as downlink. The fix (downlink = frames not sent by the UE; uplink = `ifb0` egress, frames sent by the UE) was made after seeing the result, for that reason only; a fresh run with the fixed analyzer was made and passes. The first run is kept as it is, with its FAIL line in `check.txt`.
+**Limits.** One switch, one T_HO (1 s), one boot, one second of control traffic per direction (one heartbeat each): functional evidence, not a statistic. The interruption measured by the probe at 200 Hz against T_HO = 100 and 300 ms is step 4 and needs an empty machine.

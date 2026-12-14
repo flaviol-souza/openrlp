@@ -1,0 +1,41 @@
+== eth1
+qdisc htb 1: root refcnt 13 r2q 10 default 0x30 direct_packets_stat 0 direct_qlen 1000
+ Sent 69057 bytes 379 pkt (dropped 25, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 12: parent 1:102 limit 50 rate 999352bit seed 8561123463829509331
+ Sent 41717 bytes 217 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 190: parent 1:40 limit 1000 loss 100% seed 12851638969380284292
+ Sent 0 bytes 0 pkt (dropped 25, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 11: parent 1:101 limit 50 rate 999352bit seed 9634242828528199384
+ Sent 25386 bytes 132 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc ingress ffff: parent ffff:fff1 ---------------- 
+ Sent 72827 bytes 461 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+== ifb0
+qdisc htb 2: root refcnt 2 r2q 10 default 0x30 direct_packets_stat 0 direct_qlen 32
+ Sent 78397 bytes 453 pkt (dropped 4, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 290: parent 2:40 limit 1000 loss 100% seed 2239223236251151961
+ Sent 0 bytes 0 pkt (dropped 4, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 21: parent 2:101 limit 50 rate 999472bit seed 7837616711057301150
+ Sent 29070 bytes 162 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+qdisc netem 22: parent 2:102 limit 50 rate 999472bit seed 1833113663643179001
+ Sent 47579 bytes 265 pkt (dropped 0, overlimits 0 requeues 0) 
+ backlog 0b 0p requeues 0
+== all interfaces with a non-default qdisc
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc noqueue 0: dev eth0 root refcnt 2 
+qdisc htb 1: dev eth1 root refcnt 13 r2q 10 default 0x30 direct_packets_stat 0 direct_qlen 1000
+qdisc netem 12: dev eth1 parent 1:102 limit 50 rate 999352bit seed 8561123463829509331
+qdisc netem 190: dev eth1 parent 1:40 limit 1000 loss 100% seed 12851638969380284292
+qdisc netem 11: dev eth1 parent 1:101 limit 50 rate 999352bit seed 9634242828528199384
+qdisc ingress ffff: dev eth1 parent ffff:fff1 ---------------- 
+qdisc htb 2: dev ifb0 root refcnt 2 r2q 10 default 0x30 direct_packets_stat 0 direct_qlen 32
+qdisc netem 290: dev ifb0 parent 2:40 limit 1000 loss 100% seed 2239223236251151961
+qdisc netem 21: dev ifb0 parent 2:101 limit 50 rate 999472bit seed 7837616711057301150
+qdisc netem 22: dev ifb0 parent 2:102 limit 50 rate 999472bit seed 1833113663643179001

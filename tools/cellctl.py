@@ -226,6 +226,7 @@ def switch_ue(dev, ip, to, t_ho):
     sh("tc", "filter", "add", "dev", "ifb0", "protocol", "ip", "parent", "2:", "prio", DROP_PRIO, "u32",
        "match", "ip", "src", f"{ip}/32", "flowid", f"2:{DROP_CLASS}")
     t_drop_on = clock()
+    e_on = time.time_ns()          # wall clock at the same moment, to line the switch up with a pcap
     point_data_filters(dev, prio, ip, to)
     t_pointed = clock()
     # T_HO runs from the moment the drop is EFFECTIVE (both drop filters installed, tc returned) to a monotonic
@@ -243,7 +244,8 @@ def switch_ue(dev, ip, to, t_ho):
     sh("tc", "filter", "del", "dev", dev, "parent", "1:", "prio", DROP_PRIO)
     sh("tc", "filter", "del", "dev", "ifb0", "parent", "2:", "prio", DROP_PRIO)
     t_drop_off = clock()
-    return {"ue": ip, "from": frm, "to": to, "t_ho_s": t_ho, "t_start_ns": t_on0, "t_drop_on_ns": t_drop_on,
+    e_off = time.time_ns()
+    return {"epoch_drop_on_ns": e_on, "epoch_drop_off_ns": e_off, "ue": ip, "from": frm, "to": to, "t_ho_s": t_ho, "t_start_ns": t_on0, "t_drop_on_ns": t_drop_on,
             "t_pointed_ns": t_pointed, "t_deadline_ns": deadline, "t_del_start_ns": t_del0,
             "t_drop_off_ns": t_drop_off,
             "add_ms": (t_drop_on - t_on0) / 1e6, "point_ms": (t_pointed - t_drop_on) / 1e6,
@@ -254,7 +256,8 @@ def switch_ue(dev, ip, to, t_ho):
 # window_ms = effective drop installed -> effective drop removed (what the probe can see); add_ms/point_ms/del_ms =
 # tc apply latencies of the three steps; late_ms = how long after the deadline the removal was issued.
 SWITCH_FIELDS = ("ue", "from", "to", "t_ho_s", "t_start_ns", "t_drop_on_ns", "t_pointed_ns", "t_deadline_ns",
-                 "t_del_start_ns", "t_drop_off_ns", "add_ms", "point_ms", "del_ms", "late_ms", "window_ms")
+                 "t_del_start_ns", "t_drop_off_ns", "add_ms", "point_ms", "del_ms", "late_ms", "window_ms",
+                 "epoch_drop_on_ns", "epoch_drop_off_ns")
 
 
 def write_switch_log(path, events):

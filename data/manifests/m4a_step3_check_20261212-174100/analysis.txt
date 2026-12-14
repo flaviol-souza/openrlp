@@ -1,0 +1,5 @@
+drop window 1.0024 s (T_HO configured 1.0 s), window_ms=1002.371456 add_ms=2.042773 point_ms=3.901564 del_ms=2.370266 late_ms=0.00119
+downlink (gNB ran egress): before: control=4 data=78; during: control=1 data=0; after: control=3 data=79
+  -> PASS: RLS control passes during the drop, no data PDU forwarded, data flows before and after
+uplink (ifb0 egress): before: control=2 data=88; during: control=1 data=0; after: control=3 data=88
+  -> PASS: RLS control passes during the drop, no data PDU forwarded, data flows before and after
