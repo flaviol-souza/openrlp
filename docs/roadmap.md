@@ -36,6 +36,7 @@ v1 is the tool that goes to the SBRC 2027 Tools Track (Salão de Ferramentas): r
 | Host, 5G core, drone over 5G, validated probe, trace-driven radio | M0–M3 | Done |
 | RLS control (heartbeats and SI) in a priority class | M3.1 | To do |
 | K cells and cell switch (H0), no load | M4a | Done with known limitations (2026-12-14) |
+| C2 interruption during a cell switch (one-way streams, survival time, modelled signal) | Step C | Done (2026-12-15) |
 | Pluggable load interface, validated only with constant UDP | M4c | Optional: included if it fits the schedule |
 | Demo mode with QGroundControl | Demo | To do |
 | Artifact package: badges README, evaluation VM, minimal test | Artifact | To do |
@@ -57,6 +58,7 @@ v1 is the tool that goes to the SBRC 2027 Tools Track (Salão de Ferramentas): r
 - [ ] Separate RLS control: at the 100 kb/s step, the points behind a heartbeat drop to near zero and p99 is close to the predicted value.
 - [x] Isolation between cells: under a capacity step in cell B (with traffic), cell A's C2 RTT is equivalent within ±0.5 ms at p50 and p99 (TOST, 90% CI, 10 balanced step-vs-sham pairs, one boot, `data/manifests/m4a_iso3_2026-12-12_verdict.txt`). *Rewritten 2026-12-12: the original wording ("does not change ... beyond the noise") is a test of no difference, which failed twice for design reasons (logbook 2026-12-05 and 2026-12-07); the claim is equivalence within a stated margin, not "B does not affect A".*
 - [ ] Cell switch: same IP before and after; measured interruption within ±10% of the configured T\_HO (probe at 200 Hz); RTT starts following the capacity of the new cell; 5 repetitions. *2026-12-14: **not met**, recorded as a known limitation (README). Same IP, no RLF and the drop behaviour passed the functional check (step 3); the measurement (step 4) passed at T_HO = 300 ms for the interruption, failed at 100 ms in 1 of 10 switches (115 ms) and failed the RTT mean tolerance (logbook 2026-12-14).*
+- [x] C2 interruption at a cell switch (step C, added 2026-12-15 after the M1 review "R->SAIL"): pre-registered design (two one-way streams at 200 Hz; T_HO 0, 100, 300 ms; stick and waypoints; 40 switches per cell; 2 new boots; Clopper-Pearson 95%). Every one of the 24 cells equals the pre-registered prediction. The instrument is validated (320 of 320 switch-directions in [window, window + 10 ms]). A switch with no drop does not interrupt the C2, and a −100 dBm signal monitor stays silent (`data/manifests/m4a_gap_c1_boot2_aggregate.md`).
 - [ ] Every outlier point classified; the unexplained ones below 1% of the samples and listed.
 
 *Reproducibility and artifact (badges D, F, S and R)*
@@ -133,6 +135,10 @@ Milestones M0 to M3 are done, with commits, data releases and a logbook entry. E
    - Done when: at the 100 kb/s step, the points behind a heartbeat drop to near zero and p99 is close to the predicted value.
 6. **M4a — Cells and cell switch, no load** (v1).
    - Done when: the v1 criteria for isolation between cells and for cell switch pass.
+   - State (2026-12-14): done with known limitations. Isolation shown as equivalence within ±0.5 ms; the cell-switch measurement of step 4 did not meet all criteria (README, known limitations).
+6b. **Step C — C2 interruption during a cell switch** (v1, added 2026-12-15 after the M1 review "R->SAIL").
+   - It measures the event that matters for safety: the C2 without a message for longer than R + T_s, at the application, in both directions. Packet delay, PDB, PER and 5QI are not used as criteria.
+   - Done (2026-12-15): all 24 pre-registered predictions hold; the instrument is validated; release `data-stepC`; figures by `tools/figures/make_all.py`.
 7. **Demo — QGroundControl** (v1).
    - Done when: QGC shows the drone, arms and takes off through demo mode, and the normal `check.sh` still passes.
 8. **Artifact v1** (v1).
@@ -141,7 +147,7 @@ Milestones M0 to M3 are done, with commits, data releases and a logbook entry. E
    - Done when: the delay rises in the cell with constant UDP and does not change in the other.
 10. **After v1:** M4b application profiles (C1), M4d load models, M5 θ₁, M6 θ₂, M7 USSF and M8 experiment automation.
 
-Order until submission: M3.1 → M4a → test on a clean VM (the biggest artifact risk, hence early) → demo → paper. M4c is included only if there is time left.
+Order until submission: M3.1 → M4a → step C → test on a clean VM (the biggest artifact risk, hence early) → demo → paper. M4c is included only if there is time left. *2026-12-15: M3.1, M4a and step C are done; the next item is the clean-VM test.*
 
 ## Components to develop
 
@@ -203,7 +209,7 @@ For v1, the biggest risk is no longer technical: it is installation on a clean m
 | --- | --- | --- | --- |
 | Evaluator cannot install (kernel module, privileges) | Loses badges F and R | Ready VM or instructions tested on a clean VM; minimal test under 30 min | Right after M4a |
 | RLS control in the data queue dominates the tail | Tail reflects the emulator, not the network | Priority class for RLS control (M3.1) | Before M4a |
-| Cell switch with an interruption different from the configured one | H0 validation fails | Measure with the probe at 200 Hz; check in the capture | M4a |
+| Cell switch with an interruption different from the configured one | H0 validation fails | Measure with the probe at 200 Hz; check in the capture | M4a. *2026-12-15: in step C, D followed the effective drop window + about one period in all 320 switch-directions; in step 4, one `tc` call took up to 25 ms (README).* |
 | Variation between runs larger than the measured effects | Comparisons without significance | Repeated, interleaved runs; at least 2 boots | Always |
 | Unexplained points in the tail | Reviewer questions the instrument | `m3-outliers.py`; record per-process load during the trace | Always |
 | Tool's difference unclear (free5GC + UERANSIM is already common) | Rejection at the Tools Track | Survey related work; highlight real C2, trace-driven radio and validated instrument | Before writing the paper |

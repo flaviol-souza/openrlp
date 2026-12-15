@@ -48,7 +48,7 @@ uas-c2-5g-testbed/
 ├── host/              kernel modules (gtp5g via DKMS, sctp, tc modules), CPU power mode
 ├── compose/           compose override, UE and gNB configs, subscribers, up / down / check
 ├── images/            drone (PX4 + Gazebo), gcs (MAVSDK, capture), cell (radio controller)
-├── tools/             c2probe, cellctl (radio), analysis, outliers, aggregation, data packaging
+├── tools/             c2probe, cellctl (radio), analysis, outliers, aggregation, data packaging, figures/
 ├── third_party/       free5gc-compose (git submodule, pinned to v4.3.0, never edited)
 ├── data/manifests/    SHA-256 manifests, run metadata, aggregates, image package lists (in git)
 ├── docs/              roadmap, execution plan, data policy, upstream issue drafts, figures
@@ -118,6 +118,33 @@ Validation so far (all from tool output; details and data hashes in the logbook)
 - **Probe vs real C2:** `tools/m2-crosscheck.sh` runs the probe and MAVLink `TIMESYNC` together. With +10 ms injected, both shift by 10.07 and 10.03 ms (p50). The capture shows the MAVLink only inside GTP-U.
 - **Trace-driven radio:** `tools/m3-step.sh` (1 Mb/s → 100 kb/s → 1 Mb/s). Over 5 repetitions the mean error per step is −0.43%, +0.25% and −0.39% of the predicted added delay (`data/manifests/m3_rep_2026-12-04_aggregate.md`).
 - **RLS control out of the data queue:** sharing the queue, the p99 of the 100 kb/s step is 37.1 ms and 27–28 samples per run wait behind a UERANSIM heartbeat. With `--control bypass`, the p99 falls to 32.2–32.8 ms and that count goes to 0 (`data/manifests/m3_ctl_*_aggregate.md`).
+- **Isolation between cells (M4a):** a capacity step in cell B leaves cell A's RTT equivalent within ±0.5 ms (p50 and p99, 90% CI, TOST, 10 balanced step-vs-sham pairs, one boot; `data/manifests/m4a_iso3_2026-12-12_verdict.txt`).
+- **C2 interruption at a cell switch (step C):** see the next section.
+
+## Measuring C2 interruptions (step C)
+
+What matters for safety is how long the C2 link goes without a message, not only the delay per message (TS 22.261 §3.1, note 4: a service is unavailable when a message is not received within latency + survival time). The testbed measures this at the application, during cell switches. Packet delay to the UPF, PDB, PER and 5QI are not used as criteria.
+
+- **Instrument:** two independent one-way streams at 200 Hz, GCS→drone and drone→GCS (`c2probe.py send` / `recv`). Each message carries a sequence number and its send time; the receiver logs the receive time. Both use `CLOCK_MONOTONIC`, one clock for all containers.
+- **Interruption D:** the largest gap between two consecutive received messages, in either direction, within ±2 s of a switch (`tools/c2-gaps.py`). A switch **violates** (R, T_s) if D > R + T_s. This is the worst case: a C2 message sent at the start of the outage. R is 40 ms (stick) or 1000 ms (waypoints), from TS 22.125 Table 7.2-1. The survival time T_s ∈ {0, 100, 300, 1000} ms is an analysis parameter [H], so one run is analysed for every T_s without a rerun.
+- **Two metrics, reported apart:** latency per message (p50/p99) and interruption (count and duration). They are never mixed in one plot without a legend that tells them apart.
+- **Pre-registered design** (logbook 2026-12-15): T_HO = 0 (switch with no drop), 100 and 300 ms; modes stick (24 B, labelled "no video") and waypoints (100 B); 5 runs × 8 switches = 40 switches per condition and mode; 30 runs on 2 new boots, in random order with fixed seeds; two-sided 95% Clopper-Pearson intervals; the instrument is validated against the effective drop window of each switch.
+
+Result (`data/manifests/m4a_gap_c1_boot2_aggregate.md`): every one of the 24 cells equals its prediction, written before the runs.
+
+| Mode | T_HO | T_s 0 | T_s 100 | T_s 300 | T_s 1000 |
+|---|---|---|---|---|---|
+| stick, no video (R 40 ms) | 0 ms | 0/40 | 0/40 | 0/40 | 0/40 |
+| stick | 100 ms | 40/40 | 0/40 | 0/40 | 0/40 |
+| stick | 300 ms | 40/40 | 40/40 | 0/40 | 0/40 |
+| waypoints (R 1000 ms) | 0, 100, 300 ms | 0/40 | 0/40 | 0/40 | 0/40 |
+
+- **The model holds:** D ≈ effective drop window + about one send period. D was 104–111 ms at T_HO = 100 ms and 305–311 ms at T_HO = 300 ms. All 320 switch-directions fell inside [window, window + 10 ms], so the instrument is validated.
+- **A switch without a drop does not interrupt the C2:** at T_HO = 0, D = 5.4–6.9 ms.
+- **A signal-level monitor stays silent:** the modelled level of the serving cell never fell below −85.03 dBm, so a −100 dBm monitor never alerted, while the C2 was interrupted for up to 311 ms. Under this propagation model, a −100 dBm monitor alerts at a handover only if the cells are more than about 4.9 km apart.
+- **Reach:** with 0/40 the upper limit is 8.8%. The design characterises the interruption; it does not demonstrate a small failure probability.
+
+Figures are regenerated from the data with `python3 tools/figures/make_all.py` (output in `results/figures/`, plus `tab_violations.tex`).
 
 ### Abstract radio
 
@@ -162,7 +189,8 @@ Copy `compose/subscribers/drone-001.json`, change `ueId`, `permanentKeyValue`, `
 | M2 | Drone over 5G, validated probe | done |
 | M3 | Trace-driven abstract radio | done |
 | M3.1 | RLS control out of the data queue | done |
-| M4a | K cells and cell switch (H0), no load | v1, next |
+| M4a | K cells and cell switch (H0), no load | done, with known limitations |
+| Step C | C2 interruption during a cell switch (one-way streams, survival time, modelled signal) | done |
 | Demo | QGroundControl demonstration profile | v1 |
 | Artifact | Artifact README, evaluation VM, minimal test, tag `v1.0` | v1 |
 | M4c | Pluggable background-load interface | optional in v1 |
@@ -174,6 +202,12 @@ Copy `compose/subscribers/drone-001.json`, change `ueId`, `permanentKeyValue`, `
 - RLS control is modelled by its mean rate only (see above).
 - Cell switch (M4a step 4, H0 with drop, probe at 200 Hz, 5 runs per T_HO on 2 boots, 20 switches; `data/manifests/m4a_sw_r3_boot2_aggregate.md`): the acceptance criteria were **not all met**. The measured interruption was 300 ms in all 10 switches at T_HO = 300 ms, and 100 or 105 ms in 9 of 10 at T_HO = 100 ms; one switch lasted 115 ms because its `tc` calls took 13 to 25 ms instead of 2 to 4 ms. The effective drop window exceeds T_HO by about 2 ms (median), up to 11 ms. After a switch the RTT follows the new cell, but in the 2 Mb/s cell it was above the M3 prediction by up to 12% (0.19 ms on 1.57 ms), outside the ±2% mean tolerance used for the capacity step.
 - Cell isolation is shown as equivalence within ±0.5 ms (p50 and p99, 90% CI, one setup: constant 1 Mb/s cell with a capacity step and a fixed UDP flow in the other cell), not as "no effect".
+- Step C (C2 interruption) covers one setup only:
+  - **no congestion:** cell utilisation ≤ 31.4%;
+  - **modelled signal:** a synthetic trajectory with log-distance propagation (exponent 2.2 [H]); the PX4 vehicle does not fly it;
+  - **stick without video:** the stick mode is not conformant (TS 22.125 note 5 requires video);
+  - **worst-case violation:** a message sent at the start of the outage;
+  - **reach:** 40 switches per cell characterise the interruption but cannot show a small failure probability.
 - Ubuntu 22.04 is used instead of the planned 24.04 (same 6.8 kernel).
 - Secure Boot must stay off, or DKMS-built modules must be signed. Keep `gcc-12` installed for DKMS rebuilds.
 - `cell`, `drone` and `ue` share another container's network namespace (`network_mode: service:...`). If `ueransim` or `ue` restarts, the dependents lose their network; `check.sh` catches this by requiring zero restarts.
