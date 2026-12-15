@@ -219,13 +219,27 @@ def switch_ue(dev, ip, to, t_ho):
     prio, frm = find_ue(dev, ip)
     if frm == to:
         sys.exit(f"UE {ip} is already in cell {to}")
+    if t_ho == 0:
+        # T_HO = 0 (step C, C-4): a real switch with a zero drop window. Only the data filters are re-pointed;
+        # no drop filter. The reference instant is the end of the re-point (t_drop_on = t_drop_off = t_pointed).
+        t_on0 = clock()
+        point_data_filters(dev, prio, ip, to)
+        t_pointed = clock()
+        e = time.time_ns()
+        return {"epoch_drop_on_ns": e, "epoch_drop_off_ns": e, "ue": ip, "from": frm, "to": to, "t_ho_s": 0.0,
+                "t_start_ns": t_on0, "t_drop_on_ns": t_pointed, "t_pointed_ns": t_pointed, "t_deadline_ns": t_pointed,
+                "t_del_start_ns": t_pointed, "t_drop_off_ns": t_pointed, "add_ms": 0.0,
+                "point_ms": (t_pointed - t_on0) / 1e6, "del_ms": 0.0, "late_ms": 0.0, "window_ms": 0.0,
+                "t_add_dl_ns": 0, "t_add_ul_ns": 0, "t_del_dl_ns": 0, "t_del_ul_ns": 0}
     ensure_drop_class(dev)
     t_on0 = clock()
     sh("tc", "filter", "add", "dev", dev, "protocol", "ip", "parent", "1:", "prio", DROP_PRIO, "u32",
        *dl_match(ip), "flowid", f"1:{DROP_CLASS}")
+    t_add_dl = clock()             # downlink drop in place (C-14b diagnosis: one instant per tc call)
     sh("tc", "filter", "add", "dev", "ifb0", "protocol", "ip", "parent", "2:", "prio", DROP_PRIO, "u32",
        "match", "ip", "src", f"{ip}/32", "flowid", f"2:{DROP_CLASS}")
     t_drop_on = clock()
+    t_add_ul = t_drop_on
     e_on = time.time_ns()          # wall clock at the same moment, to line the switch up with a pcap
     point_data_filters(dev, prio, ip, to)
     t_pointed = clock()
@@ -242,22 +256,25 @@ def switch_ue(dev, ip, to, t_ho):
             time.sleep(0.0005)
     t_del0 = clock()
     sh("tc", "filter", "del", "dev", dev, "parent", "1:", "prio", DROP_PRIO)
+    t_del_dl = clock()
     sh("tc", "filter", "del", "dev", "ifb0", "parent", "2:", "prio", DROP_PRIO)
     t_drop_off = clock()
+    t_del_ul = t_drop_off
     e_off = time.time_ns()
     return {"epoch_drop_on_ns": e_on, "epoch_drop_off_ns": e_off, "ue": ip, "from": frm, "to": to, "t_ho_s": t_ho, "t_start_ns": t_on0, "t_drop_on_ns": t_drop_on,
             "t_pointed_ns": t_pointed, "t_deadline_ns": deadline, "t_del_start_ns": t_del0,
             "t_drop_off_ns": t_drop_off,
             "add_ms": (t_drop_on - t_on0) / 1e6, "point_ms": (t_pointed - t_drop_on) / 1e6,
             "del_ms": (t_drop_off - t_del0) / 1e6, "late_ms": (t_del0 - deadline) / 1e6,
-            "window_ms": (t_drop_off - t_drop_on) / 1e6}
+            "window_ms": (t_drop_off - t_drop_on) / 1e6,
+            "t_add_dl_ns": t_add_dl, "t_add_ul_ns": t_add_ul, "t_del_dl_ns": t_del_dl, "t_del_ul_ns": t_del_ul}
 
 
 # window_ms = effective drop installed -> effective drop removed (what the probe can see); add_ms/point_ms/del_ms =
 # tc apply latencies of the three steps; late_ms = how long after the deadline the removal was issued.
 SWITCH_FIELDS = ("ue", "from", "to", "t_ho_s", "t_start_ns", "t_drop_on_ns", "t_pointed_ns", "t_deadline_ns",
                  "t_del_start_ns", "t_drop_off_ns", "add_ms", "point_ms", "del_ms", "late_ms", "window_ms",
-                 "epoch_drop_on_ns", "epoch_drop_off_ns")
+                 "epoch_drop_on_ns", "epoch_drop_off_ns", "t_add_dl_ns", "t_add_ul_ns", "t_del_dl_ns", "t_del_ul_ns")
 
 
 def write_switch_log(path, events):
@@ -379,6 +396,28 @@ def run(a):
                 plan_events.append((t_s, c_new))
         ensure_drop_class(dev)
 
+    # Modelled signal level (step C, C-6): a series from tools/signal-plan.py (t_s,cell1_dbm,cell2_dbm,...), logged
+    # at every tick with the serving cell of the plan, on the controller's monotonic clock. MODELLED, not measured.
+    sig_rows, sig_log = [], []
+    serving = prows[0][1] if a.plan else 1
+    if a.signal:
+        with open(a.signal) as f:
+            rd = csv.DictReader(f)
+            cols = sorted((c for c in rd.fieldnames if c.startswith("cell") and c.endswith("_dbm")),
+                          key=lambda c: int(c[4:-4]))
+            for r in rd:
+                sig_rows.append((float(r["t_s"]), [float(r[c]) for c in cols]))
+        sig_rows.sort()
+
+    def sig_value(t):
+        cur = sig_rows[0][1]
+        for ts_, v in sig_rows:
+            if ts_ <= t + 1e-9:
+                cur = v
+            else:
+                break
+        return cur
+
     sw_failed = []
 
     def do_switch(to):
@@ -396,8 +435,14 @@ def run(a):
                 break
             time.sleep(min(rem / 1e9, 0.005) if rem > 2_000_000 else 0)
         actual = clock()
+        if sig_rows:
+            # logged BEFORE this tick's switch starts: at a switch tick the row shows the cell of origin
+            lv = sig_value(k * a.dt)
+            s_dbm = lv[serving - 1]
+            sig_log.append((k, actual, a.plan_ue, serving, s_dbm, *lv, int(s_dbm < a.signal_alert_dbm)))
         while plan_events and k * a.dt >= plan_events[0][0] - 1e-9:
             _, to = plan_events.pop(0)
+            serving = to
             th = threading.Thread(target=do_switch, args=(to,))
             th.start()
             sw_threads.append(th)
@@ -422,6 +467,13 @@ def run(a):
 
     for th in sw_threads:
         th.join()
+    if sig_log:
+        ncell = len(sig_log[0]) - 6
+        with open(a.signal_log or (cells[0]["out"] + ".signal.csv"), "w") as f:
+            f.write("tick,actual_ns,ue,serving_cell,serving_dbm," + ",".join(f"cell{i + 1}_dbm" for i in range(ncell))
+                    + f",alert_below_{a.signal_alert_dbm:g}dbm\n")
+            for r in sig_log:
+                f.write(",".join(str(x) for x in r) + "\n")
     if sw_failed:
         print(f"ERROR: cell switch failed: {sw_failed}; run INVALID.", file=sys.stderr)
         sys.exit(4)
@@ -473,6 +525,9 @@ if __name__ == "__main__":
     r.add_argument("--plan-ue", metavar="IP", help="ran IP of the UE that follows the plan")
     r.add_argument("--t-ho", type=float, default=0.1, help="T_HO in s: data of the UE dropped for this long per switch")
     r.add_argument("--switch-log", help="CSV of the switch events (default: <out>.switch.csv)")
+    r.add_argument("--signal", help="MODELLED signal series (tools/signal-plan.py): t_s,cell1_dbm,cell2_dbm,...")
+    r.add_argument("--signal-log", help="CSV of the logged serving-cell level per tick (default: <out>.signal.csv)")
+    r.add_argument("--signal-alert-dbm", type=float, default=-100.0, help="threshold of the signal monitor [H]")
     r.add_argument("--duration", type=float, required=True)
     r.add_argument("--dt", type=float, default=0.1)
     r.add_argument("--queue-limit", type=int, default=50)

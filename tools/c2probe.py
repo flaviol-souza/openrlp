@@ -19,6 +19,14 @@ of at 25 Hz go unnoticed (see logbook, correction of 2026-12-04).
   client (on the GCS):    c2probe.py client --dst 10.61.0.1 --rate 25 --size 100 --duration 200 --out /results/x.csv
   calibration (loopback, same namespace): server and client with --dst 127.0.0.1
 CSV: seq,t_send_ns,t_srv_rx_ns,t_recv_ns,proc_ns  (lost: empty fields)
+
+One-way streams (step C, logbook 2026-12-15, C-1): one independent stream per direction, no echo.
+  sender:    c2probe.py send --dst IP --port P --rate 200 --size 24|100 --duration S --out send.csv
+  receiver:  c2probe.py recv --port P --duration S --out recv.csv
+12-byte header: seq u32 | t_send u64 (CLOCK_MONOTONIC ns), padded to --size. send.csv: seq,t_send_ns;
+recv.csv: seq,t_send_ns,t_recv_ns (one line per datagram received, written line by line). Both ends run on
+the same kernel, so t_recv - t_send is the one-way delay and receive gaps are measured per direction.
+The sender exits with code 3 if its achieved rate deviates more than --tol from the requested one.
 """
 import argparse
 import select
@@ -56,6 +64,82 @@ def server(port, rx_log=None):
 def pct(v, p):
     v = sorted(v)
     return v[min(len(v) - 1, int(round(p / 100 * (len(v) - 1))))]
+
+
+HDR1 = struct.Struct("!IQ")  # one-way header, 12 bytes
+
+
+def oneway_send(a):
+    if a.size < HDR1.size:
+        sys.exit(f"minimum --size is {HDR1.size}")
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.connect((a.dst, a.port))
+    n = int(a.rate * a.duration)
+    period_ns = int(1e9 / a.rate)
+    pad = b"\0" * (a.size - HDR1.size)
+    out = open(a.out, "w", buffering=1) if a.out else None
+    if out:
+        out.write("seq,t_send_ns\n")
+    t0 = clock() + 100_000_000
+    sent_at, due_at, errors = [], [], 0
+    for i in range(n):
+        due = t0 + i * period_ns
+        rem = (due - clock()) / 1e9
+        if rem > 0:
+            time.sleep(rem)
+        ts = clock()
+        try:
+            s.send(HDR1.pack(i, ts) + pad)
+        except OSError:
+            errors += 1          # counts as a loss at the receiver
+        sent_at.append(ts)
+        due_at.append(due)
+        if out:
+            out.write(f"{i},{ts}\n")
+    span = (sent_at[-1] - sent_at[0]) / 1e9
+    got_rate = (n - 1) / span if span > 0 else float("inf")
+    gaps = [(b - x) / 1e6 for x, b in zip(sent_at, sent_at[1:])]
+    late = [(x - d) / 1e6 for x, d in zip(sent_at, due_at)]
+    dev = abs(got_rate - a.rate) / a.rate
+    print(f"sent={n} send_errors={errors} requested_rate={a.rate}Hz size={a.size}B dst={a.dst}:{a.port} clock=CLOCK_MONOTONIC")
+    print(f"SEND: duration={span:.2f}s achieved_rate={got_rate:.3f}Hz deviation={100 * dev:.2f}% "
+          f"interval p50={pct(gaps, 50):.3f} p99={pct(gaps, 99):.3f} ms | "
+          f"scheduling_delay p99={pct(late, 99):.3f} max={max(late):.3f} ms")
+    if dev > a.tol:
+        print(f"ERROR: achieved rate {got_rate:.3f} Hz deviates {100 * dev:.1f}% from the requested one; INVALID.",
+              file=sys.stderr)
+        sys.exit(3)
+
+
+def oneway_recv(a):
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.bind(("0.0.0.0", a.port))
+    out = open(a.out, "w", buffering=1)
+    out.write("seq,t_send_ns,t_recv_ns\n")
+    deadline = clock() + int(a.duration * 1e9)
+    seqs, lat = set(), []
+    n = dup = 0
+    while True:
+        rem = (deadline - clock()) / 1e9
+        if rem <= 0:
+            break
+        r, _, _ = select.select([s], [], [], rem)
+        if not r:
+            continue
+        d = s.recv(2048)
+        t_rx = clock()
+        if len(d) < HDR1.size:
+            continue
+        seq, t_send = HDR1.unpack_from(d)
+        out.write(f"{seq},{t_send},{t_rx}\n")
+        n += 1
+        if seq in seqs:
+            dup += 1
+        seqs.add(seq)
+        lat.append((t_rx - t_send) / 1e6)
+    print(f"recv port={a.port} datagrams={n} unique={len(seqs)} duplicates={dup} clock=CLOCK_MONOTONIC")
+    if lat:
+        print(f"ONE-WAY ms  min={min(lat):.3f} p50={pct(lat, 50):.3f} p99={pct(lat, 99):.3f} max={max(lat):.3f}")
 
 
 def client(a):
@@ -150,5 +234,18 @@ if __name__ == "__main__":
     c.add_argument("--grace", type=float, default=1.0)
     c.add_argument("--tol", type=float, default=0.05, help="maximum rate deviation (fraction)")
     c.add_argument("--out")
+    so = sub.add_parser("send", help="one-way stream sender")
+    so.add_argument("--dst", required=True)
+    so.add_argument("--port", type=int, required=True)
+    so.add_argument("--rate", type=float, default=200)
+    so.add_argument("--size", type=int, default=100)
+    so.add_argument("--duration", type=float, required=True)
+    so.add_argument("--tol", type=float, default=0.05)
+    so.add_argument("--out")
+    ro = sub.add_parser("recv", help="one-way stream receiver")
+    ro.add_argument("--port", type=int, required=True)
+    ro.add_argument("--duration", type=float, required=True)
+    ro.add_argument("--out", required=True)
     a = p.parse_args()
-    server(a.port, a.rx_log) if a.mode == "server" else client(a)
+    {"server": lambda: server(a.port, a.rx_log), "client": lambda: client(a),
+     "send": lambda: oneway_send(a), "recv": lambda: oneway_recv(a)}[a.mode]()
