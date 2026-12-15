@@ -170,3 +170,17 @@ These are the values 3GPP agreed for its aerial mobility evaluations. They are e
 | UE speed | 3, 30, 60, 160 km/h | speed levels |
 
 The carrier frequency of the TR 36.777 evaluations is 2 GHz for UMa-AV. Using its formulas at 3.5 GHz extrapolates the calibration frequency [H]; the formulas contain fc explicitly.
+
+## Large-scale parameters and sector sharing (TR 38.901 V19.5.0)
+
+The exact text does not contain a sentence saying "co-sectors share LOS and shadowing". The implementation rule is therefore explicit [H], while its 3GPP basis is:
+
+- TR 38.901 §7.5 Step 4 generates large-scale parameters, including SF, for a BS–UT channel link.
+- TR 38.901 §7.6.3.1 applies spatial consistency to cluster-specific variables, including cluster-specific shadowing, for UT locations and BS/UT links.
+- TR 38.901 §7.6.3.2 describes spatially consistent BS/UT mobility and updates the channel for the same link as the UT moves.
+
+For this model, a station is the BS link and its sectors are antenna patterns on that station. Therefore LOS and shadowing are sampled once per station–UE link and shared by co-located sectors; sector gain is still different. This avoids inventing independent large-scale channels for co-sector antennas. The V0 selftest asserts equal RSRP for co-located omni sectors.
+
+## Load factor
+
+TR 36.777 Table A.1-1 lists full-buffer traffic in the baseline scheduler assumptions. The compiler therefore has `radio.load_factor = 1.0` as the main [H] interpretation: every cell transmits interference on every resource. A load-factor sensitivity sweep remains required; it is not a 3GPP C2 requirement.

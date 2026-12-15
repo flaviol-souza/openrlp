@@ -47,10 +47,20 @@ def summarize(cfg, res, seed):
         if b["to_cell"] == a["from_cell"] and b["t_start_s"] - a["t_start_s"] < mts:
             pp += 1
     pred = {}
+    pred_d_ms = float(sm.val(cfg["handover"]["interruption_ms"])) + 7.0
     for mode, r in R_MS.items():
         for ts in TS_GRID:
-            k = sum(1 for e in ev if e["interruption_ms"] + C14B_BAND_MS > r + ts)
-            pred[f"{mode}_Ts{ts}"] = {"events": k, "per_flight_hour": k / hours if hours else None}
+            limit = r + ts
+            margin = 10.0
+            if pred_d_ms > limit + margin:
+                cls = "violate"
+            elif pred_d_ms < limit - margin:
+                cls = "no_violation"
+            else:
+                cls = "uncertain"
+            pred[f"{mode}_Ts{ts}"] = {"predicted_D_ms": pred_d_ms, "limit_ms": limit,
+                                       "classification": cls, "events": sum(cls == "violate" for _ in ev),
+                                       "per_flight_hour": (sum(cls == "violate" for _ in ev) / hours if hours else None)}
     dist = float(sm.val(cfg["trajectory"]["speed_mps"])) * (t[-1] - t[0]) / 1000.0
     return {"seed": seed, "duration_s": float(t[-1] - t[0]), "distance_km": dist,
             "events_by_type": {k: sum(1 for e in ev if e["event"] == k) for k in ("HO", "RLF", "OUTAGE")},
@@ -177,7 +187,13 @@ def selftest():
     gb = float(sm.antenna_gain_db(an, cell, np.array([-d]), uy, uh)[0])
     check("antenna back lobe (phi = 180): element pattern capped at A_max = 30 dB, so 8 - 30 + 9.03 = -12.97 dBi",
           abs(gb - (8 - 30 + 10 * math.log10(8))) < 0.01, f"{gb:.2f}")
-    # reproducibility: same seed and model -> same series
+    # Co-located sectors share the station's large-scale link: with omni antennas their RSRP must match exactly.
+    sec_cfg, _ = stepc_cfg(0)
+    sec_cfg["layout"]["sector_azimuths_deg"] = [0, 180]
+    sec_r = sm.compile_flight(sec_cfg, 1)
+    check("co-located omni sectors share station RSRP", np.array_equal(sec_r["rsrp"][0], sec_r["rsrp"][1]))
+    check("co-located omni sectors share LOS state", sec_r["los"][0] == sec_r["los"][1])
+    # Seeded RSRP measurement error reproducibility
     a1 = sm.compile_flight(cfg, 7)["rsrp"]
     a2 = sm.compile_flight(cfg, 7)["rsrp"]
     check("reproducibility (same seed, same model)", np.array_equal(a1, a2))

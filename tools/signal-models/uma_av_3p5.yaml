@@ -32,6 +32,7 @@ radio:
   fc_ghz: {value: 3.5, provenance: "[H] 5G band in use in Brazil (source: Anatel, to be cited); TR 36.777 calibrated at 2 GHz"}
   p_re_dbm: {value: 18.22, provenance: "TR 36.777 Table A.1-1: 46 dBm in 10 MHz; [H] 600 subcarriers of 15 kHz -> 46 - 10 log10(600)"}
   noise_dbm_per_re: {value: -123.24, provenance: "-174 dBm/Hz + 10 log10(15 kHz) + UE noise figure 9 dB (TR 36.777 Table A.1-1)"}
+  load_factor: {value: 1.0, provenance: "[H] all cells transmit on every resource; TR 36.777 baseline mobility evaluation uses full-buffer traffic"}
 shadowing:
   type: {value: redraw, provenance: "TR 36.777 A.2.4 (new draw every 25 m); variant ar1 = sensitivity case"}
   step_m: {value: 25, provenance: "TR 36.777 A.2.4"}

@@ -47,6 +47,8 @@ def trajectory(cfg, t):
     v = float(val(tr["speed_mps"]))
     if kind == "straight":
         x0, y0 = map(float, val(tr["start_xy_m"]))
+        if "lateral_offset_m" in tr:
+            y0 = float(val(tr["lateral_offset_m"]))
         hd = math.radians(float(val(tr["heading_deg"])))
         s = v * t
         return x0 + s * math.cos(hd), y0 + s * math.sin(hd), np.full_like(t, h), s
@@ -167,24 +169,33 @@ def shadowing(cfg, s, sigma, rng, los):
 
 # ---------------------------------------------------------------- RSRP, SINR, filter, A3 ----------------------------
 def received(cfg, cells, t, rng):
-    """RSRP per cell and sample (dBm per RE), the LOS flags and the SINR of every cell as if it were serving."""
+    """RSRP/SINR per sector and sample. LOS and shadowing are sampled once per BS site, then shared by co-located
+    sectors; sectors differ only through their antenna pattern. This follows the BS-UT link interpretation of
+    TR 38.901 7.5 Step 4 and 7.6.3.1 (large-scale/spatially consistent parameters), with the site-level sharing
+    explicit as a modelling rule because the text does not state a co-sector sentence."""
     ux, uy, uh, s = trajectory(cfg, t)
     rad = cfg["radio"]
     p_re = float(val(rad["p_re_dbm"]))
     rsrp = np.empty((len(cells), len(t)))
-    los_flags = []
-    for i, c in enumerate(cells):
-        d2 = np.hypot(ux - c["x"], uy - c["y"])
-        d3 = np.sqrt(d2 ** 2 + (uh - c["h"]) ** 2)
+    los_flags, site_values = [], {}
+    for site in sorted({c["site"] for c in cells}):
+        c0 = next(c for c in cells if c["site"] == site)
+        d2 = np.hypot(ux - c0["x"], uy - c0["y"])
+        d3 = np.sqrt(d2 ** 2 + (uh - c0["h"]) ** 2)
         h = float(uh[0])
-        los = bool(rng.random() < p_los(cfg, float(d2[0]), h))          # fixed per link and flight (TR 36.777 A.2.3)
-        los_flags.append(los)
+        los = bool(rng.random() < p_los(cfg, float(d2[0]), h))
         sf = shadowing(cfg, s, sigma_sf_db(cfg, h, los), rng, los)
-        rsrp[i] = p_re + antenna_gain_db(cfg, c, ux, uy, uh) - pathloss_db(cfg, d3, h, los) + sf
+        base = p_re - pathloss_db(cfg, d3, h, los) + sf
+        site_values[site] = (los, base)
+    for i, c in enumerate(cells):
+        los, base = site_values[c["site"]]
+        los_flags.append(los)
+        rsrp[i] = base + antenna_gain_db(cfg, c, ux, uy, uh)
     noise = float(val(rad["noise_dbm_per_re"]))
+    load = float(val(rad.get("load_factor", {"value": 1.0})))
     lin = 10 ** (rsrp / 10)
-    tot = lin.sum(axis=0) + 10 ** (noise / 10)
-    sinr = 10 * np.log10(lin / (tot - lin))
+    interference = load * (lin.sum(axis=0)[None, :] - lin)
+    sinr = 10 * np.log10(lin / (interference + 10 ** (noise / 10)))
     return rsrp, sinr, los_flags, (ux, uy, uh)
 
 

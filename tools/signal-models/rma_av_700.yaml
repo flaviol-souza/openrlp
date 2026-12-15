@@ -29,6 +29,7 @@ radio:
   fc_ghz: {value: 0.7, provenance: "TR 36.777 Table A.1-1 (RMa-AV, 700 MHz)"}
   p_re_dbm: {value: 18.22, provenance: "TR 36.777 Table A.1-1: 46 dBm in 10 MHz; [H] 600 subcarriers"}
   noise_dbm_per_re: {value: -123.24, provenance: "-174 dBm/Hz + 10 log10(15 kHz) + 9 dB (TR 36.777 Table A.1-1)"}
+  load_factor: {value: 1.0, provenance: "[H] all cells transmit on every resource; sensitivity variant in offline sweep"}
 shadowing:
   type: {value: redraw, provenance: "TR 36.777 A.2.4"}
   step_m: {value: 25, provenance: "TR 36.777 A.2.4"}
