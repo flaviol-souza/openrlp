@@ -9,7 +9,8 @@ import random
 
 from common import C, DEFAULT_OUT, PREFIX, gaps, kv, plt, save, style, valid_runs
 
-DIRS = (("GCS->drone", "GCS -> drone", C["green"]), ("drone->GCS", "drone -> GCS", C["orange"]))
+DIRS = (("GCS->drone", "left of each pair: GCS -> drone (downlink)", C["green"]),
+        ("drone->GCS", "right of each pair: drone -> GCS (uplink)", C["orange"]))
 
 
 def main(prefix, out):
@@ -34,9 +35,9 @@ def main(prefix, out):
     for xb in (1.5, 3.5):
         ax.axvline(xb, color="#CCCCCC", lw=0.6)
     ax.set_xlabel("T_HO")
-    ax.set_ylabel("D - drop window (ms)")
+    ax.set_ylabel("D \u2212 effective drop window (ms)")
     ax.set_ylim(-1, 12)
-    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, borderaxespad=0.2)
+    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=1, borderaxespad=0.2, markerscale=2)
     fig.text(0.99, -0.14, "grey band: validation interval [0, 2 send periods]; T_HO = 0 has no drop, so D itself",
              ha="right", fontsize=7, color=C["grey"])
     save(fig, out, "fig_residual")

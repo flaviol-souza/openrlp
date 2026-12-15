@@ -37,14 +37,15 @@ def main(run_name, out):
     limit = R_MS[mode]
 
     fig, (a1, a2) = plt.subplots(2, 1, figsize=(6.5, 3.6), sharex=True, gridspec_kw={"height_ratios": [1, 1.2]})
-    a1.step(ts, lv, where="post", color=C["blue"], label="serving cell (modelled)")
+    a1.step(ts, lv, where="post", color=C["blue"], label="serving cell (modelled signal)")
     a1.axhline(-100, color=C["red"], ls="--", lw=1, label="monitor threshold (-100 dBm)")
     a1.set_ylabel("signal level (dBm)")
     a1.set_ylim(-105, -78)
     a1.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=2, borderaxespad=0.2)
-    for x in sw:
+    for i, x in enumerate(sw):
         for ax in (a1, a2):
-            ax.axvline(x, color=C["grey"], lw=0.6, ls=":")
+            ax.axvline(x, color=C["grey"], lw=0.6, ls=":",
+                       label=f"cell switch (injected T_HO = {t_ho} ms)" if (i == 0 and ax is a2) else None)
     for f, name, col in (("g2d_recv.csv", "GCS -> drone", C["green"]), ("d2g_recv.csv", "drone -> GCS", C["orange"])):
         t, g = receive_gaps(run / f, t0)
         a2.plot(t, g, color=col, lw=0.8, label=name)
@@ -53,9 +54,7 @@ def main(run_name, out):
     a2.set_xlabel("time (s)")
     a2.set_xlim(0, 90)
     a2.set_ylim(0, 360)
-    a2.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=3, borderaxespad=0.2)
-    fig.text(0.99, -0.02, f"dotted: cell switches (T_HO = {t_ho} ms, {mode}{', no video' if mode == 'stick' else ''}); "
-             "signal level is modelled", ha="right", fontsize=7, color=C["grey"])
+    a2.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncol=4, borderaxespad=0.2)
     fig.subplots_adjust(hspace=0.45)
     save(fig, out, "fig_signal_vs_gap")
 

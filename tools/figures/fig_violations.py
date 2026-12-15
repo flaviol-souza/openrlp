@@ -38,11 +38,12 @@ def main(prefix, out):
     for ax, mode in zip(axes, ("stick", "waypoints")):
         for j, tho in enumerate(T_HOS):
             sel = [r for r in rows if r[0] == mode and r[1] == tho]
-            x = [TS_GRID.index(r[2]) + (j - 1) * 0.18 for r in sel]
+            x = [TS_GRID.index(r[2]) + (j - 1) * 0.22 - 0.035 for r in sel]
             p = [r[3] / r[4] for r in sel]
             err = [[pp - r[5] for pp, r in zip(p, sel)], [r[6] - pp for pp, r in zip(p, sel)]]
             ax.errorbar(x, p, yerr=err, fmt="o", ms=3.5, color=COL[tho], capsize=2, lw=1, label=f"T_HO = {tho} ms")
-            ax.plot(x, [r[7] / 40 for r in sel], "o", ms=7, mfc="none", mec=COL[tho], mew=0.8)
+            # prediction shifted right of the measured point so that the two do not overlap
+            ax.plot([v + 0.07 for v in x], [r[7] / 40 for r in sel], "o", ms=5, mfc="none", mec=COL[tho], mew=0.8)
         ax.set_xticks(range(len(TS_GRID)), [f"{t}" for t in TS_GRID])
         ax.set_xlabel("survival time T_s (ms)")
         ax.set_ylim(-0.05, 1.05)
