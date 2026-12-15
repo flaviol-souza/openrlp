@@ -39,13 +39,18 @@ Self-check: `run` measures the update rate actually achieved and exits with code
 if it deviates by more than --tol (5%) from the requested one (1/dt). Clock: CLOCK_MONOTONIC.
 """
 import argparse
+import bisect
 import csv
+import queue
 import re
 import subprocess
-import threading
 import sys
+import threading
 import time
-
+try:
+    from plan_io import read_plan
+except ImportError:
+    from tools.plan_io import read_plan
 RAN_PREFIX = "10.100.202."
 LINK_RATE = "1gbit"          # HTB ceiling: never limits; the leaf netem does the limiting
 RLS_PORT = 4997              # only RLS is the "radio"; the rest of the ran is NOT shaped
@@ -214,40 +219,43 @@ def point_data_filters(dev, prio, ip, cell):
        "match", "ip", "src", f"{ip}/32", "flowid", f"2:{cell_class(cell)}")
 
 
-def switch_ue(dev, ip, to, t_ho):
-    """H0 switch of one UE to cell `to`, with data dropped for t_ho seconds. Returns the event record."""
+def apply_event(dev, ip, event, planned_t_ns=None):
+    """Execute one v2 event. HO re-points data; OUTAGE and same-cell RLF only drop data.
+    The four tc calls are shared by every event type, preserving C-14b."""
     prio, frm = find_ue(dev, ip)
-    if frm == to:
-        sys.exit(f"UE {ip} is already in cell {to}")
+    kind, to, t_ho = event["event"], int(event["to_cell"]), float(event["interruption_ms"]) / 1000.0
+    if kind == "HO" and frm == to:
+        sys.exit(f"UE {ip} is already in cell {to} for HO")
+    if kind not in ("HO", "RLF", "OUTAGE"):
+        sys.exit(f"unknown event {kind}")
+    t_start = clock()
     if t_ho == 0:
-        # T_HO = 0 (step C, C-4): a real switch with a zero drop window. Only the data filters are re-pointed;
-        # no drop filter. The reference instant is the end of the re-point (t_drop_on = t_drop_off = t_pointed).
-        t_on0 = clock()
+        if kind == "OUTAGE":
+            sys.exit("OUTAGE needs interruption_ms > 0")
         point_data_filters(dev, prio, ip, to)
-        t_pointed = clock()
+        t1 = clock()
         e = time.time_ns()
-        return {"epoch_drop_on_ns": e, "epoch_drop_off_ns": e, "ue": ip, "from": frm, "to": to, "t_ho_s": 0.0,
-                "t_start_ns": t_on0, "t_drop_on_ns": t_pointed, "t_pointed_ns": t_pointed, "t_deadline_ns": t_pointed,
-                "t_del_start_ns": t_pointed, "t_drop_off_ns": t_pointed, "add_ms": 0.0,
-                "point_ms": (t_pointed - t_on0) / 1e6, "del_ms": 0.0, "late_ms": 0.0, "window_ms": 0.0,
-                "t_add_dl_ns": 0, "t_add_ul_ns": 0, "t_del_dl_ns": 0, "t_del_ul_ns": 0}
+        return {"event": kind, "planned_t_start_s": event.get("t_start_s"), "interruption_ms": 0.0,
+                "start_lag_ms": (t_start - planned_t_ns) / 1e6 if planned_t_ns else 0.0,
+                "epoch_drop_on_ns": e, "epoch_drop_off_ns": e, "ue": ip, "from": frm, "to": to,
+                "t_ho_s": 0.0, "t_start_ns": t_start, "t_drop_on_ns": t1, "t_pointed_ns": t1,
+                "t_deadline_ns": t1, "t_del_start_ns": t1, "t_drop_off_ns": t1,
+                "add_ms": 0.0, "point_ms": (t1 - t_start) / 1e6, "del_ms": 0.0, "late_ms": 0.0,
+                "window_ms": 0.0, "cause": event.get("cause", "")}
     ensure_drop_class(dev)
-    t_on0 = clock()
     sh("tc", "filter", "add", "dev", dev, "protocol", "ip", "parent", "1:", "prio", DROP_PRIO, "u32",
        *dl_match(ip), "flowid", f"1:{DROP_CLASS}")
-    t_add_dl = clock()             # downlink drop in place (C-14b diagnosis: one instant per tc call)
+    t_add_dl = clock()
     sh("tc", "filter", "add", "dev", "ifb0", "protocol", "ip", "parent", "2:", "prio", DROP_PRIO, "u32",
        "match", "ip", "src", f"{ip}/32", "flowid", f"2:{DROP_CLASS}")
     t_drop_on = clock()
-    t_add_ul = t_drop_on
-    e_on = time.time_ns()          # wall clock at the same moment, to line the switch up with a pcap
-    point_data_filters(dev, prio, ip, to)
-    t_pointed = clock()
-    # T_HO runs from the moment the drop is EFFECTIVE (both drop filters installed, tc returned) to a monotonic
-    # deadline; the removal is issued at the deadline and its own tc latency is logged, not hidden in a sleep.
+    t_pointed = t_drop_on
+    if kind == "HO" or (kind == "RLF" and frm != to):
+        point_data_filters(dev, prio, ip, to)
+        t_pointed = clock()
     deadline = t_drop_on + int(t_ho * 1e9)
     if t_pointed >= deadline:
-        sys.exit(f"T_HO={t_ho}s is shorter than the filter updates ({(t_pointed - t_drop_on) / 1e6:.1f} ms)")
+        sys.exit(f"event {kind}: interruption is shorter than filter updates")
     while True:
         rem = deadline - clock()
         if rem <= 0:
@@ -259,20 +267,27 @@ def switch_ue(dev, ip, to, t_ho):
     t_del_dl = clock()
     sh("tc", "filter", "del", "dev", "ifb0", "parent", "2:", "prio", DROP_PRIO)
     t_drop_off = clock()
-    t_del_ul = t_drop_off
-    e_off = time.time_ns()
-    return {"epoch_drop_on_ns": e_on, "epoch_drop_off_ns": e_off, "ue": ip, "from": frm, "to": to, "t_ho_s": t_ho, "t_start_ns": t_on0, "t_drop_on_ns": t_drop_on,
-            "t_pointed_ns": t_pointed, "t_deadline_ns": deadline, "t_del_start_ns": t_del0,
-            "t_drop_off_ns": t_drop_off,
-            "add_ms": (t_drop_on - t_on0) / 1e6, "point_ms": (t_pointed - t_drop_on) / 1e6,
+    e_on, e_off = time.time_ns(), time.time_ns()
+    return {"event": kind, "planned_t_start_s": event.get("t_start_s"), "interruption_ms": t_ho * 1000,
+            "start_lag_ms": (t_start - planned_t_ns) / 1e6 if planned_t_ns else 0.0,
+            "epoch_drop_on_ns": e_on, "epoch_drop_off_ns": e_off, "ue": ip, "from": frm, "to": to,
+            "t_ho_s": t_ho, "t_start_ns": t_start, "t_drop_on_ns": t_drop_on, "t_pointed_ns": t_pointed,
+            "t_deadline_ns": deadline, "t_del_start_ns": t_del0, "t_drop_off_ns": t_drop_off,
+            "add_ms": (t_drop_on - t_start) / 1e6, "point_ms": (t_pointed - t_drop_on) / 1e6,
             "del_ms": (t_drop_off - t_del0) / 1e6, "late_ms": (t_del0 - deadline) / 1e6,
-            "window_ms": (t_drop_off - t_drop_on) / 1e6,
-            "t_add_dl_ns": t_add_dl, "t_add_ul_ns": t_add_ul, "t_del_dl_ns": t_del_dl, "t_del_ul_ns": t_del_ul}
+            "window_ms": (t_drop_off - t_drop_on) / 1e6, "t_add_dl_ns": t_add_dl, "t_add_ul_ns": t_drop_on,
+            "t_del_dl_ns": t_del_dl, "t_del_ul_ns": t_drop_off, "cause": event.get("cause", "")}
+
+
+def switch_ue(dev, ip, to, t_ho):
+    """Legacy wrapper: execute one HO event using the v1 command interface."""
+    return apply_event(dev, ip, {"event": "HO", "to_cell": to, "interruption_ms": t_ho * 1000,
+                                 "cause": "plan v1"})
 
 
 # window_ms = effective drop installed -> effective drop removed (what the probe can see); add_ms/point_ms/del_ms =
 # tc apply latencies of the three steps; late_ms = how long after the deadline the removal was issued.
-SWITCH_FIELDS = ("ue", "from", "to", "t_ho_s", "t_start_ns", "t_drop_on_ns", "t_pointed_ns", "t_deadline_ns",
+SWITCH_FIELDS = ("event", "planned_t_start_s", "start_lag_ms", "interruption_ms", "cause", "ue", "from", "to", "t_ho_s", "t_start_ns", "t_drop_on_ns", "t_pointed_ns", "t_deadline_ns",
                  "t_del_start_ns", "t_drop_off_ns", "add_ms", "point_ms", "del_ms", "late_ms", "window_ms",
                  "epoch_drop_on_ns", "epoch_drop_off_ns", "t_add_dl_ns", "t_add_ul_ns", "t_del_dl_ns", "t_del_ul_ns")
 
@@ -305,6 +320,15 @@ def switch(a):
     print("SWITCH " + " ".join(f"{k}={ev[k]}" for k in SWITCH_FIELDS))
 
 
+def validate_events(events):
+    """Reject overlapping v2 events before touching tc. Returns events sorted by planned start."""
+    events = sorted(events, key=lambda e: e["t_start_s"])
+    for a, b in zip(events, events[1:]):
+        if b["t_start_s"] < a["t_start_s"] + a["interruption_ms"] / 1000.0:
+            raise ValueError(f"events overlap at {b['t_start_s']} s")
+    return events
+
+
 def teardown(_, quiet=False):
     dev = ran_iface()
     sh("tc", "qdisc", "del", "dev", dev, "root", check=False)
@@ -334,14 +358,12 @@ def load_trace(path):
     return rows
 
 
-def value_at(rows, t):
-    cur = rows[0]
-    for r in rows:
-        if r[0] <= t:
-            cur = r
-        else:
-            break
-    return cur[1], cur[2]
+def value_at(rows, t, times=None):
+    """Piecewise trace lookup. Use bisect with cached times for long flights."""
+    times = times if times is not None else [r[0] for r in rows]
+    i = max(0, bisect.bisect_right(times, t) - 1)
+    r = rows[i]
+    return r[1], r[2]
 
 
 def pct(v, p):
@@ -370,7 +392,7 @@ def run(a):
         # SHAM (M4a rule 2): the cell's trace gives the INSTANTS of the changes, but the value applied at each
         # of them is the unchanged first value: same tc calls, same moments, no capacity change.
         sham = n in (a.sham_cell or [])
-        cells.append({"n": n, "rows": rows, "out": out, "prev": None, "log": [], "sham": sham,
+        cells.append({"n": n, "rows": rows, "times": [r[0] for r in rows], "out": out, "prev": None, "log": [], "sham": sham,
                       "prev_trace": None})
     dev = ran_iface()
 
@@ -382,51 +404,69 @@ def run(a):
 
     n_ticks = int(a.duration / a.dt)
     dt_ns = int(a.dt * 1e9)
-    # Cell plan (step 3): switches run in a thread so the tick loop keeps its 10 Hz rate during T_HO.
-    plan_events, sw_threads, sw_events = [], [], []
+    # Cell plan: v1 is translated to HO events; v2 carries HO/RLF/OUTAGE and per-event interruption.
+    plan_events, sw_thread, sw_queue, sw_events, sw_failed = [], None, None, [], []
     if a.plan:
         if not a.plan_ue:
             sys.exit("--plan needs --plan-ue IP")
-        prows = load_plan(a.plan)
+        parsed = read_plan(a.plan, t_ho_ms=a.t_ho * 1000)
         _, cur = find_ue(dev, a.plan_ue)
-        if prows[0][1] != cur:
-            sys.exit(f"plan starts in cell {prows[0][1]} but UE {a.plan_ue} is in cell {cur}")
-        for (_, c_prev), (t_s, c_new) in zip(prows, prows[1:]):
-            if c_new != c_prev:
-                plan_events.append((t_s, c_new))
+        if parsed["initial_cell"] is not None and parsed["initial_cell"] != cur:
+            sys.exit(f"plan starts in cell {parsed['initial_cell']} but UE {a.plan_ue} is in cell {cur}")
+        try:
+            plan_events = validate_events(parsed["events"])
+        except ValueError as e:
+            print(f"ERROR: {e}; run INVALID.", file=sys.stderr)
+            sys.exit(4)
         ensure_drop_class(dev)
+        sw_queue = queue.Queue()
 
-    # Modelled signal level (step C, C-6): a series from tools/signal-plan.py (t_s,cell1_dbm,cell2_dbm,...), logged
-    # at every tick with the serving cell of the plan, on the controller's monotonic clock. MODELLED, not measured.
+        def worker():
+            while True:
+                item = sw_queue.get()
+                if item is None:
+                    sw_queue.task_done()
+                    return
+                event, planned_ns = item
+                try:
+                    while True:
+                        rem = planned_ns - clock()
+                        if rem <= 0:
+                            break
+                        if rem > 2_000_000:
+                            time.sleep(0.0005)
+                    sw_events.append(apply_event(dev, a.plan_ue, event, planned_ns))
+                except SystemExit as e:
+                    sw_failed.append(str(e))
+                finally:
+                    sw_queue.task_done()
+
+        sw_thread = threading.Thread(target=worker, name="cell-event-executor")
+        sw_thread.start()
+
+    # Modelled signal level (step C, C-6): a series from tools/signal-plan.py, or signal_v2.csv.
     sig_rows, sig_log = [], []
-    serving = prows[0][1] if a.plan else 1
+    serving = plan_events[0]["from_cell"] if a.plan and plan_events else 1
     if a.signal:
         with open(a.signal) as f:
             rd = csv.DictReader(f)
-            cols = sorted((c for c in rd.fieldnames if c.startswith("cell") and c.endswith("_dbm")),
-                          key=lambda c: int(c[4:-4]))
-            for r in rd:
-                sig_rows.append((float(r["t_s"]), [float(r[c]) for c in cols]))
+            if "serving_cell" in rd.fieldnames:
+                cols = sorted((c for c in rd.fieldnames if c.startswith("cell") and c.endswith("_dbm")), key=lambda c: int(c[4:-4]))
+                for r in rd:
+                    sig_rows.append((float(r["t_s"]), [float(r[c]) for c in cols]))
+            else:
+                cols = sorted((c for c in rd.fieldnames if c.startswith("cell") and c.endswith("_rsrp_dbm")), key=lambda c: int(c[4:-8]))
+                for r in rd:
+                    sig_rows.append((float(r["t_s"]), [float(r[c]) for c in cols]))
         sig_rows.sort()
+        sig_times = [x[0] for x in sig_rows]
 
     def sig_value(t):
-        cur = sig_rows[0][1]
-        for ts_, v in sig_rows:
-            if ts_ <= t + 1e-9:
-                cur = v
-            else:
-                break
-        return cur
-
-    sw_failed = []
-
-    def do_switch(to):
-        try:
-            sw_events.append(switch_ue(dev, a.plan_ue, to, a.t_ho))
-        except SystemExit as e:      # `sh` exits on a tc failure; in a thread that would vanish silently
-            sw_failed.append(str(e))
+        i = max(0, bisect.bisect_right(sig_times, t + 1e-9) - 1)
+        return sig_rows[i][1]
 
     t0 = clock() + 200_000_000
+    event_index = 0
     for k in range(n_ticks):
         due = t0 + k * dt_ns
         while True:
@@ -440,14 +480,15 @@ def run(a):
             lv = sig_value(k * a.dt)
             s_dbm = lv[serving - 1]
             sig_log.append((k, actual, a.plan_ue, serving, s_dbm, *lv, int(s_dbm < a.signal_alert_dbm)))
-        while plan_events and k * a.dt >= plan_events[0][0] - 1e-9:
-            _, to = plan_events.pop(0)
-            serving = to
-            th = threading.Thread(target=do_switch, args=(to,))
-            th.start()
-            sw_threads.append(th)
+        while plan_events and event_index < len(plan_events) and k * a.dt >= plan_events[event_index]["t_start_s"] - a.dt:
+            event = plan_events[event_index]
+            planned_ns = t0 + int(event["t_start_s"] * 1e9)
+            sw_queue.put((event, planned_ns))
+            if event["event"] == "HO":
+                serving = event["to_cell"]
+            event_index += 1
         for c in cells:
-            down, up = value_at(c["rows"], k * a.dt)
+            down, up = value_at(c["rows"], k * a.dt, c["times"])
             changed_in_trace = (down, up) != c["prev_trace"]
             c["prev_trace"] = (down, up)
             if c["sham"]:
@@ -465,8 +506,11 @@ def run(a):
                 c["prev"] = (down, up)
             c["log"].append((k, due, actual, down, up, applied, call_us, down_eff, up_eff))
 
-    for th in sw_threads:
-        th.join()
+    if sw_queue is not None:
+        sw_queue.join()
+        sw_queue.put(None)
+        sw_queue.join()
+        sw_thread.join()
     if sig_log:
         ncell = len(sig_log[0]) - 6
         with open(a.signal_log or (cells[0]["out"] + ".signal.csv"), "w") as f:
@@ -477,6 +521,12 @@ def run(a):
     if sw_failed:
         print(f"ERROR: cell switch failed: {sw_failed}; run INVALID.", file=sys.stderr)
         sys.exit(4)
+    if sw_events:
+        lag_p99 = pct([e.get("start_lag_ms", 0.0) for e in sw_events], 99)
+        print(f"EVENTS: n={len(sw_events)} start_lag_p99={lag_p99:.3f} ms limit={a.start_lag_max_ms:.3f} ms")
+        if lag_p99 > a.start_lag_max_ms:
+            print(f"ERROR: event start lag p99 {lag_p99:.3f} ms exceeds limit; run INVALID.", file=sys.stderr)
+            sys.exit(4)
     if a.plan:
         write_switch_log(a.switch_log or (cells[0]["out"] + ".switch.csv"), sw_events)
         for e in sw_events:
@@ -525,6 +575,7 @@ if __name__ == "__main__":
     r.add_argument("--plan-ue", metavar="IP", help="ran IP of the UE that follows the plan")
     r.add_argument("--t-ho", type=float, default=0.1, help="T_HO in s: data of the UE dropped for this long per switch")
     r.add_argument("--switch-log", help="CSV of the switch events (default: <out>.switch.csv)")
+    r.add_argument("--start-lag-max-ms", type=float, default=5.0, help="p99 event start lag limit [H, phase 2]")
     r.add_argument("--signal", help="MODELLED signal series (tools/signal-plan.py): t_s,cell1_dbm,cell2_dbm,...")
     r.add_argument("--signal-log", help="CSV of the logged serving-cell level per tick (default: <out>.signal.csv)")
     r.add_argument("--signal-alert-dbm", type=float, default=-100.0, help="threshold of the signal monitor [H]")
