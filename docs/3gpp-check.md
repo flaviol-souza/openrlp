@@ -130,3 +130,43 @@ Consequences:
 - **Default shadowing:** a new draw every 25 m (TR 36.777 A.2.4).
 - **AR(1) variant:** this is a sensitivity case. It uses the terrestrial d_cor of TR 38.901 Table 7.5-6, because TR 36.777 gives no d_cor for aerial UEs. That use is [H].
 - **Release:** TR 38.901 V19.5.0 points back to TR 36.777 for aerial links. That is the basis for using a Rel-15 report inside the Rel-19 policy.
+
+## Base-station antenna and layout (TR 38.901 V19.5.0, TR 36.777 V15.0.0)
+
+| Parameter | Value | Clause |
+|---|---|---|
+| Element pattern, vertical cut | `A(θ″) = −min{12((θ″ − 90°)/θ3dB)², SLA_V}`, θ3dB = 65°, SLA_V = 30 dB, θ″ ∈ [0°, 180°] | TR 38.901 Table 7.3-1 (read from the tokens of the equation preview, `docx` `media/image115.wmf`) |
+| Element pattern, horizontal cut | `A(φ″) = −min{12(φ″/φ3dB)², A_max}`, φ3dB = 65°, A_max = 30 dB, φ″ ∈ [−180°, 180°] | same (`image116.wmf`) |
+| Element pattern, 3D | `A(θ″, φ″) = −min{−(A(θ″, φ″ = 0°) + A(θ″ = 90°, φ″)), A_max}` | same (`image117.wmf`) |
+| Maximum element gain | G_E,max = 8 dBi | same |
+| Vertical tilt (legacy array) | weights `w_m = (1/√M) exp(−j (2π/λ)(m − 1) d_V cos θ_etilt)`, m = 1 … M; θ_etilt from 0° to 180°, and 90° is perpendicular to the array | TR 38.901 7.3.1, eq. 7.3-1 |
+| BS antenna pattern (non FD-MIMO) | (M, N, P) = (8, 1, 2), element pattern of TR 38.901, vertical spacing 0.8λ, vertical virtualization with a downtilt ϑ | TR 36.777 Table A.1-1 |
+| Downtilt | ϑ = 100° for UMa-AV (10° below the horizon), 96° for RMa-AV, 104° for UMi-AV | TR 36.777 Table C.1-1 (large-scale calibration) |
+| Layout | Hexagonal grid, 19 macro sites, 3 sectors per site, ISD = 500 m (UMa, UMa-AV); RMa-AV ISD = 1732 m (optionally 5000 m) | TR 38.901 Table 7.2-1; TR 36.777 Table A.1-1 |
+| BS height, BS power, carrier | 25 m, 46 dBm (10 MHz), 2 GHz for UMa-AV; 35 m, 46 dBm, 700 MHz for RMa-AV | TR 36.777 Table A.1-1 |
+| UE antenna and noise figure | Omnidirectional, 0 dBi; noise figure 9 dB | TR 36.777 Table A.1-1 |
+
+## Mobility evaluation parameters of TR 36.777 (Table A.2.1-1)
+
+These are the values 3GPP agreed for its aerial mobility evaluations. They are evaluation assumptions, not normative values. They give a source to several items that were [H] before.
+
+| Parameter (TR 36.777 name) | Agreed value | Use in the model |
+|---|---|---|
+| Cell layout and scenario | 19 macro sites, 3 sectors, ISD 500 m; UMa-AV is the baseline and RMa the second priority (note 1) | layout |
+| TimeToTrigger | 160 ms | TTT |
+| A3Offset | 2 dB | Off (with Hys = 0) |
+| MeasurementInterval | 10 ms | L1 sample period |
+| TMeasurement Period, Intra | 200 ms | X of the layer 3 filter |
+| L3RRMCoefficient | 1 | k |
+| Qin / Qout | −6 dB / −8 dB | SINR thresholds |
+| TEvaluate Qout / Qin | L1 samples filtered linearly over a sliding window of 200 ms / 100 ms | RLF evaluation |
+| T310 / N310 / N311 | 1 s / 1 / 1 | RLF |
+| T311 | not used (RLF recovery not simulated) | re-establishment stays [H] |
+| HOPreparationDelay | 50 ms | t_decision |
+| HOExecutionDelay | 40 ms | interruption at a successful handover |
+| RSRPError | standard deviation 1.22 dB | measurement error |
+| MTS | 1 s, the minimum time of stay for the ping-pong metric | T_pp |
+| UE height | 0, 50, 100, 300 m | altitude levels |
+| UE speed | 3, 30, 60, 160 km/h | speed levels |
+
+The carrier frequency of the TR 36.777 evaluations is 2 GHz for UMa-AV. Using its formulas at 3.5 GHz extrapolates the calibration frequency [H]; the formulas contain fc explicitly.
