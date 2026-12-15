@@ -910,3 +910,20 @@ Fixed now because the same scenario is used by the confirmation of Experiment E 
 - **ISD 500 m** (TR 38.901 Table 7.2-1). Seven sites in line give a flight of about 3 km.
 - **Fast fading not modelled** [H]: the layer 3 filter and the 100/200 ms RLM windows remove most of it. This goes to the limitations.
 - **New source found:** TR 36.777 Table A.2.1-1 lists the agreed mobility evaluation parameters (TTT 160 ms, A3Offset 2 dB, measurement interval 10 ms, X = 200 ms, k = 1, Qin -6 dB, Qout -8 dB, T310 1 s, N310 = N311 = 1, HO preparation 50 ms, HO execution 40 ms, RSRP error 1.22 dB, MTS 1 s). They become the sourced defaults of the YAML, in place of [H] values. The +-2 dB sensitivity of E3 around Qout stays mandatory. Details: `docs/3gpp-check.md`.
+
+## 2026-12-15 — Signal-triggered switch, phase 1: compiler with A3, filter, antenna and propagation (V0 1-3 and R1 pass)
+**Code.**
+- `tools/signal_model_lib.py`: geometry, straight and triangle trajectories, TR 38.901 antenna with tilt weights, TR 36.777 LOS/pathloss/sigma (UMa-AV, RMa-AV) and the step-C log-distance model, shadowing (none, redraw every 25 m, AR(1)), RSRP per RE, SINR at full load, the L1 average over X, the TS 38.331 layer 3 filter in dB, and A3 with TTT, `t_decision` and the interruption.
+- `tools/signal-model.py compile | selftest`: writes `plan_v2.csv` with a header carrying the compiler version, the YAML and signal SHA-256 and the seed, plus `signal_v2.csv` and `summary.json` (with the predicted violations, interruption + 10 ms > R + T_s).
+- `tools/plan_io.py`: reads v1 and v2 plans, checks that events do not overlap, writes v2.
+- `tools/signal-models/uma_av_3p5.yaml` (main), `rma_av_700.yaml` (secondary, offline) and `stepc_regression.yaml` (toy). Every value has its provenance.
+**A3 as implemented (TS 38.331 5.5.4.1/5.5.4.4).** A report is triggered when A3-1 holds at every filtered evaluation during the TTT; one evaluation without A3-1 restarts the TTT. This is the norm, and it is stricter than the wording of amendment E1 ("A3-2 cancels the TTT"). A3-2 is used to withdraw a pending report during `t_decision` [H: network side]. During an interruption nothing is evaluated, and the TTT counters restart after it.
+**Checks (toy cases with known answers; no scenario was run).** `selftest` passes:
+- V0-1: 8 alternating switches within one 10 ms evaluation after 10, 20, …, 80 s; serving level -85.04 dBm against -85.03.
+- V0-2: TTT 160 ms adds exactly 160 ms on a 10 ms grid; with X = 200 ms the effective TTT is 200 ms (E2).
+- V0-3: TTT 2560 ms gives no switch (A3-1 holds for 1.754 s); 1280 ms gives 8.
+- V0-6: no overlapping events.
+- Antenna: 16.75 dBi at the electrical tilt (8 - 0.28 + 9.03), -12.97 dBi at the back lobe.
+- Reproducibility with the same seed.
+- R1: `plan_stepC.csv` read as v1 gives the 8 events.
+The main and secondary YAMLs were only parsed (21 cells each); **no flight of the chosen scenarios was compiled**, so no scenario number exists before V0-V2 and the pre-registration.

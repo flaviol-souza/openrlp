@@ -1,0 +1,52 @@
+# Main scenario of the signal-triggered cell switch: UMa-AV at 3.5 GHz (logbook 2026-12-15, fixed before any result).
+# Every parameter: value + provenance (docs/3gpp-check.md). [H] = modelling assumption, declared as such.
+# The experiment factors (speed, height, A3 levels, t_decision, shadowing variant) are fixed by the pre-registration
+# of Experiment E, not here; this file holds the defaults.
+duration_s: {value: 240, provenance: "[H] flight from x = -500 m to 3500 m at 16.67 m/s"}
+layout:
+  type: {value: line, provenance: "[H] sites in line (spec 3.1); TR 38.901 Table 7.2-1 uses a hexagonal grid"}
+  n_sites: {value: 7, provenance: "[H] spec 3.1 (3 to 7 sites)"}
+  isd_m: {value: 500, provenance: "TR 38.901 V19.5.0 Table 7.2-1 (UMa); TR 36.777 V15.0.0 Table A.1-1 (UMa-AV)"}
+  bs_height_m: {value: 25, provenance: "TR 36.777 Table A.1-1 (UMa-AV)"}
+  sector_azimuths_deg: {value: [30, 150, 270], provenance: "[H] 3 sectors per site (TR 36.777 Table A.1-1); boresight azimuths"}
+antenna:
+  type: {value: tr38901, provenance: "TR 38.901 Table 7.3-1 element; TR 36.777 Table A.1-1 (M, N, P) = (8, 1, 2)"}
+  theta_3db_deg: {value: 65, provenance: "TR 38.901 Table 7.3-1"}
+  phi_3db_deg: {value: 65, provenance: "TR 38.901 Table 7.3-1"}
+  sla_v_db: {value: 30, provenance: "TR 38.901 Table 7.3-1"}
+  a_max_db: {value: 30, provenance: "TR 38.901 Table 7.3-1"}
+  g_e_max_dbi: {value: 8, provenance: "TR 38.901 Table 7.3-1"}
+  n_vertical: {value: 8, provenance: "TR 36.777 Table A.1-1, M = 8 (polarisations P = 2 not modelled [H])"}
+  spacing_lambda: {value: 0.8, provenance: "TR 36.777 Table A.1-1, vertical element spacing 0.8 lambda"}
+  theta_etilt_deg: {value: 100, provenance: "TR 36.777 Table C.1-1, downtilt 100 deg for UMa-AV; weights TR 38.901 eq. 7.3-1"}
+trajectory:
+  type: {value: straight, provenance: "TR 36.777 A.2.2 (straight line, constant speed and height)"}
+  start_xy_m: {value: [-500, 150], provenance: "[H] start 500 m before the first site, 150 m beside the line of sites"}
+  heading_deg: {value: 0, provenance: "[H] along the line of sites"}
+  speed_mps: {value: 16.667, provenance: "TR 36.777 Table A.2.1-1, 60 km/h (levels 3, 30, 60, 160 km/h)"}
+  height_m: {value: 120, provenance: "[H] 120 m (TR 36.777 Table A.2.1-1 levels 0, 50, 100, 300 m)"}
+propagation:
+  model: {value: uma_av, provenance: "TR 36.777 Tables B-1 (LOS), B-2 (pathloss), B-3 (shadow sigma)"}
+radio:
+  fc_ghz: {value: 3.5, provenance: "[H] 5G band in use in Brazil (source: Anatel, to be cited); TR 36.777 calibrated at 2 GHz"}
+  p_re_dbm: {value: 18.22, provenance: "TR 36.777 Table A.1-1: 46 dBm in 10 MHz; [H] 600 subcarriers of 15 kHz -> 46 - 10 log10(600)"}
+  noise_dbm_per_re: {value: -123.24, provenance: "-174 dBm/Hz + 10 log10(15 kHz) + UE noise figure 9 dB (TR 36.777 Table A.1-1)"}
+shadowing:
+  type: {value: redraw, provenance: "TR 36.777 A.2.4 (new draw every 25 m); variant ar1 = sensitivity case"}
+  step_m: {value: 25, provenance: "TR 36.777 A.2.4"}
+  dcor_los_m: {value: 37, provenance: "TR 38.901 Table 7.5-6 part 1, UMa LOS (terrestrial: [H] for aerial); ar1 only"}
+  dcor_nlos_m: {value: 50, provenance: "TR 38.901 Table 7.5-6 part 1, UMa NLOS (terrestrial: [H] for aerial); ar1 only"}
+measurement:
+  interval_ms: {value: 10, provenance: "TR 36.777 Table A.2.1-1, MeasurementInterval"}
+  l1_period_ms: {value: 200, provenance: "TS 38.133 Table 9.2.5.2-1 with Kp = 1, CSSF = 1, SMTC <= 40 ms [H]; TR 36.777 Table A.2.1-1"}
+  filter_k: {value: 1, provenance: "TR 36.777 Table A.2.1-1, L3RRMCoefficient; TS 38.331 FilterCoefficient (fc1 allowed)"}
+  rsrp_error_db: {value: 1.22, provenance: "TR 36.777 Table A.2.1-1, RSRPError (std); applied per L1 output [H]"}
+a3:
+  hysteresis_db: {value: 0, provenance: "TS 38.331 Hysteresis field 0 (0 dB); TR 36.777 gives only A3Offset"}
+  offset_db: {value: 2, provenance: "TR 36.777 Table A.2.1-1, A3Offset 2 dB; TS 38.331 a3-Offset field 4 (x 0.5 dB)"}
+  ttt_ms: {value: 160, provenance: "TR 36.777 Table A.2.1-1; TS 38.331 TimeToTrigger ms160"}
+handover:
+  t_decision_ms: {value: 50, provenance: "TR 36.777 Table A.2.1-1, HOPreparationDelay 50 ms (spec E1: t_decision [H])"}
+  interruption_ms: {value: 62, provenance: "TS 38.133 6.1.1.2.2 upper bound with [H] terms: Tsearch 0 (known cell), TIU 20 (association period 10 + 10), Tprocessing 20, T_delta = Trs = SMTC 20, Tmargin 2; alternative TR 36.777 HOExecutionDelay 40 ms"}
+metrics:
+  ping_pong_mts_ms: {value: 1000, provenance: "TR 36.777 Table A.2.1-1, MTS (minimum time of stay)"}

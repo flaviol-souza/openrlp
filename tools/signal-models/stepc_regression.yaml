@@ -1,0 +1,40 @@
+# Regression model (V0 case 1): the step-C geometry as a phase-1 model. Toy case with a known answer, NOT a scenario.
+duration_s: {value: 90, provenance: "step C trace length"}
+initial_cell: {value: 1, provenance: "step C plan starts in cell 1"}
+layout:
+  type: {value: points, provenance: "step C (tools/signal-plan.py): cells at x = 0 and 1000 m"}
+  sites_xy_m: {value: [[0, 0], [1000, 0]], provenance: "step C"}
+  bs_height_m: {value: 0, provenance: "step C uses the 3-D distance from ground level"}
+antenna:
+  type: {value: omni, provenance: "step C"}
+  gain_dbi: {value: 0, provenance: "step C"}
+trajectory:
+  type: {value: triangle, provenance: "step C synthetic trajectory"}
+  height_m: {value: 120, provenance: "step C"}
+  speed_mps: {value: 20, provenance: "step C"}
+  x_lo_m: {value: 400, provenance: "step C"}
+  x_hi_m: {value: 600, provenance: "step C"}
+  t_start_s: {value: 0.877, provenance: "step C: 10 - (100 + 82.46)/20 (signal-plan.py)"}
+propagation:
+  model: {value: loglog, provenance: "step C, P(d) = -24 dBm - 22 log10 d [H]"}
+  p1_dbm: {value: -24.0, provenance: "step C [H]"}
+  exponent: {value: 2.2, provenance: "step C [H]"}
+radio:
+  p_re_dbm: {value: 0.0, provenance: "loglog model gives the received level directly"}
+  noise_dbm_per_re: {value: -300.0, provenance: "noise negligible in the toy case"}
+shadowing:
+  type: {value: none, provenance: "V0 case 1"}
+measurement:
+  interval_ms: {value: 10, provenance: "V0 case 1"}
+  l1_period_ms: {value: 10, provenance: "V0 case 1 (no L1 averaging)"}
+  filter_k: {value: 0, provenance: "V0 case 1 (no layer 3 filter)"}
+  rsrp_error_db: {value: 0, provenance: "V0 case 1"}
+a3:
+  hysteresis_db: {value: 3.0, provenance: "step C 3 dB margin as Hys = 3 dB (TS 38.331 field 6)"}
+  offset_db: {value: 0.0, provenance: "step C"}
+  ttt_ms: {value: 0, provenance: "V0 case 1"}
+handover:
+  t_decision_ms: {value: 0, provenance: "V0 case 1"}
+  interruption_ms: {value: 100, provenance: "step C T_HO 100 ms"}
+metrics:
+  ping_pong_mts_ms: {value: 1000, provenance: "TR 36.777 Table A.2.1-1, MTS"}
