@@ -172,6 +172,8 @@ Copy `compose/subscribers/drone-001.json`, change `ueId`, `permanentKeyValue`, `
 
 - The radio is abstract: UERANSIM has no scheduler, and the radio link is a UDP flow (port 4997) shaped with `tc`.
 - RLS control is modelled by its mean rate only (see above).
+- Cell switch (M4a step 4, H0 with drop, probe at 200 Hz, 5 runs per T_HO on 2 boots, 20 switches; `data/manifests/m4a_sw_r3_boot2_aggregate.md`): the acceptance criteria were **not all met**. The measured interruption was 300 ms in all 10 switches at T_HO = 300 ms, and 100 or 105 ms in 9 of 10 at T_HO = 100 ms; one switch lasted 115 ms because its `tc` calls took 13 to 25 ms instead of 2 to 4 ms. The effective drop window exceeds T_HO by about 2 ms (median), up to 11 ms. After a switch the RTT follows the new cell, but in the 2 Mb/s cell it was above the M3 prediction by up to 12% (0.19 ms on 1.57 ms), outside the ±2% mean tolerance used for the capacity step.
+- Cell isolation is shown as equivalence within ±0.5 ms (p50 and p99, 90% CI, one setup: constant 1 Mb/s cell with a capacity step and a fixed UDP flow in the other cell), not as "no effect".
 - Ubuntu 22.04 is used instead of the planned 24.04 (same 6.8 kernel).
 - Secure Boot must stay off, or DKMS-built modules must be signed. Keep `gcc-12` installed for DKMS rebuilds.
 - `cell`, `drone` and `ue` share another container's network namespace (`network_mode: service:...`). If `ueransim` or `ue` restarts, the dependents lose their network; `check.sh` catches this by requiring zero restarts.

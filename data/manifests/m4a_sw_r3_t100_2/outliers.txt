@@ -1,0 +1,4 @@
+RLS control mode: bypass (control outside the data queue)
+outliers (RTT > step median + 1.0 ms): 0; not explained: 0
+host-load criterion base rate (all samples): 0%
+detail (all not explained and up to 3 of each other class):

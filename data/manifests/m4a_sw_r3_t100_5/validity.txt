@@ -1,0 +1,3 @@
+instrument_valid=1
+invalid_reasons=
+result_flags=rtt_outside_10pct(cell1) rtt_outside_10pct(cell1)

@@ -35,7 +35,7 @@ v1 is the tool that goes to the SBRC 2027 Tools Track (Salão de Ferramentas): r
 | --- | --- | --- |
 | Host, 5G core, drone over 5G, validated probe, trace-driven radio | M0–M3 | Done |
 | RLS control (heartbeats and SI) in a priority class | M3.1 | To do |
-| K cells and cell switch (H0), no load | M4a | To do |
+| K cells and cell switch (H0), no load | M4a | Done with known limitations (2026-12-14) |
 | Pluggable load interface, validated only with constant UDP | M4c | Optional: included if it fits the schedule |
 | Demo mode with QGroundControl | Demo | To do |
 | Artifact package: badges README, evaluation VM, minimal test | Artifact | To do |
@@ -56,7 +56,7 @@ v1 is the tool that goes to the SBRC 2027 Tools Track (Salão de Ferramentas): r
 - [ ] Capacity step: 5 repetitions on at least 2 boots, mean error within ±2% at each step.
 - [ ] Separate RLS control: at the 100 kb/s step, the points behind a heartbeat drop to near zero and p99 is close to the predicted value.
 - [x] Isolation between cells: under a capacity step in cell B (with traffic), cell A's C2 RTT is equivalent within ±0.5 ms at p50 and p99 (TOST, 90% CI, 10 balanced step-vs-sham pairs, one boot, `data/manifests/m4a_iso3_2026-12-12_verdict.txt`). *Rewritten 2026-12-12: the original wording ("does not change ... beyond the noise") is a test of no difference, which failed twice for design reasons (logbook 2026-12-05 and 2026-12-07); the claim is equivalence within a stated margin, not "B does not affect A".*
-- [ ] Cell switch: same IP before and after; measured interruption within ±10% of the configured T\_HO (probe at 200 Hz); RTT starts following the capacity of the new cell; 5 repetitions.
+- [ ] Cell switch: same IP before and after; measured interruption within ±10% of the configured T\_HO (probe at 200 Hz); RTT starts following the capacity of the new cell; 5 repetitions. *2026-12-14: **not met**, recorded as a known limitation (README). Same IP, no RLF and the drop behaviour passed the functional check (step 3); the measurement (step 4) passed at T_HO = 300 ms for the interruption, failed at 100 ms in 1 of 10 switches (115 ms) and failed the RTT mean tolerance (logbook 2026-12-14).*
 - [ ] Every outlier point classified; the unexplained ones below 1% of the samples and listed.
 
 *Reproducibility and artifact (badges D, F, S and R)*

@@ -1,0 +1,7 @@
+RLS control mode: bypass (control outside the data queue)
+outliers (RTT > step median + 1.0 ms): 2; not explained: 2
+     2  not explained (GCS->drone, no queue on ran; candidate: host event)
+host-load criterion base rate (all samples): 0%
+detail (all not explained and up to 3 of each other class):
+  seq=12615 t= 62.954s R=2000k RTT=3.24 (median 1.96) up+1.22 down+0.06 -> not explained (GCS->drone, no queue on ran; candidate: host event)  
+  seq=14160 t= 70.679s R=2000k RTT=3.05 (median 1.96) up+1.06 down+0.03 -> not explained (GCS->drone, no queue on ran; candidate: host event)  

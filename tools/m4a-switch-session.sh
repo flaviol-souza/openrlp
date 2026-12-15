@@ -35,20 +35,29 @@ if [ "$BOOT" = 2 ]; then
   [ -f "$RES/${PFX}_boot1.txt" ] || { echo "boot 1 of prefix $PFX not found"; exit 1; }
   grep -q "^boot_id=$THIS_BOOT\$" "$RES/${PFX}_boot1.txt" && { echo "same boot as boot 1: reboot the host first"; exit 1; }
 fi
-echo "boot_id=$THIS_BOOT" > "$RES/${PFX}_boot${BOOT}.txt"
 
-wait_drone() { for _ in $(seq 1 120); do docker logs drone 2>&1 | grep -q "Startup script returned successfully" && break; sleep 1; done; sleep 10; }
+wait_drone() { for _ in $(seq 1 120); do docker logs drone 2>&1 | grep "Startup script returned successfully" >/dev/null && break; sleep 1; done; sleep 10; }
 
 echo "### $(date -Is) boot $BOOT: bring-up, check.sh and calibration"
+# Kernel modules are lost at every reboot: load them here (host/load-modules.sh is idempotent and aborts on a
+# module built for another kernel), then check again.
+# Read /proc/modules directly: `lsmod | grep -q` fails under `set -o pipefail` when grep exits early and lsmod gets
+# SIGPIPE (exit 141), which made a loaded module look missing.
+mod_loaded() { grep -q "^$1 " /proc/modules; }
+if ! mod_loaded gtp5g || ! mod_loaded sctp; then
+  echo "loading kernel modules (host/load-modules.sh)"
+  "$ROOT/host/load-modules.sh" > "$RES/${PFX}_boot${BOOT}_modules.log" 2>&1 \
+    || { echo "host/load-modules.sh failed: see $RES/${PFX}_boot${BOOT}_modules.log; nothing was run"; exit 1; }
+fi
 for m in gtp5g sctp; do
-  lsmod | grep -q "^$m" || { echo "kernel module $m is not loaded (it is lost at every reboot): run host/load-modules.sh first; nothing was run"; exit 1; }
+  mod_loaded "$m" || { echo "kernel module $m is still not loaded; nothing was run"; exit 1; }
 done
 UPLOG="$RES/${PFX}_boot${BOOT}_up.log"
 RUN_NAME="${PFX}_boot${BOOT}_down_before" "$ROOT/compose/down.sh" --purge >/dev/null 2>&1
 "$ROOT/compose/up.sh" > "$UPLOG" 2>&1 || { echo "up.sh failed: see $UPLOG; nothing was run"; exit 1; }
 wait_drone
 "$ROOT/compose/check.sh" > "$RES/${PFX}_boot${BOOT}_check.txt" 2>&1
-tail -2 "$RES/${PFX}_boot${BOOT}_check.txt" | grep -q "ALL OK" || { echo "check.sh is not ALL OK: see $RES/${PFX}_boot${BOOT}_check.txt"; exit 1; }
+tail -2 "$RES/${PFX}_boot${BOOT}_check.txt" | grep "ALL OK" >/dev/null || { echo "check.sh is not ALL OK: see $RES/${PFX}_boot${BOOT}_check.txt"; exit 1; }
 docker exec gcs sh -c 'python3 /tools/c2probe.py server --port 15999 >/dev/null 2>&1 & sleep 1; python3 /tools/c2probe.py client --dst 127.0.0.1 --port 15999 --rate 200 --size 100 --duration 30; rc=$?; kill %1; exit $rc' \
   > "$RES/${PFX}_boot${BOOT}_calibration.txt" 2>&1
 CAL_RC=$?
@@ -62,6 +71,8 @@ print(f"calibration 200 Hz loopback: rate deviation {dev:.2f}% (limit 1%), sched
 sys.exit(0 if ok else 1)
 PYEOF
 [ $? = 0 ] || { echo "calibration failed: stop and report (S4-7); nothing was run"; exit 1; }
+# The boot marker is written only after the preflight passed: a failed preflight does not use up the prefix.
+echo "boot_id=$THIS_BOOT" > "$RES/${PFX}_boot${BOOT}.txt"
 
 while read -r T R <&3; do
   for ATTEMPT in "" b; do

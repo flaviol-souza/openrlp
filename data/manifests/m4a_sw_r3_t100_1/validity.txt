@@ -1,0 +1,3 @@
+instrument_valid=1
+invalid_reasons=
+result_flags=interruption_outside_10pct(t=50s)
