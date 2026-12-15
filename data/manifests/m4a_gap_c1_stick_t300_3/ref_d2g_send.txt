@@ -1,0 +1,2 @@
+sent=4000 send_errors=0 requested_rate=200.0Hz size=24B dst=10.100.201.18:15002 clock=CLOCK_MONOTONIC
+SEND: duration=19.99s achieved_rate=200.000Hz deviation=0.00% interval p50=5.000 p99=5.037 ms | scheduling_delay p99=0.098 max=0.978 ms

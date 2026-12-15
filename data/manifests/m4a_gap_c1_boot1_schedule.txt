@@ -1,0 +1,19 @@
+stick 100 2
+stick 100 1
+waypoints 300 3
+waypoints 0 2
+stick 300 3
+stick 0 1
+stick 0 2
+waypoints 100 3
+stick 300 1
+stick 0 3
+waypoints 300 1
+waypoints 100 2
+stick 100 3
+stick 300 2
+waypoints 100 1
+waypoints 0 3
+waypoints 0 1
+waypoints 300 2
+seed=20261215

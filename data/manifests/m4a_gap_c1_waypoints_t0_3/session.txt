@@ -1,0 +1,2 @@
+boot_id=b0c131be-41bd-4fbd-8a3a-7c0424cd5358
+ue_ran=10.100.202.3 drone=10.61.0.1 gcs=10.100.201.18 gnb_ran_if=eth1

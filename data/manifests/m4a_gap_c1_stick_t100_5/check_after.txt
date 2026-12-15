@@ -1,0 +1,28 @@
+=== M1: core ===
+  [ok]   all 17 expected containers exist, are running and have not restarted
+  [ok]   NG Setup (gNB received the AMF response)
+  [ok]   the UE 2 PDU sessions (PSI 1 and PSI 2)
+=== M2: topology ===
+  [ok]   ue (free5gc-compose_ran ) and gcs (free5gc-compose_dn ) share no network
+  [ok]   ping forced through eth0 does not reach the GCS
+  [ok]   gcs only on the dn
+=== M2: C2 on the right session (pool 10.61.x) ===
+  [ok]   C2 session on uesimtun1
+  [ok]   route ue -> GCS via uesimtun1
+  [ok]   UPF without NAT pool->dn
+=== M2: MAVLink only inside GTP-U (8 s capture) ===
+  [ok]   0 clear-text MAVLink packets on the ue eth0
+  [ok]   MAVLink on uesimtun1: 610 packets
+  [ok]   GTP-U (2152) on the host: 1236 packets
+=== M3: abstract radio only on the ran link ===
+  [ok]   tc on the gNB only on eth1 (ran) and ifb0: [none]
+  [ok]   N3 (eth0, privnet) without tc
+  [ok]   UPF without tc
+  [ok]   ran link only with RLS (0 non-RLS IP packets in 4 s)
+=== Run configuration: CPU sets and telemetry profile ===
+  [ok]   cpusets as requested (net='none', sim='none')
+  [ok]   telemetry profile 'stick'
+=== CPU power mode ===
+  [warn] perf-mode NOT applied: the mode is recorded in the metadata (tools/run-meta.sh); to measure, use C2_PERF_MODE=1
+
+ALL OK
