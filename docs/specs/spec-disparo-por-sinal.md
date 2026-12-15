@@ -288,3 +288,13 @@ O texto acima é a versão recebida e não foi editado. As emendas abaixo preval
 - **E5 (3.2)** Sombreamento padrão = novo sorteio log-normal a cada 25 m por enlace (TR 36.777 A.2.4). Variante de sensibilidade = AR(1), com d_cor da TR 38.901 Tab. 7.5-6 (valor terrestre, [H] para terminal aéreo). LOS/NLOS sorteado uma vez por enlace e por voo (A.2.3), com a probabilidade da Tab. B-1. Perda e σ das Tab. B-2 e B-3, conferidas no PDF.
 - **E6 (7)** Os fatores do Experimento E usam só valores das listas conferidas. `t_decision` e a variante de sombreamento entram como fatores secundários.
 - **E7** Repositório: `docs/3gpp/` no `.gitignore`. Versionar `docs/3gpp/MANIFEST.md` e `docs/3gpp-check.md`.
+
+## Emendas E8-E10 (2026-12-15, after phase 1 review)
+
+**E8 (3.4).** TTT restarts at every measurement evaluation that does not satisfy A3-1 (TS 38.331 §5.5.4.1). A3-2 only withdraws a pending report during `t_decision` [H].
+
+**E9 (3.3–3.6).** Mobility defaults come from TR 36.777 Table A.2.1-1: TTT 160 ms, A3 offset 2 dB, k = 1, Qout/Qin −8/−6 dB, T310 1 s, N310/N311 1/1, preparation 50 ms = `t_decision`, RSRP error 1.22 dB, and minimum stay 1 s. The L3 filter receives one 200 ms L1 aggregate and updates every 200 ms in this model; the 10 ms `MeasurementInterval` is used to form that aggregate. The coefficient is therefore `a = 1/2^(k/4)` with the reference input interval X = 200 ms, not a 10 ms coefficient. A3 is evaluated at every filtered 200 ms update. The 1.22 dB error uses the flight seed and is covered by the reproducibility test; V0 uses zero error.
+
+**E10 (3.6/7).** `T_HO` is 40 ms as the principal value (TR 36.777 Table A.2.1-1, `HOExecutionDelay`); 62 ms is conservative sensitivity (TS 38.133 §6.1.1.2.2, with the listed [H] terms); 100 and 300 ms are stress cases. Before running, events with `|T_HO + 7 ms − (R + T_s)| < 10 ms` are excluded from the concordance count and listed separately. This is the instrument-resolution band. With the 3GPP execution value, D ≈ 47 ms: stick with T_s = 0 is at the limit within resolution, while T_s = 100 ms is below the limit; this is a model prediction, not a result.
+
+**Offline geometry sensitivity.** The main scenario remains UMa-AV at 3.5 GHz. The offline sweep also uses lateral offsets 0 m and 150 m from the line of sites before any conclusion. RMa-AV is secondary and offline only. V0–V2 do not use either aerial scenario.

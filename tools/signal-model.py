@@ -56,7 +56,11 @@ def summarize(cfg, res, seed):
             "events_by_type": {k: sum(1 for e in ev if e["event"] == k) for k in ("HO", "RLF", "OUTAGE")},
             "ping_pong": pp, "ho_per_km": len(ev) / dist if dist else None,
             "no_data_time_s": sum(e["interruption_ms"] for e in ev) / 1000.0,
-            "eval_period_s": res["eval_period_s"],
+            "eval_period_s": res["eval_period_s"], "measurement_interval_s": res["measurement_interval_s"],
+            "filter_k": res["filter_k"], "filter_alpha": res["filter_alpha"], "rsrp_error_db": res["rsrp_error_db"],
+            "ttt_ms": float(sm.val(cfg["a3"]["ttt_ms"])), "t_decision_ms": float(sm.val(cfg["handover"]["t_decision_ms"])),
+            "handover_interruption_ms": float(sm.val(cfg["handover"]["interruption_ms"])),
+            "handover_interruption_variants_ms": [float(sm.val(x)) for x in cfg["handover"].get("interruption_variants_ms", [])],
             "effective_ttt_ms": math.ceil(float(sm.val(cfg["a3"]["ttt_ms"])) / (res["eval_period_s"] * 1000) - 1e-9)
             * res["eval_period_s"] * 1000,
             "los_links": int(sum(res["los"])), "links": len(res["los"]),
@@ -177,6 +181,12 @@ def selftest():
     a1 = sm.compile_flight(cfg, 7)["rsrp"]
     a2 = sm.compile_flight(cfg, 7)["rsrp"]
     check("reproducibility (same seed, same model)", np.array_equal(a1, a2))
+    cfg_noise, _ = stepc_cfg(0)
+    cfg_noise["measurement"]["rsrp_error_db"] = 1.22
+    n1 = sm.compile_flight(cfg_noise, 7)["filtered"]
+    n2 = sm.compile_flight(cfg_noise, 7)["filtered"]
+    n3 = sm.compile_flight(cfg_noise, 8)["filtered"]
+    check("flight-seeded RSRP error reproducible, and different seeds differ", np.array_equal(n1, n2) and not np.array_equal(n1, n3))
     # R1: the step-C plan read as v1 gives the same 8 events (instants and cells)
     p = plan_io.read_plan(ROOT / "tools" / "traces" / "plan_stepC.csv", t_ho_ms=100)
     check("R1 plan_stepC.csv read as v1: 8 HO events at 10, 20, ..., 80 s, cells 1->2->1...",

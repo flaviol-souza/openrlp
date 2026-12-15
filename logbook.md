@@ -927,3 +927,10 @@ Fixed now because the same scenario is used by the confirmation of Experiment E 
 - Reproducibility with the same seed.
 - R1: `plan_stepC.csv` read as v1 gives the 8 events.
 The main and secondary YAMLs were only parsed (21 cells each); **no flight of the chosen scenarios was compiled**, so no scenario number exists before V0-V2 and the pre-registration.
+
+## 2026-12-15 — Signal-triggered switch: phase 1 review amendments E8-E10 and filter clarification
+**E8.** A3 follows TS 38.331 §5.5.4.1: TTT restarts whenever a filtered evaluation fails A3-1. A3-2 only withdraws a pending report during `t_decision` [H].
+**E9.** The model's filter and A3 rhythm is now explicit: physical L1 samples arrive every 10 ms, are aggregated over X = 200 ms, and the L3 filter receives one 200 ms aggregate. The L3 coefficient is `a = 1/2^(k/4)` with k = 1, and A3 is evaluated at every filtered 200 ms update. The 10 ms input interval is not incorrectly treated as the L3 filter interval. The 1.22 dB RSRP error is drawn from the flight seed; the new selftest checks same-seed equality and different-seed difference. V0 keeps the error at zero.
+**E10.** Handover interruption is now 40 ms as the principal value (TR 36.777 Table A.2.1-1 `HOExecutionDelay`); 62 ms is conservative sensitivity from TS 38.133, and 100/300 ms are stress cases. The pre-registration must exclude and list events with `|T_HO + 7 ms - (R + T_s)| < 10 ms`; with 40 ms, D ≈ 47 ms puts stick with T_s=0 at the limit within instrument resolution, while T_s=100 is below it.
+**Sensitivity geometry.** The phase-1 YAMLs carry lateral offsets 0 and 150 m for the later offline sweep. V0–V2 remain toy/synthetic; no UMa-AV or RMa-AV result was generated.
+**Phase-1 retest.** `python3 tools/signal-model.py selftest` passes after E8-E10: V0 cases, antenna, seeded measurement error, reproducibility and R1.

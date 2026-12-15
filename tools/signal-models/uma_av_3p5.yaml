@@ -23,6 +23,7 @@ trajectory:
   type: {value: straight, provenance: "TR 36.777 A.2.2 (straight line, constant speed and height)"}
   start_xy_m: {value: [-500, 150], provenance: "[H] start 500 m before the first site, 150 m beside the line of sites"}
   heading_deg: {value: 0, provenance: "[H] along the line of sites"}
+  lateral_offsets_m: {value: [0, 150], provenance: "[H] sensitivity sweep before any conclusion"}
   speed_mps: {value: 16.667, provenance: "TR 36.777 Table A.2.1-1, 60 km/h (levels 3, 30, 60, 160 km/h)"}
   height_m: {value: 120, provenance: "[H] 120 m (TR 36.777 Table A.2.1-1 levels 0, 50, 100, 300 m)"}
 propagation:
@@ -40,13 +41,16 @@ measurement:
   interval_ms: {value: 10, provenance: "TR 36.777 Table A.2.1-1, MeasurementInterval"}
   l1_period_ms: {value: 200, provenance: "TS 38.133 Table 9.2.5.2-1 with Kp = 1, CSSF = 1, SMTC <= 40 ms [H]; TR 36.777 Table A.2.1-1"}
   filter_k: {value: 1, provenance: "TR 36.777 Table A.2.1-1, L3RRMCoefficient; TS 38.331 FilterCoefficient (fc1 allowed)"}
-  rsrp_error_db: {value: 1.22, provenance: "TR 36.777 Table A.2.1-1, RSRPError (std); applied per L1 output [H]"}
+  rsrp_error_db: {value: 1.22, provenance: "TR 36.777 Table A.2.1-1, RSRPError (std); applied to each L1 measurement result using the flight seed [H]"}
+  filter_evaluation: {value: l1_period, provenance: "TS 38.331 5.5.3.2: L3 filter keeps time characteristics at other input rates; input to this L3 filter is the 200 ms L1 aggregate, not each 10 ms sample"}
+  a3_evaluation: {value: l1_period, provenance: "TS 38.331 5.5.4.1: A3 evaluated at each filtered measurement; in this model every 200 ms L3 update"}
 a3:
   hysteresis_db: {value: 0, provenance: "TS 38.331 Hysteresis field 0 (0 dB); TR 36.777 gives only A3Offset"}
   offset_db: {value: 2, provenance: "TR 36.777 Table A.2.1-1, A3Offset 2 dB; TS 38.331 a3-Offset field 4 (x 0.5 dB)"}
   ttt_ms: {value: 160, provenance: "TR 36.777 Table A.2.1-1; TS 38.331 TimeToTrigger ms160"}
 handover:
   t_decision_ms: {value: 50, provenance: "TR 36.777 Table A.2.1-1, HOPreparationDelay 50 ms (spec E1: t_decision [H])"}
-  interruption_ms: {value: 62, provenance: "TS 38.133 6.1.1.2.2 upper bound with [H] terms: Tsearch 0 (known cell), TIU 20 (association period 10 + 10), Tprocessing 20, T_delta = Trs = SMTC 20, Tmargin 2; alternative TR 36.777 HOExecutionDelay 40 ms"}
+  interruption_ms: {value: 40, provenance: "TR 36.777 Table A.2.1-1, HOExecutionDelay 40 ms (principal)"}
+  interruption_variants_ms: [{value: 62, provenance: "TS 38.133 6.1.1.2.2 upper bound with [H] terms; conservative sensitivity"}, {value: 100, provenance: "[H] stress case: network outside the requirement"}, {value: 300, provenance: "[H] stress case: degraded network"}]
 metrics:
   ping_pong_mts_ms: {value: 1000, provenance: "TR 36.777 Table A.2.1-1, MTS (minimum time of stay)"}

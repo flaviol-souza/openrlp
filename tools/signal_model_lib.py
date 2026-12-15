@@ -265,7 +265,8 @@ def compile_flight(cfg, seed):
             state[i] = 1
         serv_series[i] = serving
     return {"t": t, "cells": cells, "rsrp": rsrp, "sinr": sinr, "filtered": filt, "serving": serv_series,
-            "state": state, "los": los, "events": events, "eval_period_s": X}
+            "state": state, "los": los, "events": events, "eval_period_s": X, "measurement_interval_s": dt,
+            "filter_alpha": a, "filter_k": k, "rsrp_error_db": err}
 
 
 def sha256_bytes(b):

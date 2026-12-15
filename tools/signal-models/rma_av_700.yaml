@@ -20,6 +20,7 @@ trajectory:
   type: {value: straight, provenance: "TR 36.777 A.2.2"}
   start_xy_m: {value: [-1732, 300], provenance: "[H]"}
   heading_deg: {value: 0, provenance: "[H]"}
+  lateral_offsets_m: {value: [0, 150], provenance: "[H] sensitivity sweep before any conclusion"}
   speed_mps: {value: 16.667, provenance: "TR 36.777 Table A.2.1-1, 60 km/h"}
   height_m: {value: 120, provenance: "[H]"}
 propagation:
@@ -44,6 +45,7 @@ a3:
   ttt_ms: {value: 160, provenance: "TR 36.777 Table A.2.1-1"}
 handover:
   t_decision_ms: {value: 50, provenance: "TR 36.777 Table A.2.1-1, HOPreparationDelay"}
-  interruption_ms: {value: 62, provenance: "TS 38.133 6.1.1.2.2 bound with the [H] terms of uma_av_3p5.yaml"}
+  interruption_ms: {value: 40, provenance: "TR 36.777 Table A.2.1-1, HOExecutionDelay 40 ms (principal)"}
+  interruption_variants_ms: [{value: 62, provenance: "TS 38.133 6.1.1.2.2 bound with [H] terms (conservative sensitivity)"}, {value: 100, provenance: "[H] stress case"}, {value: 300, provenance: "[H] stress case"}]
 metrics:
   ping_pong_mts_ms: {value: 1000, provenance: "TR 36.777 Table A.2.1-1, MTS"}
