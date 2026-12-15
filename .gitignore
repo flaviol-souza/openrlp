@@ -5,3 +5,7 @@ __pycache__/
 node_modules/
 .perf-mode.saved
 host/.perf-mode.saved
+
+# 3GPP documents: not redistributed (rights of 3GPP); only the manifest is versioned
+docs/3gpp/*
+!docs/3gpp/MANIFEST.md

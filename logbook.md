@@ -892,3 +892,11 @@ Searched on 2026-12-15: `results/`, `results/_release/`, `/home/souza/workspace`
 - `fig_violations`: the C-9 proportions with the 95% Clopper-Pearson intervals and the C-3b predictions as open markers. It also writes `tab_violations.csv` and `tab_violations.tex`.
 - `fig_residual`: D - effective drop window per switch and direction, with the C-14b band; for T_HO = 0 it shows D itself.
 Style: Okabe-Ito colour-blind-safe palette, no top or right spines, light grid, English labels.
+
+## 2026-12-15 — Signal-triggered cell switch (option 3): phase 0, the 3GPP check, done
+The specification is `docs/specs/spec-disparo-por-sinal.md`: the owner's text, unchanged, with the amendments E1 to E7 and the owner's decisions appended (in Portuguese, the owner's document). `docs/3gpp-check.md` lists, clause by clause, every 3GPP value the model uses, from TS 38.331 V19.4.0, TS 38.133 V19.6.0, TR 38.901 V19.5.0 and TR 36.777 V15.0.0. The TR 36.777 equations were read from the PDF pages rendered as images, because they are equation objects. Findings that change the model:
+1. Event A3 triggers a measurement report; the handover is a later network decision (`t_decision` [H]).
+2. The TS 38.133 interruption time at a handover is an upper bound, below 62 ms in the example; step C's 100 and 300 ms become stress cases.
+3. TR 36.777 redraws shadow fading every 25 m (A.2.4), with LOS fixed per simulation (A.2.3); AR(1) with the terrestrial d_cor of TR 38.901 Table 7.5-6 is a sensitivity variant.
+4. TR 38.901 Rel-19 (7.9) points back to TR 36.777 Annexes A and B for aerial links, which supports using a Rel-15 report.
+`docs/3gpp/` is now git-ignored; `docs/3gpp/MANIFEST.md` keeps file, version, size, SHA-256 and URL. Nothing was run on the testbed.
