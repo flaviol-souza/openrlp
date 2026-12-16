@@ -974,3 +974,6 @@ This entry fixes the V2 criteria before any R3 or V2 testbed run. No threshold o
 
 ## 2026-12-16 — Correction to the V2 preregistration: R3 uses the new one-way instrument
 The R3 entry above says "existing application probe". That phrase is superseded: R3 uses the new one-way streams from `tools/m4a-gap-run.sh` (`c2probe.py send/recv`, 200 Hz, both directions), because C-14b needs both directions. It still reads the old v1 plan `tools/traces/plan_stepC.csv` and runs T_HO = 100 and 300 ms, three repetitions each. The existing 25 Hz echo probe is used only for the documented R2 regression, not for R3.
+
+## 2026-12-16 — R3 runner and synthetic v2 plan implemented (no live run)
+`tools/m4a-r3-session.sh [prefix]` implements the preregistered R3 order (100, 300, 100, 300, 100, 300 ms), one new stack session per run, stick mode, one-way streams at 200 Hz, and the fixed v1 step-C plan. It stops on an invalid run rather than swallowing a probe/controller failure. `tools/m4a-r3-evaluate.py` checks the six-run gate: valid instrument, eight events per run, C-14b, p99 start lag <= 5 ms and zero unassigned violations. `tools/traces/plan_v2_synthetic.csv` and `cellctl-selftest.py` cover HO, OUTAGE, cross-cell RLF and same-cell RLF. `m4a-r3-session.sh --dry-run` lists the six names. Tests are offline only; no R3/V2 measurement has run.

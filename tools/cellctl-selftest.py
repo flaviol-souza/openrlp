@@ -25,6 +25,9 @@ def main():
     v1 = read_plan(Path(__file__).parent / "traces" / "plan_stepC.csv", t_ho_ms=100)
     check("v1 plan produces eight HO events", len(v1["events"]) == 8)
     check("v1 plan alternates cells", [e["to_cell"] for e in v1["events"]] == [2, 1] * 4)
+    v2 = read_plan(Path(__file__).parent / "traces" / "plan_v2_synthetic.csv")
+    check("v2 synthetic plan keeps HO, OUTAGE and RLF types", [e["event"] for e in v2["events"]] == ["HO", "OUTAGE", "RLF", "RLF", "HO"])
+    check("v2 synthetic plan has no overlap", all(b["t_start_s"] >= a["t_start_s"] + a["interruption_ms"] / 1000 for a, b in zip(v2["events"], v2["events"][1:])))
     try:
         cellctl.validate_events([{"t_start_s": 1, "interruption_ms": 100}, {"t_start_s": 1.05, "interruption_ms": 100}])
         overlap = False

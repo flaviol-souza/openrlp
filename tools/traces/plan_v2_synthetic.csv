@@ -1,0 +1,10 @@
+# v2 actuator gate: known event types, no overlapping windows
+# compiler=phase2-selftest
+# seed=0
+# MODEL synthetic, not a measurement
+t_start_s,event,from_cell,to_cell,interruption_ms,cause
+5,HO,1,2,100,test HO
+7,OUTAGE,2,2,300,test OUTAGE
+12,RLF,2,1,1000,test cross-cell RLF
+25,RLF,1,1,1000,test same-cell RLF
+40,HO,1,2,100,test separated HO
