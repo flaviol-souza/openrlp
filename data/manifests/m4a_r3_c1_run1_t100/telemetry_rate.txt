@@ -1,0 +1,6 @@
+profile: profile=stick file=/tools/telemetry/stick.txt sha256=f3d321fc633207c18a37044db43a36365e83cf9512f3e787a4a1080f0d59c149
+  stream HEARTBEAT 1Hz
+  stream GLOBAL_POSITION_INT 25Hz
+  stream ATTITUDE 25Hz
+  stream VFR_HUD 25Hz
+application: 772 datagrams, 2758 B/s of MAVLink payload = 22,07 kb/s (77,2 datagrams/s)

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tools/cellctl.py", line 597, in <module>
+    {"setup": setup, "run": run, "switch": switch, "teardown": teardown, "show": show}[a.cmd](a)
+  File "/tools/cellctl.py", line 481, in run
+    s_dbm = lv[serving - 1]
+            ~~^^^^^^^^^^^^^
+IndexError: list index out of range

@@ -4,7 +4,7 @@
 # stick/no video, 3 runs at T_HO=100 and 3 at 300 ms, interleaved 100,300,100,300,100,300, one boot.
 # This is a functional gate, not paper data. It stops before V2 if any run fails.
 # Usage: nohup tools/m4a-r3-session.sh [prefix=m4a_r3_YYYY-MM-DD] > results/m4a-r3.log 2>&1 &
-set -uo pipefail
+set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT/compose/env.sh"
 PFX="${1:-m4a_r3_$(date +%Y-%m-%d)}"

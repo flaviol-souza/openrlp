@@ -441,7 +441,7 @@ def run(a):
                 finally:
                     sw_queue.task_done()
 
-        sw_thread = threading.Thread(target=worker, name="cell-event-executor")
+        sw_thread = threading.Thread(target=worker, name="cell-event-executor", daemon=True)
         sw_thread.start()
 
     # Modelled signal level (step C, C-6): a series from tools/signal-plan.py, or signal_v2.csv.
@@ -451,6 +451,10 @@ def run(a):
         with open(a.signal) as f:
             rd = csv.DictReader(f)
             if "serving_cell" in rd.fieldnames:
+                cols = sorted((c for c in rd.fieldnames if c.startswith("cell") and c.endswith("_dbm")), key=lambda c: int(c[4:-4]))
+                for r in rd:
+                    sig_rows.append((float(r["t_s"]), [float(r[c]) for c in cols]))
+            elif any(c.startswith("cell") and c.endswith("_dbm") for c in rd.fieldnames):
                 cols = sorted((c for c in rd.fieldnames if c.startswith("cell") and c.endswith("_dbm")), key=lambda c: int(c[4:-4]))
                 for r in rd:
                     sig_rows.append((float(r["t_s"]), [float(r[c]) for c in cols]))
