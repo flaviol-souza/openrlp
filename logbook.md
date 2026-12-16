@@ -980,3 +980,17 @@ The R3 entry above says "existing application probe". That phrase is superseded:
 
 ## 2026-12-16 — R3 first attempt stopped before any usable result; signal_v1 parser bug fixed
 The first R3 attempt `m4a_r3_c1_run1_t100` started at 14:43 and stopped at 16:04 after the log showed a controller traceback: `IndexError: list index out of range` in `cellctl.py` while reading `signal_stepC.csv`. Cause: the new signal loader accepted `signal_v2.csv` (`cell*_rsrp_dbm`) and the newer `signal.csv` (`serving_cell`), but not the step-C v1 file (`cell*_dbm`). The event worker was non-daemon, so the failed controller stayed alive and the session appeared stuck. The run is instrument-invalid (`controller_rc=137`, no switch log, `check_after_failed`) and remains in `results/`; no result is used. The session was stopped before more runs. Fix: accept all three signal formats, make the event worker daemon-safe on an unexpected controller exception, and use `set -euo pipefail` in the R3 session so a failed run stops the session. No threshold changed and no valid R3 data exist.
+
+## 2026-12-16 — R3 actuator regression PASSES after the v1 signal-reader fix
+Run: `tools/m4a-r3-session.sh m4a_r3_fix`, finished 16:35 -03, one boot `6c29a938…`, stick/no-video, one-way streams at 200 Hz, v1 step-C plan, T_HO order 100, 300, 100, 300, 100, 300 ms. All six runs are `instrument_valid=1`, with eight events each: 48 events total.
+
+| Gate | Result |
+|---|---|
+| C-14b, both directions | PASS: every event-direction inside its effective window plus 10 ms |
+| Unassigned violations | PASS: 0 in every run |
+| Event count | PASS: 8 per run |
+| `start_lag_ms` p99 | PASS: 1.274–1.387 ms, limit 5 ms |
+| Run validity | PASS: no invalid reasons, no result flags |
+
+The first attempt (`m4a_r3_c1_run1_t100`) remains an instrument-invalid run: the old reader rejected the v1 `cell*_dbm` signal file and the controller hung before the fix. It is kept with its manifest. It is not used in R3.
+The six valid manifests are in `data/manifests/m4a_r3_fix_run*_t*/`. The raw runs remain in `results/`; nothing was deleted. **R3 gate passes.** The V2 live gate may now run, using the already fixed synthetic v2 plan and the criteria in the preregistration.
