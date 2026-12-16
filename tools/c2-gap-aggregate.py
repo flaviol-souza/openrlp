@@ -90,8 +90,25 @@ def main(out, runs):
             L.append(f"| {mode}{' (no video)' if mode == 'stick' else ''} | {tho} ms | {ts} ms | {k}/{n} | {k / n if n else float('nan'):.3f} | "
                      f"[{lo:.3f}, {hi:.3f}] | {PRED.get((mode, tho), ('?',) * 4)[j]}/40 | {' '.join(f'{a}/{b}' for a, b in zip(per, nper))} | "
                      f"{'yes' if pooled else 'NO: report per run (C-10)'} |")
-    L += ["", "The cells are descriptive (no correction for multiple comparisons). With 0/40 the upper limit is 8.8%: "
-          "the design characterises the interruption; it does not demonstrate a small epsilon.", ""]
+    L += ["", "## Event types (B3/B4)", "", "| Mode | T_HO | Event | Switches | C-14b outside | Unassigned flight-level violations |", "|---|---|---|---|---|---|"]
+    for (mode, tho), rs in sorted(data.items()):
+        by_type = {}
+        for _, _, g, _ in rs:
+            for s in g["switches"]:
+                by_type.setdefault(s.get("event", "HO"), []).append(s)
+        un = sum(len(g.get("unassigned_violations", [])) for _, _, g, _ in rs)
+        for event, sws in sorted(by_type.items()):
+            outside = sum(1 for s in sws for ok in s.get("c14b_ok", {}).values() if not ok)
+            L.append(f"| {mode} | {tho} ms | {event} | {len(sws)} | {outside} | {un} |")
+    L += ["", "## Planned versus measured (B4)", "", "| Mode | T_HO | R/T_s | comparable events | agreement | excluded uncertain |", "|---|---|---|---|---|---|"]
+    for (mode, tho), rs in sorted(data.items()):
+        for ts in TS_GRID:
+            key = f"{mode}_Ts{ts:g}"
+            pairs = [(s["predicted"].get(key), bool(s["violation"].get(key))) for _, _, g, _ in rs for s in g["switches"]]
+            comp = [(p, m) for p, m in pairs if p != "uncertain"]
+            agree = sum((p == "violate") == m for p, m in comp)
+            L.append(f"| {mode} | {tho} ms | T_s={ts} ms | {len(comp)} | {agree}/{len(comp)} | {len(pairs)-len(comp)} |")
+    L += ["", "Events within the pre-registered ±10 ms resolution band are excluded from concordance and listed separately.", ""]
 
     L += ["## Instrument validation (C-14b): D in [window_ms, window_ms + 2 periods], every switch, both directions", ""]
     out_c14 = []

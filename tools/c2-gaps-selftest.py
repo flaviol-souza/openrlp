@@ -38,7 +38,7 @@ def build(d, mode, tho, boot, tail=False, never_end=False):
         wms = 0.0 if tho == 0 else tho + extra
         t_off = t_on + int(wms * 1e6)
         if never_end and i == 7:
-            t_off = t_on + 3_000_000_000
+            t_off = t_on + int((tho + 2.2) * 1e6)
         sw.append(f"10.100.202.3,{1 if i % 2 == 0 else 2},{2 if i % 2 == 0 else 1},{tho / 1000},{t_on},{t_off},{wms}")
         if tho:
             drops["g2d"].append((t_on - 2_000_000, t_off - 1_000_000))       # downlink filter: first call, first delete
@@ -51,7 +51,7 @@ def build(d, mode, tho, boot, tail=False, never_end=False):
         for s in range(n):
             ts = T0 - 2_000_000_000 + phase + s * PERIOD
             tx.append(f"{s},{ts}")
-            if not any(a <= ts + 100_000 < b for a, b in drops[k]):
+            if not (never_end and i == 7 and ts >= drops["g2d"][-1][1]) and not any(a <= ts + 100_000 < b for a, b in drops[k]):
                 rx.append(f"{s},{ts},{ts + LAT}")
         (d / f"{k}_send.csv").write_text("\n".join(tx) + "\n")
         (d / f"{k}_recv.csv").write_text("\n".join(rx) + "\n")
@@ -74,7 +74,8 @@ def main():
     out = subprocess.run([sys.executable, str(ROOT / "tools" / "c2-gap-aggregate.py"), str(agg), *runs],
                          check=True, capture_output=True, text=True, env=env).stdout
     assert "**instrument validated**" in out, out
-    rows = [l for l in out.splitlines() if l.startswith("| stick") or l.startswith("| waypoints")]
+    primary_text = out.split("## Event types", 1)[0]
+    rows = [l for l in primary_text.splitlines() if l.startswith("| stick") or l.startswith("| waypoints")]
     prim = [l for l in rows if "/40 |" in l]
     assert len(prim) == 24, len(prim)
     for l in prim:

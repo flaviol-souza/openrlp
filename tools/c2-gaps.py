@@ -75,20 +75,43 @@ def gaps_of(arr):
     return [((b[0] - a[0]) / 1e6, b[0]) for a, b in zip(arr, arr[1:])]
 
 
+def load_events(run):
+    """Read v1/v2 switch log and make non-overlapping attribution windows (spec B1)."""
+    rows = read_csv(run / "switch.csv") if (run / "switch.csv").exists() else []
+    rows.sort(key=lambda r: int(r["t_drop_on_ns"]))
+    events = []
+    for i, r in enumerate(rows):
+        t_start = int(r["t_drop_on_ns"])
+        t_end = int(r["t_drop_off_ns"])
+        next_start = int(rows[i + 1]["t_drop_on_ns"]) if i + 1 < len(rows) else None
+        lo = t_start - 500_000_000
+        hi = t_end + 2_000_000_000
+        if next_start is not None:
+            hi = min(hi, next_start)
+        events.append({"i": i + 1, "event": r.get("event", "HO"), "from": int(r["from"]), "to": int(r["to"]),
+                       "t_ho_ms": float(r.get("interruption_ms", float(r["t_ho_s"]) * 1000)),
+                       "t_start_ns": t_start, "t_end_ns": t_end, "lo_ns": lo, "hi_ns": hi,
+                       "window_ms": float(r["window_ms"]), "cause": r.get("cause", "")})
+    return events
+
+
 def analyse(run, out_root, r_override):
     run = Path(run)
     fmt, dirs, _ = load_directions(run)
     meta = (run / "meta.txt").read_text() if (run / "meta.txt").exists() else ""
-    m = re.search(r"^mode=(\w+)", meta, re.M)
-    modes = [m.group(1)] if m and m.group(1) in R_MS else list(R_MS)
+    mode_match = re.search(r"^mode=(\w+)", meta, re.M)
+    rate_match = re.search(r"^stream_rate_hz=([\d.]+)", meta, re.M)
+    send_period_ms = 1000.0 / float(rate_match.group(1)) if rate_match else None
+    modes = [mode_match.group(1)] if mode_match and mode_match.group(1) in R_MS else list(R_MS)
     rs = {k: R_MS[k] for k in modes} if not r_override else {f"R{v:g}": v for v in r_override}
     cr = (run / "cell_run.txt").read_text() if (run / "cell_run.txt").exists() else ""
     m0 = re.search(r"t0_monotonic_ns=(\d+)", cr)
     t0 = int(m0.group(1)) if m0 else None
-    sw = read_csv(run / "switch.csv") if (run / "switch.csv").exists() else []
+    events = load_events(run)
     sig = read_csv(run / "signal.csv") if (run / "signal.csv").exists() else []
 
-    res = {"run": run.name, "format": fmt, "R_ms": rs, "T_s_ms": list(TS_GRID), "directions": {}, "switches": []}
+    res = {"run": run.name, "format": fmt, "R_ms": rs, "T_s_ms": list(TS_GRID), "send_period_ms": send_period_ms,
+            "directions": {}, "switches": []}
     L = [f"run {run.name}: format {fmt}" + (" (drone->GCS from echo replies: confounded by GCS->drone loss)" if fmt != "oneway" else ""),
          "metric 1 = latency per message; metric 2 = interruption (gap > R + T_s); reported separately"]
     for dname, arr in dirs.items():
@@ -99,7 +122,7 @@ def analyse(run, out_root, r_override):
             for ts in TS_GRID:
                 d["interruptions"][f"{rn}_Ts{ts:g}"] = sum(1 for x in g if x > r + ts)
         if fmt == "oneway":
-            wins = [(int(e["t_drop_on_ns"]) - WIN_S * 1e9, int(e["t_drop_on_ns"]) + WIN_S * 1e9) for e in sw]
+            wins = [(e["lo_ns"], e["hi_ns"]) for e in events]
             lat = [(t_rx - t_tx) / 1e6 for t_rx, _, t_tx in arr if not any(a <= t_rx <= b for a, b in wins)]
             d["latency_outside_switch_windows_ms"] = {"n": len(lat), "p50": pct(lat, 50), "p99": pct(lat, 99)}
         res["directions"][dname] = d
@@ -120,56 +143,71 @@ def analyse(run, out_root, r_override):
         L.append(f"messages lost in the warm-up [{WARMUP[0]:g}, {WARMUP[1]:g}) s: {wl}" + ("  -> flag warmup_loss" if wl else ""))
 
     rows = []
-    for i, e in enumerate(sw):
-        t_sw, t_end = int(e["t_drop_on_ns"]), int(e["t_drop_off_ns"])
-        lo, hi = t_sw - WIN_S * 1e9, t_sw + WIN_S * 1e9
-        wms = float(e["window_ms"])
-        rec = {"i": i + 1, "from": int(e["from"]), "to": int(e["to"]), "t_ho_ms": float(e["t_ho_s"]) * 1000,
-               "t_s": (t_sw - t0) / 1e9 if t0 else None, "window_ms": wms, "D_ms": {}, "unterminated": {}, "c14b_ok": {}}
+    all_unassigned = []
+    all_gap_records = {d: gaps_of(arr) for d, arr in dirs.items()}
+    for e in events:
+        rec = {"i": e["i"], "event": e["event"], "cause": e["cause"], "from": e["from"], "to": e["to"],
+               "t_ho_ms": e["t_ho_ms"], "t_s": (e["t_start_ns"] - t0) / 1e9 if t0 else None,
+               "window_ms": e["window_ms"], "D_ms": {}, "unterminated": {}, "c14b_ok": {},
+               "window_lo_s": (e["lo_ns"] - t0) / 1e9 if t0 else None,
+               "window_hi_s": (e["hi_ns"] - t0) / 1e9 if t0 else None}
         for dname, arr in dirs.items():
-            g = [x for x, t in gaps_of(arr) if lo <= t <= hi]
-            after = [t for t, _, _ in arr if t_end <= t <= hi]
+            g = [x for x, t in gaps_of(arr) if e["lo_ns"] <= t <= e["hi_ns"]]
+            after = [t for t, _, _ in arr if e["t_end_ns"] <= t <= e["hi_ns"]]
             unterminated = not after
             D = float("inf") if unterminated else (max(g) if g else float("nan"))
             rec["D_ms"][dname] = D
             rec["unterminated"][dname] = unterminated
-            if wms > 0:
-                # C-14b: [window_ms, window_ms + two send periods]; at 200 Hz that is + 10 ms (the pre-registered value)
-                extra = 2 * res["directions"][dname]["gap_p50_ms"]
-                rec["c14b_ok"][dname] = (not unterminated) and wms <= D <= wms + extra
-                rec.setdefault("c14b_bound_ms", {})[dname] = [wms, wms + extra]
+            if e["window_ms"] > 0:
+                extra = 2 * (send_period_ms if send_period_ms else res["directions"][dname]["gap_p50_ms"])
+                rec["c14b_ok"][dname] = (not unterminated) and e["window_ms"] <= D <= e["window_ms"] + extra
+                rec.setdefault("c14b_bound_ms", {})[dname] = [e["window_ms"], e["window_ms"] + extra]
         Dany = max(rec["D_ms"].values())
         rec["D_any_ms"] = Dany
         rec["violation"] = {f"{rn}_Ts{ts:g}": Dany > r + ts for rn, r in rs.items() for ts in TS_GRID}
+        rec["predicted"] = {}
+        pred_d = e["t_ho_ms"] + 7.0
+        for rn, r in rs.items():
+            for ts in TS_GRID:
+                limit = r + ts
+                key = f"{rn}_Ts{ts:g}"
+                rec["predicted"][key] = "violate" if pred_d > limit + 10 else ("no_violation" if pred_d < limit - 10 else "uncertain")
         if sig:
-            before = [r for r in sig if int(r["actual_ns"]) <= t_sw]
+            before = [r for r in sig if int(r["actual_ns"]) <= e["t_start_ns"]]
             if before:
                 rec["serving_dbm_at_switch"] = float(before[-1]["serving_dbm"])
-        res["switches"].append(rec)
         rows.append(rec)
-        L.append(f"switch {i + 1} cell {rec['from']}->{rec['to']} T_HO={rec['t_ho_ms']:.0f} ms window={wms:.2f} ms: "
+        L.append(f"event {e['i']} {e['event']} cell {e['from']}->{e['to']} T_HO={e['t_ho_ms']:.0f} ms window={e['window_ms']:.2f} ms: "
                  + "; ".join(f"{dn} D={'>2000 (unterminated_gap)' if rec['unterminated'][dn] else format(rec['D_ms'][dn], '.2f')}"
-                             + (f" resid={rec['D_ms'][dn] - wms:+.2f}" if wms > 0 and not rec['unterminated'][dn] else "")
-                             + (f" C-14b {'ok' if rec['c14b_ok'][dn] else 'OUT'}" if dn in rec['c14b_ok'] else "")
+                             + (f" resid={rec['D_ms'][dn] - e['window_ms']:+.2f}" if e["window_ms"] > 0 and not rec['unterminated'][dn] else "")
+                             + (f" C-14b {'ok' if rec['c14b_ok'][dn] else 'OUT'}" if dn in rec["c14b_ok"] else "")
                              for dn in rec["D_ms"])
                  + " | violations: " + ", ".join(k for k, v in rec["violation"].items() if v))
+    # B2: every flight-level gap over a limit must be assigned to one event window.
+    for dname, gr in all_gap_records.items():
+        for gap_ms, later_ns in gr:
+            if any(gap_ms > r + ts for r in rs.values() for ts in TS_GRID):
+                assigned = next((e["i"] for e in events if e["lo_ns"] <= later_ns <= e["hi_ns"]), None)
+                if assigned is None:
+                    all_unassigned.append({"direction": dname, "gap_ms": gap_ms, "later_ns": later_ns})
+    res["switches"] = rows
+    res["unassigned_violations"] = all_unassigned
     if sig:
         alerts = sum(int(r[[c for c in r if c.startswith("alert_below")][0]]) for r in sig)
         lv = [r["serving_dbm_at_switch"] for r in rows if "serving_dbm_at_switch" in r]
         res["signal"] = {"ticks": len(sig), "alert_ticks": alerts, "min_serving_dbm_at_switch": min(lv) if lv else None}
         L.append(f"MODELLED signal: {len(sig)} ticks, alert ticks {alerts}, lowest serving level at a switch "
                  f"{min(lv) if lv else float('nan'):.2f} dBm")
-
     out = Path(out_root) / run.name
     out.mkdir(parents=True, exist_ok=True)
     (out / "gaps.txt").write_text("\n".join(L) + "\n")
     (out / "gaps.json").write_text(json.dumps(res, indent=1, default=lambda x: None))
     with open(out / "switches.csv", "w") as f:
         dn = list(dirs)
-        f.write("i,from,to,t_ho_ms,t_s,window_ms," + ",".join(f"D_ms[{d}],unterminated[{d}]" for d in dn) + ",D_any_ms\n")
+        f.write("i,event,from,to,t_ho_ms,t_s,window_ms,window_lo_s,window_hi_s," + ",".join(f"D_ms[{d}],unterminated[{d}]" for d in dn) + ",D_any_ms\n")
         for r in rows:
-            f.write(f"{r['i']},{r['from']},{r['to']},{r['t_ho_ms']:g},{r['t_s']},{r['window_ms']},"
-                    + ",".join(f"{r['D_ms'][d]},{int(r['unterminated'][d])}" for d in dn) + f",{r['D_any_ms']}\n")
+            f.write(f"{r['i']},{r['event']},{r['from']},{r['to']},{r['t_ho_ms']:g},{r['t_s']},{r['window_ms']},"
+                    f"{r['window_lo_s']},{r['window_hi_s']}," + ",".join(f"{r['D_ms'][d]},{int(r['unterminated'][d])}" for d in dn) + f",{r['D_any_ms']}\n")
     print("\n".join(L))
     return res
 
