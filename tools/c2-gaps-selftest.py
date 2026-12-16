@@ -31,7 +31,8 @@ def build(d, mode, tho, boot, tail=False, never_end=False):
     (d / "session.txt").write_text(f"boot_id={boot}\n")
     (d / "validity.txt").write_text("instrument_valid=1\ninvalid_reasons=\nresult_flags=\n")
     (d / "cell_run.txt").write_text(f"CONTROLLER: ticks=900 dt=0.1s | t0_monotonic_ns={T0}\n")
-    sw, drops = ["ue,from,to,t_ho_s,t_drop_on_ns,t_drop_off_ns,window_ms"], {"g2d": [], "d2g": []}
+    sw, drops = ["ue,event,from,to,t_ho_s,t_drop_on_ns,t_drop_off_ns,window_ms"], {"g2d": [], "d2g": []}
+    event_types = ("HO", "OUTAGE", "RLF")
     for i in range(8):
         t_on = T0 + (10 + 10 * i) * 1_000_000_000 + 1_234_567
         extra = 11.2 if (tail and i == 3) else 2.2
@@ -39,7 +40,7 @@ def build(d, mode, tho, boot, tail=False, never_end=False):
         t_off = t_on + int(wms * 1e6)
         if never_end and i == 7:
             t_off = t_on + int((tho + 2.2) * 1e6)
-        sw.append(f"10.100.202.3,{1 if i % 2 == 0 else 2},{2 if i % 2 == 0 else 1},{tho / 1000},{t_on},{t_off},{wms}")
+        sw.append(f"10.100.202.3,{event_types[i % 3]},{1 if i % 2 == 0 else 2},{2 if i % 2 == 0 else 1},{tho / 1000},{t_on},{t_off},{wms}")
         if tho:
             drops["g2d"].append((t_on - 2_000_000, t_off - 1_000_000))       # downlink filter: first call, first delete
             drops["d2g"].append((t_on - 1_000_000, t_off))                   # uplink filter: second call, second delete
@@ -73,7 +74,7 @@ def main():
     agg = base / "aggregate.md"
     out = subprocess.run([sys.executable, str(ROOT / "tools" / "c2-gap-aggregate.py"), str(agg), *runs],
                          check=True, capture_output=True, text=True, env=env).stdout
-    assert "**instrument validated**" in out, out
+    assert "**instrument validated**" in out and "HO" in out and "OUTAGE" in out and "RLF" in out, "event-type aggregate missing or instrument failed"
     primary_text = out.split("## Event types", 1)[0]
     rows = [l for l in primary_text.splitlines() if l.startswith("| stick") or l.startswith("| waypoints")]
     prim = [l for l in rows if "/40 |" in l]
