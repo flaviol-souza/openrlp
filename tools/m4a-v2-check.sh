@@ -52,7 +52,11 @@ docker exec cell python3 /tools/cellctl.py run --trace /tools/traces/const_2M.cs
   --plan /tools/traces/plan_v2_synthetic.csv --plan-ue "$UE_RAN_IP" --switch-log "$GRES/switch.csv" \
   --duration 50 --dt 0.1 --queue-limit 50 > "$OUT/cell_run.txt" 2>&1 & CTL=$!
 wait "$CTL"
-wait "$S1"; wait "$S2"; wait "$C1"; wait "$C2"
+wait "$S1"; wait "$S2"
+# tcpdump is bounded by timeout; rc=124 is the expected end, other codes fail.
+for cap_pid in "$C1" "$C2"; do
+  if wait "$cap_pid"; then :; else rc=$?; [ "$rc" = 124 ] || { echo "capture failed rc=$rc"; exit "$rc"; }; fi
+done
 docker cp drone:/tmp/g2d_recv.csv "$OUT/g2d_recv.csv"
 docker cp drone:/tmp/d2g_send.csv "$OUT/d2g_send.csv"
 for f in dl ul; do docker run --rm -v "$OUT":/out --entrypoint sh "$CAP_IMG" -c "tshark -r /out/$f.pcap -T fields -e frame.time_epoch -e ip.src -e frame.len -e udp.payload 2>/dev/null" > "$OUT/$f.tsv"; done
