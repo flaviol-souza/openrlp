@@ -994,3 +994,7 @@ Run: `tools/m4a-r3-session.sh m4a_r3_fix`, finished 16:35 -03, one boot `6c29a93
 
 The first attempt (`m4a_r3_c1_run1_t100`) remains an instrument-invalid run: the old reader rejected the v1 `cell*_dbm` signal file and the controller hung before the fix. It is kept with its manifest. It is not used in R3.
 The six valid manifests are in `data/manifests/m4a_r3_fix_run*_t*/`. The raw runs remain in `results/`; nothing was deleted. **R3 gate passes.** The V2 live gate may now run, using the already fixed synthetic v2 plan and the criteria in the preregistration.
+
+## 2026-12-16 — V2 runner implemented and tested offline (no live run)
+`tools/m4a-v2-check.sh` implements the live V2 functional gate with the preregistered synthetic v2 plan: HO, OUTAGE, cross-cell RLF and same-cell RLF. It runs two one-way streams at 200 Hz, captures downlink and uplink RLS traffic, checks IP/PDU/RLF/check.sh, runs `m4a-v2-analyze.py`, and runs the new B1–B4 analysis.
+`tools/m4a-v2-analyze.py` checks all event types, RLS control during every drop, zero data PDUs, and the event log. `tools/m4a-v2-selftest.py` passes on synthetic data. `cellctl-selftest.py` and `c2-gaps-selftest.py` also pass. No live V2 run was made. The runner is ready only after the owner's push of this commit.
