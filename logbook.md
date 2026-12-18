@@ -1200,3 +1200,22 @@ Rules for findings:
 - Any finding under (c) is fixed in the script or the README, and the attempt is repeated from the snapshot.
 - If (b) fails only because of download time, record the download speed and a README note about the expected time. Do not change the code for it.
 - Every attempt is recorded, including failed ones, and the final log goes to `data/manifests/install/`.
+
+## 2026-12-18 — installer: apt step tolerant of unrelated broken repositories (finding from a run on the lab host)
+**What happened.** The owner ran `host/install-ubuntu2204.sh` (at `af5daba`) on the lab host, not on a clean VM, so it is **not an attempt of item 4**. It stopped at stage 2: `apt-get update` failed because of a third-party repository already on the host (`/etc/apt/sources.list.d/github.net4sat.sources`, CNES net4sat, from 2025-08, which no longer has a Release file). Docker was listed twice (`docker.list` and `archive_uri-...docker...jammy.list`, both from 2025-09); these were warnings only. The installer did not create any of these files and changed nothing; it stopped before any install.
+An earlier owner attempt on a VM ran Ubuntu 26.04.1. The preflight refused it at once and changed nothing; that was a protocol deviation (wrong OS), not an installer finding.
+
+**Finding.** An evaluator's machine can have a broken repository that has nothing to do with the testbed. A failing `apt-get update` must not stop the installer.
+
+**Fix** (`host/install-ubuntu2204.sh`):
+- Stage 2 skips apt entirely when `git curl ca-certificates python3 linux-headers-$(uname -r)` are all installed (`dpkg-query`).
+- `apt-get update` errors are logged as a WARNING listing the `E:` lines, and the installer continues. Only a failed `apt-get install` of a needed package is fatal; its message points at the broken repository. This applies to the same helpers in stages 1 (HWE kernel), 2 and 3 (Docker).
+- Stage 3 calls `sudo systemctl` only if Docker is not active, and reads the Docker version without sudo.
+- On a prepared host, the installer therefore needs no sudo at all.
+
+**Checks:**
+- `bash -n` and shellcheck: clean.
+- Helpers tested with a fake `sudo`: an update error is only a warning; an install succeeds; a failing install is FAIL with the new message. `pkg_missing` returns nothing on the lab host and flags a nonexistent package.
+- Full installer on the lab host, without sudo and with the broken repository still configured: stage 2 "apt not needed"; `RESULT: PASS` (ALL OK and SMOKE TEST PASSED) in 1 min 15 s.
+
+The item-4 acceptance criteria are unchanged; the clean-VM attempt is still to be done.

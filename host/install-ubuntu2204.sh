@@ -11,7 +11,8 @@
 #   1 kernel      the HWE 6.8 kernel is required (dkms.conf builds gtp5g with gcc-12, the compiler of the 22.04
 #                 HWE 6.8 kernel). If another kernel runs, the HWE kernel is installed and the script asks for a
 #                 reboot (exit 2); run it again after the reboot.
-#   2 apt         git, curl, ca-certificates, python3, linux-headers-$(uname -r)
+#   2 apt         git, curl, ca-certificates, python3, linux-headers-$(uname -r); skipped if all are installed. A failing
+#                 apt-get update (e.g. an unrelated broken repository) is a warning; only a failed install is fatal
 #   3 docker      Docker Engine + Compose v2 plugin from Docker's apt repository (if missing); user in group docker
 #   4 submodule   git submodule update --init --recursive (free5gc-compose v4.3.0)
 #   5 gtp5g       host/dkms-register-gtp5g.sh (skipped if the DKMS module for this kernel exists)
@@ -34,6 +35,24 @@ MIN_DISK_GB=40; REC_CPUS=8; REC_RAM_GB=16
 log() { echo "[install $(date +%H:%M:%S)] $*" | tee -a "$LOG"; }
 die() { log "FAIL: $*"; log "RESULT: FAIL (see $LOG)"; exit 1; }
 stage() { STAGE_NAME="$1"; STAGE_T0=$(date +%s); log "=== stage $1"; }
+# apt-get update fails if ANY configured repository is broken, even one unrelated to the testbed (a real case on the
+# lab host: a third-party repository without a Release file). That is only a warning here: what matters is whether
+# the packages we need install, which apt_install checks.
+apt_update() {
+  local out
+  if out=$(sudo apt-get update -qq 2>&1); then echo "$out" >> "$LOG"; return 0; fi
+  echo "$out" >> "$LOG"
+  log "WARNING: apt-get update reported errors (broken or unrelated repositories); continuing. Errors:"
+  echo "$out" | grep '^E:' | sed 's/^/    /' | tee -a "$LOG"
+}
+apt_install() {  # apt_install <what> <pkg>...: fatal only if the needed packages cannot be installed
+  local what="$1"; shift
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "$@" >> "$LOG" 2>&1 && return 0
+  die "$what could not be installed ($*). If apt-get update warned about a broken repository above, disable that
+     repository (move its file out of /etc/apt/sources.list.d/) or fix the network, then run this script again"
+}
+pkg_missing() { local p; for p in "$@"; do dpkg-query -W -f='${Status}' "$p" 2>/dev/null | grep -q "install ok installed" || echo "$p"; done; }
+
 stage_done() { local dt=$(( $(date +%s) - STAGE_T0 )); log "--- stage $STAGE_NAME done in ${dt} s"; echo "stage_s $STAGE_NAME $dt" >> "$LOG"; }
 
 # ---------------------------------------------------------------- stages that need the docker group (5-9)
@@ -94,7 +113,7 @@ log "machine: $PRETTY_NAME, kernel $(uname -r), virt=$(systemd-detect-virt 2>/de
 [ "$DISK_GB" -ge "$MIN_DISK_GB" ] || die "need >= $MIN_DISK_GB GB free on $DISK_DIR (images ~10 GB, build cache, results)"
 [ "$CPUS" -ge "$REC_CPUS" ] || log "WARNING: $CPUS vCPU < $REC_CPUS recommended; the stack runs, but timing results are not comparable"
 [ "$RAM_GB" -ge $((REC_RAM_GB - 1)) ] || log "WARNING: ${RAM_GB} GB RAM < $REC_RAM_GB GB recommended"
-sudo -n true 2>/dev/null || [ "$PREFLIGHT_ONLY" = 1 ] || log "sudo will ask for your password (apt, Docker install, group docker)"
+sudo -n true 2>/dev/null || [ "$PREFLIGHT_ONLY" = 1 ] || log "sudo may ask for your password (only if something must be installed)"
 stage_done
 if [ "$PREFLIGHT_ONLY" = 1 ]; then log "RESULT: preflight OK (nothing changed)"; exit 0; fi
 
@@ -104,8 +123,8 @@ case "$(uname -r)" in
   6.8.*-generic) log "kernel $(uname -r): HWE 6.8, OK" ;;
   *)
     log "kernel $(uname -r) is not the 22.04 HWE 6.8 kernel: installing linux-generic-hwe-22.04"
-    sudo apt-get update -qq >> "$LOG" 2>&1
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq linux-generic-hwe-22.04 >> "$LOG" 2>&1 || die "HWE kernel install"
+    apt_update
+    apt_install "the HWE kernel" linux-generic-hwe-22.04
     log "REBOOT NEEDED: reboot, then run ./host/install-ubuntu2204.sh again (stages already done are skipped)"
     exit 2 ;;
 esac
@@ -113,15 +132,21 @@ stage_done
 
 # ---------------------------------------------------------------- 2 apt
 stage 2-apt
-sudo apt-get update -qq >> "$LOG" 2>&1 || die "apt-get update"
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq git curl ca-certificates python3 "linux-headers-$(uname -r)" \
-  >> "$LOG" 2>&1 || die "apt packages (git curl ca-certificates python3 linux-headers-$(uname -r))"
+NEED=(git curl ca-certificates python3 "linux-headers-$(uname -r)")
+mapfile -t MISSING < <(pkg_missing "${NEED[@]}")
+if [ "${#MISSING[@]}" -eq 0 ]; then
+  log "all host packages present (${NEED[*]}): apt not needed"
+else
+  log "installing: ${MISSING[*]}"
+  apt_update
+  apt_install "host packages" "${MISSING[@]}"
+fi
 stage_done
 
 # ---------------------------------------------------------------- 3 docker
 stage 3-docker
 if docker compose version >/dev/null 2>&1 || sudo docker compose version >/dev/null 2>&1; then
-  log "Docker with Compose v2 present: $(sudo docker version -f '{{.Server.Version}}' 2>/dev/null || echo ?)"
+  log "Docker with Compose v2 present: $(docker version -f '{{.Server.Version}}' 2>/dev/null || sudo -n docker version -f '{{.Server.Version}}' 2>/dev/null || echo 'version visible after the docker group is active')"
 else
   log "installing Docker Engine + Compose plugin from download.docker.com"
   sudo install -m 0755 -d /etc/apt/keyrings
@@ -129,11 +154,10 @@ else
   sudo chmod a+r /etc/apt/keyrings/docker.asc
   echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $VERSION_CODENAME stable" \
     | sudo tee /etc/apt/sources.list.d/docker.list >/dev/null
-  sudo apt-get update -qq >> "$LOG" 2>&1
-  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin \
-    docker-compose-plugin >> "$LOG" 2>&1 || die "Docker install"
+  apt_update
+  apt_install "Docker" docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
 fi
-sudo systemctl enable --now docker >> "$LOG" 2>&1 || die "starting the Docker daemon"
+systemctl is-active --quiet docker || sudo systemctl enable --now docker >> "$LOG" 2>&1 || die "starting the Docker daemon"
 if ! id -nG "$USER" | tr ' ' '\n' | grep -qx docker; then
   sudo usermod -aG docker "$USER" || die "adding $USER to group docker"
   log "added $USER to group docker (equivalent to root on this host; see README)"
