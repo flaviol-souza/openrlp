@@ -80,8 +80,8 @@ Never edit files inside `third_party/`. Our changes live in `compose/` and are l
 # 3. Run the checks
 ./compose/check.sh                      # prints "ALL OK" on success, exits non-zero otherwise
 
-# 4. Smoke test: heartbeat, position, arm
-docker exec gcs python3 /gcs/smoke_test.py
+# 4. Smoke test over the 5G C2 session: heartbeat, position, arm, take off to 5 m, hover, land, disarm (~30 s)
+docker exec gcs python3 /gcs/smoke_test.py      # prints "SMOKE TEST PASSED", exit code 0
 
 # 5. Stop: saves the logs of the run to results/<run>/, then removes containers and networks
 ./compose/down.sh                       # --purge also drops the MongoDB volume (up.sh re-provisions)

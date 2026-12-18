@@ -1152,3 +1152,18 @@ Session `m4a_r3b2`, a new boot (`3a2e4678-566c-4d65-872d-3cc4f3b787e3`), tooling
 - (e) Zero unassigned violations; `start_lag_ms` p99 1.451 ms over 96 events (largest per-run maximum 1.566 ms), limit 5 ms.
 Checks made after the session: the evaluator re-run gives a verdict byte-identical to `results/m4a_r3b2_verdict.txt`; `sha256sum -c` against `data/manifests/<run>/SHA256SUMS` (31 files per run) passes for all 12 runs.
 **Conclusion for v1.** With R3 (stick at T_HO = 100 and 300 ms) and R3b2, the actuator that ships in v1 has now run live in all six step-C cells (mode × T_HO). It reproduced the step-C classification in every cell, so the published step-C table stands for the v1 code. Item 2 of the v1 checklist (Salão de Ferramentas) is closed. The only defect found, the T_HO = 0 switch-log crash, was fixed in `de01123` and is covered by `cellctl-selftest.py`.
+
+## 2026-12-18 — v1 checklist item 3: the smoke test now flies
+`images/gcs/smoke_test.py` used to check heartbeat and position and send one arm, and a refused arm still counted as success. It is now an end-to-end flight test over the 5G C2 session. The steps are: heartbeat, position, arm (retried while PX4 preflight checks have not passed), takeoff to 5 m confirmed from GLOBAL_POSITION_INT (≥ 80 % of the target), a 5 s hover, landing, and disarm (PX4 auto-disarm, or a disarm command after 30 s). It prints `SMOKE TEST PASSED` with exit code 0, or `FAIL (<step>)` with exit code 1. Options: `--altitude`, `--hold`, `--timeout` (per step, default 120 s).
+- It relies only on command ACKs, the armed flag in HEARTBEAT, and GLOBAL_POSITION_INT, which every telemetry profile in `tools/telemetry/` carries. It does not use MAVSDK `health()` or `in_air()`, because the waypoints profile streams neither SYS_STATUS-based home position nor EXTENDED_SYS_STATE.
+- Robustness fixes found while testing:
+  - With no drone, `System.connect()` blocks, because mavsdk_server starts gRPC only after it discovers a system. The old heartbeat loop could not time out either, because `connection_state()` yields only on changes. Both waits are now bounded by `asyncio.wait_for`.
+  - A normal interpreter exit could hang after PASS. The script now stops mavsdk_server and exits with `os._exit` on both success and failure.
+  - Other changes: URL `udpin://`, and the rename FutureWarning of the pinned mavsdk 3.17.4 is filtered.
+- Live checks on 2026-12-18 (functional, not measurement; logs in `results/smoke_takeoff_dev_2026-12-18_*` written by `down.sh`):
+  - waypoints profile: two consecutive flights PASS (27 s and 29 s);
+  - stick profile, fresh stack: PASS (26 s);
+  - fresh stack rebuilt by `up.sh` with the final file (image hash equal to the repo file), the README command `docker exec gcs python3 /gcs/smoke_test.py`: PASS in 28 s, rc 0;
+  - wrong port (`--mavsdk-port 14999 --timeout 8`): `FAIL (heartbeat)` in 8 s, rc 1, no process left behind;
+  - `check.sh` ALL OK before and after the flights.
+- README quick start step 4 is updated. The measurement tools do not use the smoke test, so no result is affected.
