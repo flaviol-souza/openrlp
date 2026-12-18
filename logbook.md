@@ -1244,3 +1244,23 @@ Two rebuilds today (15:04 and 15:17) gave identical package lists for all four i
 - (1) Rebuild only at planned points (artifact test, start of a campaign), never between the sessions of one campaign. After a rebuild, run `image-manifest.sh` and record the change.
 - (2) The manifests now committed are the 2026-12-18 baseline. The ones of 2026-12-04 stay in git history and match the images used by step C, R3 and R3b2 for drone and gcs.
 - (3) Open: for v1, decide whether to pin apt/pip versions in the Dockerfiles, or to publish the built images by digest, so that evaluators get exactly the measured environment.
+
+## 2026-12-18 — item 4: test VM on the lab host (VirtualBox), no second machine needed
+The owner has no spare machine. The lab host has VT-x, `/dev/kvm`, VirtualBox 6.1.50 and QEMU, about 23 GB of free RAM and 554 GB of free disk. A VM with 4 vCPU, 8 GB and 60 GB fits.
+
+Advisor's assessment of the host runs: they covered stages 0, 4, 6, 7 (every image rebuilt from scratch, including the PX4 base download), 8 and 9. They did **not** cover:
+- stage 1 (HWE kernel);
+- stage 2 (apt on the host);
+- stage 3 (Docker install and the `sg docker` handover);
+- stage 5 (the gtp5g DKMS build, whose compiler patch level changed today).
+
+These are the stages most likely to break on a new machine, so the host runs do not close item 4.
+
+New: `host/vbox-test-vm.sh create|snapshot|restore|start|status|destroy --yes`. It sets up a VM with 4 vCPU, 8 GB, a 60 GB dynamic disk, NAT and SSH on 127.0.0.1:2222. It checks that the ISO is Ubuntu 22.04.5 amd64. It warns if KVM is in use, because VirtualBox 6.1 cannot share VT-x. `destroy` requires `--yes`.
+
+Checks:
+- shellcheck: clean.
+- Argument paths (missing ISO, wrong ISO name, status and destroy without a VM): OK.
+- Every `modifyvm` and `storagectl` option was validated on a throwaway VM (no disk), which was then deleted.
+
+`docs/vm-install-test.md` gains section 1a with the steps. It recommends the server ISO with OpenSSH and checking the SHA256SUMS. The minimum sizing (4 vCPU, 8 GB) is deliberate: if it passes, the README can state it as the tested minimum.

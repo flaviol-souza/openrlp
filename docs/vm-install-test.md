@@ -18,6 +18,24 @@ The acceptance criteria are fixed in `logbook.md` (entry of 2026-12-18, "clean-V
 
 Take a **snapshot right after the OS install** (`clean-os`). Every attempt starts from that snapshot, so a second attempt never benefits from the first.
 
+### 1a. On the lab host with VirtualBox (no second machine needed)
+
+The lab host has hardware virtualization, VirtualBox 6.1 and enough free resources. `host/vbox-test-vm.sh` creates the test VM with the minimum sizing: 4 vCPU, 8 GB, a 60 GB dynamic disk, NAT, and SSH forwarded to `127.0.0.1:2222`. With 4 vCPU and 8 GB, the installer prints sizing WARNINGs; that is expected and is not a manual step.
+
+1. Download the ISO and check it against Ubuntu's `SHA256SUMS`. The **server** ISO is smaller and lets you SSH in from a host terminal, which makes copy and paste easy:
+   ```bash
+   cd ~/Downloads
+   wget https://releases.ubuntu.com/22.04.5/ubuntu-22.04.5-live-server-amd64.iso https://releases.ubuntu.com/22.04.5/SHA256SUMS
+   sha256sum -c --ignore-missing SHA256SUMS
+   ```
+2. Create the VM and install the OS: `host/vbox-test-vm.sh create ~/Downloads/ubuntu-22.04.5-live-server-amd64.iso`. In the installer, choose a minimal install, create your user, and tick **Install OpenSSH server**; add no other package. Reboot once, log in, and check `uname -r`. If it shows 5.15, the attempt also exercises the HWE kernel stage (one extra reboot, counted in the time).
+3. Snapshot the clean system: `host/vbox-test-vm.sh snapshot`.
+4. For each attempt: `host/vbox-test-vm.sh restore && host/vbox-test-vm.sh start`, then `ssh -p 2222 <user>@127.0.0.1`, and follow section 2.
+5. Copy the log out: `scp -P 2222 '<user>@127.0.0.1:uas-c2-5g-testbed/results/install_*.log' data/manifests/install/`.
+6. When item 4 is closed: `host/vbox-test-vm.sh destroy --yes`.
+
+Do not run the VM during a measurement session. If VirtualBox fails with `VERR_VMX_IN_VMX_ROOT_MODE`, another hypervisor (KVM) is in use; stop it, or use QEMU/KVM instead (`qemu-system-x86_64` is installed).
+
 ## 2. The attempt (what to do, what to time)
 
 1. Revert to `clean-os`, boot, log in as a normal user with sudo rights. **Start the clock** when you type the first command below.
