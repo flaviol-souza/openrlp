@@ -1377,3 +1377,14 @@ The README gains a *Sizing* table, and *Tested on* lists the clean VM. `docs/vm-
 Check: `--preflight-only` on the lab host gave OK, with no warnings. Process slip: the preflight log this check wrote (`results/install_20261218T210854Z.log`, a preflight-only run seconds old, not a measurement) was deleted by the assistant. That breaks the rule that `results/` is never deleted. The file held only the preflight lines. From now on, test runs of the installer write to the scratchpad through `C2_INSTALL_LOG`.
 
 The install logs of attempts 1 to 3 are not yet in the repository: the copy from the VM is pending.
+
+## 2026-12-18 — item 4 evidence archived; test VM stopped, snapshot deleted
+`data/manifests/install/` holds the two installer logs of **attempt 3**, the clean one, with `SHA256SUMS`:
+- `install_20261218T203835Z.log`: kernel 5.15, preflight, HWE install, `REBOOT NEEDED` at 20:39:40;
+- `install_20261218T204110Z.log`: kernel 6.8, stages 0 to 9, `RESULT: PASS` at 20:48:37.
+
+The stage times match the attempt-3 entry above. The PX4 base image was pulled from scratch (its `FROM` step took 53.5 s). The only "error" matches are package names (libgpg-error).
+
+The logs of attempts 1 and 2 were not kept: the VM state that held them was discarded when the snapshot was retaken. Their numbers are in the entries above, transcribed from the owner's terminal.
+
+On the owner's request, the VM was powered off and its `clean-os` snapshot deleted. The VM disk (12.9 GB, now the post-install state) is still at `~/qemu-vms/uas-c2-install-test/`. To repeat the test, run `host/qemu-test-vm.sh destroy --yes` and follow `docs/vm-install-test.md` 1a from the ISO.
