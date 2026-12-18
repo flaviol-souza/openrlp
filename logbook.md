@@ -1450,3 +1450,11 @@ Both results go in this logbook with their `summary.txt` hashes.
 - (1) Accept the +20 ms artifact band, or keep +10 ms and accept that the minimum VM may fail (I-b).
 - (2) Include (L) as well, or (I) alone. (L) costs 2.5 min and is the paper's first claim.
 - (3) The AC-power rule in A-4.
+
+## 2026-12-18 — Item 5 plan ACCEPTED by the owner (the three open points)
+The owner accepted the three proposals of the draft above, without changes. The plan is now fixed. Any later change is an amendment written here **before** the first artifact run.
+- **(1) Band.** The artifact band for (I-b) is [window, window + 20 ms] at T_HO > 0, and D ≤ 20 ms at T_HO = 0. The paper's +10 ms check is printed for information and does not decide PASS or FAIL.
+- **(2) Claims.** Both (L) and (I) are in the test. Estimated total: about 15 min, limit 30 min.
+- **(3) AC power.** An unknown power state (no battery information, as in a VM or a desktop) is logged and does not invalidate a run. A laptop on battery still invalidates the run.
+
+Not yet run: no artifact run exists. Next: build `tools/artifact-test.sh` and the evaluator self-test (A-5), then the two closing runs (A-6), on the lab host and on the minimum VM recreated from the ISO.
