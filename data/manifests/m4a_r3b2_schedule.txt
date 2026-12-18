@@ -1,0 +1,13 @@
+m4a_r3b2_run1_stick_t0 stick 0
+m4a_r3b2_run2_waypoints_t300 waypoints 300
+m4a_r3b2_run3_waypoints_t0 waypoints 0
+m4a_r3b2_run4_waypoints_t100 waypoints 100
+m4a_r3b2_run5_waypoints_t0 waypoints 0
+m4a_r3b2_run6_stick_t0 stick 0
+m4a_r3b2_run7_waypoints_t300 waypoints 300
+m4a_r3b2_run8_waypoints_t100 waypoints 100
+m4a_r3b2_run9_waypoints_t0 waypoints 0
+m4a_r3b2_run10_waypoints_t300 waypoints 300
+m4a_r3b2_run11_stick_t0 stick 0
+m4a_r3b2_run12_waypoints_t100 waypoints 100
+seed=20261218

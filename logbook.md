@@ -1142,3 +1142,13 @@ With a perfect tool, P(pass) is close to 1. A failure would point to the actuato
 **Amendment R3b2 (pre-registration of the repeat).** Design, order (seed 20261218), invalid-run rule, gate (a)–(e) and viability: unchanged from R3b-1 to R3b-4. Only two things change. (1) The prefix is `m4a_r3b2`, because `m4a_r3b` names are never reused; `m4a-r3b-session.sh` now defaults to it. (2) A new boot: the current boot is listed in `m4a_r3b_boot.txt`, and the guard refuses it. Viability: the failure was a crash after the events, not a timing or classification result, so the R3b-4 limits stand. The fixed path is exactly what step C measured at T_HO = 0 (D 5.22–6.83 ms over 160 switch-directions). The `m4a_r3b` attempt is not evidence about (b)–(e); its stream logs exist, but without a switch log there is no gate analysis, and none will be made.
 
 **Stop point.** The owner pushes this entry with the fix. Then: reboot, `nohup tools/m4a-r3b-session.sh > results/m4a-r3b2.log 2>&1 &`.
+
+## 2026-12-18 — R3b2 result: PASS. The current actuator reproduces every step-C cell
+Session `m4a_r3b2`, a new boot (`3a2e4678-566c-4d65-872d-3cc4f3b787e3`), tooling and fix of `de01123` (pushed before the run). It ended at 13:09:50, evaluator rc = 0. Functional regression for the v1 artifact; not paper data.
+- (a) 12 of 12 runs instrument-valid on the first attempt (no `DESCARTADA_`, no `b` repeat); 8 HO events each, 96 in total; `warmup_lost` 0 and no unterminated gap.
+- (b) C-14b in 96 of 96 switch-directions at T_HO = 100 and 300 ms (waypoints). D − window: 1.85–8.58 ms at 100 ms and 2.03–8.80 ms at 300 ms, inside the band of [0, 10] ms.
+- (c) T_HO = 0: D 5.24–7.42 ms for stick (48 switch-directions) and 5.22–6.76 ms for waypoints (48), all ≤ 10 ms. Stick's maximum is 0.6 ms above step C's 6.83 ms and stays 2.6 ms under the bound.
+- (d) Classification equals C-3b in every run: 0 violating switches at every T_s for stick T_HO = 0 and for waypoints at 0, 100 and 300 ms.
+- (e) Zero unassigned violations; `start_lag_ms` p99 1.451 ms over 96 events (largest per-run maximum 1.566 ms), limit 5 ms.
+Checks made after the session: the evaluator re-run gives a verdict byte-identical to `results/m4a_r3b2_verdict.txt`; `sha256sum -c` against `data/manifests/<run>/SHA256SUMS` (31 files per run) passes for all 12 runs.
+**Conclusion for v1.** With R3 (stick at T_HO = 100 and 300 ms) and R3b2, the actuator that ships in v1 has now run live in all six step-C cells (mode × T_HO). It reproduced the step-C classification in every cell, so the published step-C table stands for the v1 code. Item 2 of the v1 checklist (Salão de Ferramentas) is closed. The only defect found, the T_HO = 0 switch-log crash, was fixed in `de01123` and is covered by `cellctl-selftest.py`.

@@ -1,0 +1,2 @@
+recv port=15001 datagrams=19120 unique=19120 duplicates=0 clock=CLOCK_MONOTONIC
+ONE-WAY ms  min=0.882 p50=0.937 p99=1.969 max=3.100

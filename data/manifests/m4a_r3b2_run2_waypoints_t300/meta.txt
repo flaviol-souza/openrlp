@@ -1,0 +1,62 @@
+date=2026-12-18T12:28:19-03:00
+uptime= 12:28:19 up 5 min,  1 user,  load average: 0,79, 0,73, 0,35
+git_commit=de011234266f0fd74391301f9f1e0786f2144567
+git_dirty=1
+kernel=6.8.0-149-generic
+image_free5gc-compose-drone=sha256:25de1fdcf27260dbd59c6a2325eae2e163a93e460107bc401e826affe62e4e7a
+image_free5gc-compose-gcs=sha256:8cfed7abb855f28a9aa314a7cc917cd2a9771c85c04da745b9c6b33be37603f1
+--- C2 telemetry profile (drone)
+profile=waypoints file=/tools/telemetry/waypoints.txt sha256=c2211e231b60bc0a8a34faf64bd18051232fe268c301289524d85edd91f27a1d
+stream HEARTBEAT 1Hz
+stream GLOBAL_POSITION_INT 1Hz
+stream SYS_STATUS 1Hz
+--- testbed containers (id, cpuset)
+c2_cpuset_net=none c2_cpuset_sim=none
+testbed_container=e98e33a851fe0bb437cc496970d43911df16d99d0453008c617142d20ad10cae /gcs cpuset=
+testbed_container=26da6e790a2faf315c2c4aa9ab0b754681318320ae0e2dac30f12db3e53eeb69 /drone cpuset=
+testbed_container=db3b5f88f9ad9c6b00f54183a0bf16ac919cb2532706dfaefaaf203e78aac8c3 /ue cpuset=
+testbed_container=33f269caac2f2e42c4bdacc9783b78a7a01c249ffc315b64cb4061944c887070 /cell cpuset=
+testbed_container=8cbd0a4a41a2befdc3d93f43c7959dde73cef114d11163b576c4e8e38946fba4 /chf cpuset=
+testbed_container=06b6eb15ea77ce06312eb42103fc3eedd07b5661aeaec817f528fdb85bf84799 /ueransim cpuset=
+testbed_container=f3a465f7caca9028b8ca8961960696ae77e213509d9655c5b48e1c3c3af46579 /ausf cpuset=
+testbed_container=49e65d1221aa964d29ee79e787d605699dec947db47a6c124de675fc4fa46d1b /webui cpuset=
+testbed_container=4ce0906d0b3b735a43ab71bc23ab170db2fcdc50fb3d057339afae90cd9e9926 /nssf cpuset=
+testbed_container=bb15c4f1dc02e519dc0654f9a3a5df845b01a993ba8f8de78f6fa1e93cfea95b /smf cpuset=
+testbed_container=40a5caa5f00e79186b376e180a398f2e28abf1370e5367fc5b1de68ef2c12237 /udm cpuset=
+testbed_container=6b8c8c18fb6b4b77f6add8f8759e449c00c6553d5f32c1b33a9bc461fb7cf433 /pcf cpuset=
+testbed_container=58fd40491586243e105bdc8dc3d74de520dfc5c30eee0d57e4f848deb057e198 /udr cpuset=
+testbed_container=388927e7d72e1511f6578f946cbc1adfd0356533cbe3886ee1562f29dfee2f80 /amf cpuset=
+testbed_container=fd7b0f74d547b43e38c69607f13e253daad6adfa053e20fec1e79f24119911dc /nrf cpuset=
+testbed_container=298c0d5b2200c93117474d4738bdd5de81db88de8a269da7470fcd279ee0c994 /upf cpuset=
+testbed_container=25aef0262209e97f931226d048a5446377e4a97628272be55a06bc71663104fb /mongodb cpuset=
+--- power / thermal (start)
+thermal_thermal_zone0_acpitz_mC=60000
+thermal_thermal_zone1_acpitz_mC=60000
+thermal_thermal_zone2_pch_cometlake_mC=65000
+thermal_thermal_zone3_iwlwifi_1_mC=51000
+thermal_thermal_zone4_x86_pkg_temp_mC=67000
+cpu_cur_freq_kHz mean=4199330 max=4204367 cpus=12
+ac_power=online
+--- cpu power
+cpu_model=Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+scaling_driver=intel_pstate
+governor=powersave x12 
+intel_pstate_status=active
+no_turbo=0
+platform_profile=n/a
+cpuidle_driver=intel_idle cpuidle_governor=menu
+cstate_state0=POLL latency_us=0 disabled=0
+cstate_state1=C1_ACPI latency_us=1 disabled=0
+cstate_state2=C2_ACPI latency_us=151 disabled=0
+cstate_state3=C3_ACPI latency_us=1034 disabled=0
+perf_mode=not_applied
+mode=waypoints
+t_ho_ms=300
+msg_size_B=100
+R_ms=1000
+stream_rate_hz=200
+cells=A:2Mb/s,B:1Mb/s
+plan=plan_stepC.csv signal=signal_stepC.csv (MODELLED)
+telemetry_profile_requested=waypoints
+rls_control=bypass
+queue_limit_pkts=50

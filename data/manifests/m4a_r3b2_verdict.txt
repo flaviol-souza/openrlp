@@ -1,0 +1,13 @@
+PASS m4a_r3b2_run1_stick_t0: mode=stick t_ho=0 lag_max=1.271 ms
+PASS m4a_r3b2_run2_waypoints_t300: mode=waypoints t_ho=300 lag_max=1.361 ms
+PASS m4a_r3b2_run3_waypoints_t0: mode=waypoints t_ho=0 lag_max=1.328 ms
+PASS m4a_r3b2_run4_waypoints_t100: mode=waypoints t_ho=100 lag_max=1.359 ms
+PASS m4a_r3b2_run5_waypoints_t0: mode=waypoints t_ho=0 lag_max=1.282 ms
+PASS m4a_r3b2_run6_stick_t0: mode=stick t_ho=0 lag_max=1.321 ms
+PASS m4a_r3b2_run7_waypoints_t300: mode=waypoints t_ho=300 lag_max=1.379 ms
+PASS m4a_r3b2_run8_waypoints_t100: mode=waypoints t_ho=100 lag_max=1.451 ms
+PASS m4a_r3b2_run9_waypoints_t0: mode=waypoints t_ho=0 lag_max=1.384 ms
+PASS m4a_r3b2_run10_waypoints_t300: mode=waypoints t_ho=300 lag_max=1.566 ms
+PASS m4a_r3b2_run11_stick_t0: mode=stick t_ho=0 lag_max=1.281 ms
+PASS m4a_r3b2_run12_waypoints_t100: mode=waypoints t_ho=100 lag_max=1.348 ms
+summary: runs=12 events=96 lag_p99=1.451 ms verdict=PASS

@@ -1,0 +1,5 @@
+profile: profile=waypoints file=/tools/telemetry/waypoints.txt sha256=c2211e231b60bc0a8a34faf64bd18051232fe268c301289524d85edd91f27a1d
+  stream HEARTBEAT 1Hz
+  stream GLOBAL_POSITION_INT 1Hz
+  stream SYS_STATUS 1Hz
+application: 43 datagrams, 130 B/s of MAVLink payload = 1,04 kb/s (4,3 datagrams/s)
