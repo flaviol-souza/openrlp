@@ -1,0 +1,13 @@
+EVENTS: n=8 start_lag_p99=1.413 ms limit=5.000 ms
+Traceback (most recent call last):
+  File "/tools/cellctl.py", line 603, in <module>
+    {"setup": setup, "run": run, "switch": switch, "teardown": teardown, "show": show}[a.cmd](a)
+  File "/tools/cellctl.py", line 537, in run
+    write_switch_log(a.switch_log or (cells[0]["out"] + ".switch.csv"), sw_events)
+  File "/tools/cellctl.py", line 301, in write_switch_log
+    f.write(",".join(str(e[k]) for k in SWITCH_FIELDS) + "\n")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tools/cellctl.py", line 301, in <genexpr>
+    f.write(",".join(str(e[k]) for k in SWITCH_FIELDS) + "\n")
+                         ~^^^
+KeyError: 't_add_dl_ns'

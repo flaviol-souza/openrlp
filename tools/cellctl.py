@@ -241,7 +241,8 @@ def apply_event(dev, ip, event, planned_t_ns=None):
                 "t_ho_s": 0.0, "t_start_ns": t_start, "t_drop_on_ns": t1, "t_pointed_ns": t1,
                 "t_deadline_ns": t1, "t_del_start_ns": t1, "t_drop_off_ns": t1,
                 "add_ms": 0.0, "point_ms": (t1 - t_start) / 1e6, "del_ms": 0.0, "late_ms": 0.0,
-                "window_ms": 0.0, "cause": event.get("cause", "")}
+                "window_ms": 0.0, "t_add_dl_ns": t1, "t_add_ul_ns": t1, "t_del_dl_ns": t1, "t_del_ul_ns": t1,
+                "cause": event.get("cause", "")}
     ensure_drop_class(dev)
     sh("tc", "filter", "add", "dev", dev, "protocol", "ip", "parent", "1:", "prio", DROP_PRIO, "u32",
        *dl_match(ip), "flowid", f"1:{DROP_CLASS}")

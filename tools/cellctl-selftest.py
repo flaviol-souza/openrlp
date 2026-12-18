@@ -52,6 +52,29 @@ def main():
     rlf = cellctl.apply_event("eth0", "10.0.0.2", {"event": "RLF", "to_cell": 2,
                                                      "interruption_ms": 10, "t_start_s": 3, "cause": "test"}, start)
     check("RLF can repoint to another cell", rlf["event"] == "RLF" and rlf["to"] == 2 and any(x[0] == "point_data_filters" for x in calls))
+    calls.clear()
+    h0 = cellctl.apply_event("eth0", "10.0.0.2", {"event": "HO", "to_cell": 2,
+                                                    "interruption_ms": 0, "t_start_s": 4, "cause": "test"}, start)
+    check("HO at T_HO = 0 repoints only, no drop filter", h0["window_ms"] == 0.0 and any(x[0] == "point_data_filters" for x in calls)
+          and not any(x[0] == "ensure_drop_class" for x in calls))
+    cellctl.find_ue = lambda dev, ip: (10, 2)
+    hw = cellctl.apply_event("eth0", "10.0.0.2", {"event": "HO", "to_cell": 1,
+                                                    "interruption_ms": 10, "t_start_s": 5, "cause": "test"}, start)
+    # R3b (2026-12-18): the T_HO = 0 return lacked four SWITCH_FIELDS and write_switch_log crashed after the run.
+    for name, e in (("OUTAGE", outage), ("RLF", rlf), ("HO T_HO=0", h0), ("HO T_HO=10 ms", hw)):
+        missing = [k for k in cellctl.SWITCH_FIELDS if k not in e]
+        check(f"{name} event has every SWITCH_FIELDS key", not missing)
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        log = Path(d) / "switch.csv"
+        try:
+            cellctl.write_switch_log(str(log), [outage, rlf, h0, hw])
+            rows = log.read_text().strip().splitlines()
+            wrote = len(rows) == 5 and all(len(r.split(",")) == len(cellctl.SWITCH_FIELDS) for r in rows)
+        except Exception as exc:  # noqa: BLE001
+            print(f"write_switch_log raised {exc!r}")
+            wrote = False
+    check("write_switch_log writes OUTAGE, RLF and HO at T_HO 0 and > 0", wrote)
     print("cellctl-selftest", "OK" if ok else "FAILED")
     return 0 if ok else 1
 

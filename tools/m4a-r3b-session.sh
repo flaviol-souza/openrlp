@@ -3,17 +3,17 @@
 # Fixed by the R3b preregistration in logbook.md (2026-12-18, R3b-1 to R3b-5). Functional gate, NOT paper data.
 #   combinations stick/0, waypoints/0, waypoints/100, waypoints/300; 3 runs each, 12 runs, one boot
 #   order: random.Random(20261218).shuffle over the 12 runs (written below as a fixed list, checked by --dry-run)
-#   names: <prefix>_run<i>_<mode>_t<T_HO>, i = 1..12; prefix m4a_r3b
+#   names: <prefix>_run<i>_<mode>_t<T_HO>, i = 1..12; prefix m4a_r3b2 (amendment of 2026-12-18; m4a_r3b was used by the failed first session)
 #   one new stack per run (down.sh --purge, up.sh) with the telemetry profile of the mode
 #   instrument-invalid run (C-12, validity.txt of m4a-gap-run.sh): renamed DESCARTADA_<run> (kept, never deleted)
 #   and repeated once as <run>b; a second invalid run stops the session.
 # Gate: tools/m4a-r3-evaluate.py (R3b-3 a-e) over the 12 valid runs.
-# Usage: nohup tools/m4a-r3b-session.sh [prefix=m4a_r3b] > results/m4a-r3b.log 2>&1 &
+# Usage: nohup tools/m4a-r3b-session.sh [prefix=m4a_r3b2] > results/m4a-r3b2.log 2>&1 &
 #        tools/m4a-r3b-session.sh [prefix] --dry-run      (prints the 12 names and checks the order against the seed)
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT/compose/env.sh"
-PFX="${1:-m4a_r3b}"
+PFX="${1:-m4a_r3b2}"
 DRY=0; [ "${2:-}" = "--dry-run" ] && DRY=1
 RES="$ROOT/results"
 

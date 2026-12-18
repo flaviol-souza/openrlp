@@ -1,0 +1,3 @@
+instrument_valid=0
+invalid_reasons=controller_rc=1 switch_events=0
+result_flags=
