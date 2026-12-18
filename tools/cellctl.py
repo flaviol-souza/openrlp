@@ -267,7 +267,9 @@ def apply_event(dev, ip, event, planned_t_ns=None):
     t_del_dl = clock()
     sh("tc", "filter", "del", "dev", "ifb0", "parent", "2:", "prio", DROP_PRIO)
     t_drop_off = clock()
-    e_on, e_off = time.time_ns(), time.time_ns()
+    # Wall-clock window: sample the end once and derive the start from the monotonic window length.
+    e_off = time.time_ns()
+    e_on = e_off - (t_drop_off - t_drop_on)
     return {"event": kind, "planned_t_start_s": event.get("t_start_s"), "interruption_ms": t_ho * 1000,
             "start_lag_ms": (t_start - planned_t_ns) / 1e6 if planned_t_ns else 0.0,
             "epoch_drop_on_ns": e_on, "epoch_drop_off_ns": e_off, "ue": ip, "from": frm, "to": to,

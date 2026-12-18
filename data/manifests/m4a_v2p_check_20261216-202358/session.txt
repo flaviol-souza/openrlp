@@ -1,0 +1,2 @@
+boot_id=e6d9ac8b-46ed-4b6a-ad28-9b94331fbeaf ue_ran=10.100.202.3 drone_ip_before=10.61.0.1
+rlf_before=0 rlf_after=0 pdu_before=10 pdu_after=10 drone_ip_after=10.61.0.1

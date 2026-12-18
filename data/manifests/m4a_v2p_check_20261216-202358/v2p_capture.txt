@@ -1,0 +1,35 @@
+events=8 types=HO,OUTAGE,RLF start_lag_p99=1.463 ms
+downlink control not judged (not heartbeat acks): 16 frames at the out point
+event 1 HO 1->2 control uplink: in=0 lost=0; downlink (heartbeat acks): expected=0 lost=0 PASS
+event 1 HO 1->2 data downlink g2d: delivered_inside_drop=0; in_flight=1 (delay ms: 0.94; limit 2.21) PASS
+event 1 HO 1->2 data uplink d2g: delivered_inside_drop=0; in_flight=0 (delay ms: none; limit 2.21) PASS
+event 1 HO 1->2 cause=test HO window_ms=102.147475 start_lag_ms=1.462706
+event 2 OUTAGE 2->2 control uplink: in=1 lost=0; downlink (heartbeat acks): expected=1 lost=0 PASS
+event 2 OUTAGE 2->2 data downlink g2d: delivered_inside_drop=0; in_flight=1 (delay ms: 1.74; limit 2.21) PASS
+event 2 OUTAGE 2->2 data uplink d2g: delivered_inside_drop=0; in_flight=0 (delay ms: none; limit 2.21) PASS
+event 2 OUTAGE 2->2 cause=test OUTAGE window_ms=302.178679 start_lag_ms=1.334783
+event 3 RLF 2->1 control uplink: in=1 lost=0; downlink (heartbeat acks): expected=1 lost=0 PASS
+event 3 RLF 2->1 data downlink g2d: delivered_inside_drop=0; in_flight=1 (delay ms: 1.74; limit 2.21) PASS
+event 3 RLF 2->1 data uplink d2g: delivered_inside_drop=0; in_flight=0 (delay ms: none; limit 2.21) PASS
+event 3 RLF 2->1 cause=test cross-cell RLF window_ms=1002.154068 start_lag_ms=1.297392
+event 4 RLF 1->1 control uplink: in=1 lost=0; downlink (heartbeat acks): expected=1 lost=0 PASS
+event 4 RLF 1->1 data downlink g2d: delivered_inside_drop=0; in_flight=1 (delay ms: 0.94; limit 2.21) PASS
+event 4 RLF 1->1 data uplink d2g: delivered_inside_drop=0; in_flight=0 (delay ms: none; limit 2.21) PASS
+event 4 RLF 1->1 cause=test same-cell RLF window_ms=1002.182645 start_lag_ms=1.380869
+event 5 OUTAGE 1->1 control uplink: in=2 lost=0; downlink (heartbeat acks): expected=2 lost=0 (2000 ms: at least 1 per direction) PASS
+event 5 OUTAGE 1->1 data downlink g2d: delivered_inside_drop=0; in_flight=1 (delay ms: 0.94; limit 2.21) PASS
+event 5 OUTAGE 1->1 data uplink d2g: delivered_inside_drop=0; in_flight=0 (delay ms: none; limit 2.21) PASS
+event 5 OUTAGE 1->1 cause=test long OUTAGE 1 window_ms=2002.167521 start_lag_ms=1.336429
+event 6 OUTAGE 1->1 control uplink: in=1 lost=0; downlink (heartbeat acks): expected=1 lost=0 (2000 ms: at least 1 per direction) PASS
+event 6 OUTAGE 1->1 data downlink g2d: delivered_inside_drop=0; in_flight=1 (delay ms: 0.95; limit 2.21) PASS
+event 6 OUTAGE 1->1 data uplink d2g: delivered_inside_drop=0; in_flight=0 (delay ms: none; limit 2.21) PASS
+event 6 OUTAGE 1->1 cause=test long OUTAGE 2 window_ms=2002.196696 start_lag_ms=1.406434
+event 7 OUTAGE 1->1 control uplink: in=2 lost=0; downlink (heartbeat acks): expected=2 lost=0 (2000 ms: at least 1 per direction) PASS
+event 7 OUTAGE 1->1 data downlink g2d: delivered_inside_drop=0; in_flight=1 (delay ms: 0.95; limit 2.21) PASS
+event 7 OUTAGE 1->1 data uplink d2g: delivered_inside_drop=0; in_flight=0 (delay ms: none; limit 2.21) PASS
+event 7 OUTAGE 1->1 cause=test long OUTAGE 3 window_ms=2002.185087 start_lag_ms=1.35439
+event 8 HO 1->2 control uplink: in=0 lost=0; downlink (heartbeat acks): expected=0 lost=0 PASS
+event 8 HO 1->2 data downlink g2d: delivered_inside_drop=0; in_flight=1 (delay ms: 0.94; limit 2.21) PASS
+event 8 HO 1->2 data uplink d2g: delivered_inside_drop=0; in_flight=0 (delay ms: none; limit 2.21) PASS
+event 8 HO 1->2 cause=test separated HO window_ms=102.133948 start_lag_ms=1.391316
+V2' capture verdict: PASS

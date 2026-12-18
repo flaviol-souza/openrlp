@@ -45,6 +45,8 @@ def main():
                                                         "interruption_ms": 10, "t_start_s": 2, "cause": "test"}, start)
     check("OUTAGE uses the drop path and keeps the cell", outage["event"] == "OUTAGE" and outage["from"] == outage["to"] == 1)
     check("OUTAGE records start_lag_ms and effective window", "start_lag_ms" in outage and outage["window_ms"] >= 9)
+    epoch_ms = (outage["epoch_drop_off_ns"] - outage["epoch_drop_on_ns"]) / 1e6
+    check("OUTAGE wall-clock window equals the monotonic window", abs(epoch_ms - outage["window_ms"]) < 0.5 and epoch_ms >= 9)
     check("OUTAGE does not repoint data filters", not any(x[0] == "point_data_filters" for x in calls))
     calls.clear()
     rlf = cellctl.apply_event("eth0", "10.0.0.2", {"event": "RLF", "to_cell": 2,

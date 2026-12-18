@@ -1,0 +1,13 @@
+run m4a_v2p_check_20261216-202358: format oneway
+metric 1 = latency per message; metric 2 = interruption (gap > R + T_s); reported separately
+[GCS->drone] received 10300; gaps p50 5.00 p99 5.20 max 2004.98 ms; interruptions stick_Ts0=8, stick_Ts100=6, stick_Ts300=5, stick_Ts1000=3, waypoints_Ts0=5, waypoints_Ts100=3, waypoints_Ts300=3, waypoints_Ts1000=3; one-way latency outside switch windows p50 1.688 p99 1.881 ms
+[drone->GCS] received 10300; gaps p50 5.00 p99 5.24 max 2005.18 ms; interruptions stick_Ts0=8, stick_Ts100=6, stick_Ts300=5, stick_Ts1000=3, waypoints_Ts0=5, waypoints_Ts100=3, waypoints_Ts300=3, waypoints_Ts1000=3; one-way latency outside switch windows p50 1.683 p99 1.917 ms
+messages lost in the warm-up [2, 8) s: 160  -> flag warmup_loss
+event 1 HO cell 1->2 T_HO=100 ms window=102.15 ms: GCS->drone D=105.78 resid=+3.63 C-14b ok; drone->GCS D=105.76 resid=+3.62 C-14b ok | violations: stick_Ts0
+event 2 OUTAGE cell 2->2 T_HO=300 ms window=302.18 ms: GCS->drone D=304.98 resid=+2.80 C-14b ok; drone->GCS D=304.98 resid=+2.81 C-14b ok | violations: stick_Ts0, stick_Ts100
+event 3 RLF cell 2->1 T_HO=1000 ms window=1002.15 ms: GCS->drone D=1004.18 resid=+2.02 C-14b ok; drone->GCS D=1004.29 resid=+2.13 C-14b ok | violations: stick_Ts0, stick_Ts100, stick_Ts300, waypoints_Ts0
+event 4 RLF cell 1->1 T_HO=1000 ms window=1002.18 ms: GCS->drone D=1004.98 resid=+2.80 C-14b ok; drone->GCS D=1005.08 resid=+2.90 C-14b ok | violations: stick_Ts0, stick_Ts100, stick_Ts300, waypoints_Ts0
+event 5 OUTAGE cell 1->1 T_HO=2000 ms window=2002.17 ms: GCS->drone D=2004.98 resid=+2.82 C-14b ok; drone->GCS D=2005.05 resid=+2.88 C-14b ok | violations: stick_Ts0, stick_Ts100, stick_Ts300, stick_Ts1000, waypoints_Ts0, waypoints_Ts100, waypoints_Ts300, waypoints_Ts1000
+event 6 OUTAGE cell 1->1 T_HO=2000 ms window=2002.20 ms: GCS->drone D=2004.98 resid=+2.78 C-14b ok; drone->GCS D=2005.00 resid=+2.80 C-14b ok | violations: stick_Ts0, stick_Ts100, stick_Ts300, stick_Ts1000, waypoints_Ts0, waypoints_Ts100, waypoints_Ts300, waypoints_Ts1000
+event 7 OUTAGE cell 1->1 T_HO=2000 ms window=2002.19 ms: GCS->drone D=2004.97 resid=+2.78 C-14b ok; drone->GCS D=2005.18 resid=+2.99 C-14b ok | violations: stick_Ts0, stick_Ts100, stick_Ts300, stick_Ts1000, waypoints_Ts0, waypoints_Ts100, waypoints_Ts300, waypoints_Ts1000
+event 8 HO cell 1->2 T_HO=100 ms window=102.13 ms: GCS->drone D=105.79 resid=+3.66 C-14b ok; drone->GCS D=105.88 resid=+3.75 C-14b ok | violations: stick_Ts0

@@ -1,0 +1,13 @@
+# v2' actuator gate (logbook 2026-12-16, amendment V2'): the five V2 events plus 3 OUTAGE of 2000 ms
+# compiler=phase2-selftest
+# seed=0
+# MODEL synthetic, not a measurement
+t_start_s,event,from_cell,to_cell,interruption_ms,cause
+5,HO,1,2,100,test HO
+7,OUTAGE,2,2,300,test OUTAGE
+12,RLF,2,1,1000,test cross-cell RLF
+25,RLF,1,1,1000,test same-cell RLF
+29,OUTAGE,1,1,2000,test long OUTAGE 1
+33,OUTAGE,1,1,2000,test long OUTAGE 2
+37,OUTAGE,1,1,2000,test long OUTAGE 3
+40,HO,1,2,100,test separated HO

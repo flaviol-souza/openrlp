@@ -8,6 +8,8 @@
 # Functional evidence only, not paper data. Run only after the owner pushes the code.
 # Usage: tools/m4a-v2-check.sh [run_name=m4a_v2_check_<timestamp>]
 set -euo pipefail
+# Never exit silently: report the line and exit code of any command that aborts the script.
+trap 'rc=$?; echo "m4a-v2-check: aborted at line $LINENO (rc=$rc)" >&2' ERR
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT/compose/env.sh"
 RUN="${1:-m4a_v2_check_$(date +%Y%m%d-%H%M%S)}"
@@ -20,6 +22,8 @@ if grep -lq "^boot_id=$BOOT0\$" "$ROOT/results"/m4a_gap*_boot*.txt "$ROOT/result
   echo "boot_id was used by an earlier measurement session; reboot first"; exit 1
 fi
 echo "boot_id=$BOOT0" > "$OUT/session.txt"
+# Start from containers created now: docker logs survive a restart, and check.sh counts PDU sessions in them.
+RUN_NAME="${RUN}_down_before" "$ROOT/compose/down.sh" --purge > "$OUT/down_before.log" 2>&1
 "$ROOT/compose/up.sh" > "$OUT/up.log" 2>&1
 for _ in $(seq 1 120); do docker logs drone 2>&1 | grep "Startup script returned successfully" >/dev/null && break; sleep 1; done
 sleep 10
@@ -32,7 +36,7 @@ RLF0=$({ docker logs ue 2>&1; docker logs ueransim 2>&1; } | grep -i -E "lost|rl
 PDU0=$({ docker logs ue 2>&1; docker logs ueransim 2>&1; } | grep -c -i "PDU Session" || true)
 echo "boot_id=$BOOT0 ue_ran=$UE_RAN_IP drone_ip_before=$DRONE_IP" > "$OUT/session.txt"
 "$ROOT/compose/check.sh" > "$OUT/check_before.txt" 2>&1
-grep "ALL OK" "$OUT/check_before.txt" >/dev/null
+grep "ALL OK" "$OUT/check_before.txt" >/dev/null || { echo "check.sh before the run is not ALL OK:"; grep FAIL "$OUT/check_before.txt"; exit 1; }
 
 docker exec cell python3 /tools/cellctl.py setup --cells 2 --ue-ip "$UE_RAN_IP@1" --rate-down 1000000 --rate-up 1000000 | tail -1
 # Capture the gNB ran interface (downlink) and ifb0 egress (uplink).
@@ -65,7 +69,7 @@ RLF1=$({ docker logs ue 2>&1; docker logs ueransim 2>&1; } | grep -i -E "lost|rl
 PDU1=$({ docker logs ue 2>&1; docker logs ueransim 2>&1; } | grep -c -i "PDU Session" || true)
 echo "rlf_before=$RLF0 rlf_after=$RLF1 pdu_before=$PDU0 pdu_after=$PDU1 drone_ip_after=$IP_AFTER" >> "$OUT/session.txt"
 "$ROOT/compose/check.sh" > "$OUT/check_after.txt" 2>&1
-grep "ALL OK" "$OUT/check_after.txt" >/dev/null
+grep "ALL OK" "$OUT/check_after.txt" >/dev/null || { echo "check.sh after the run is not ALL OK:"; grep FAIL "$OUT/check_after.txt"; exit 1; }
 python3 "$ROOT/tools/m4a-v2-analyze.py" "$OUT" | tee "$OUT/v2_capture.txt"
 python3 "$ROOT/tools/c2-gaps.py" "$OUT" > "$OUT/c2gaps.txt" 2>&1
 python3 - <<PYEOF
