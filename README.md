@@ -93,6 +93,22 @@ The installer goes from the clean system to `ALL OK` and a smoke-test flight. It
 
 Never edit files inside `third_party/`. Our changes live in `compose/` and are layered over the submodule with `docker compose -f`. The free5GC NRF rewrites `cert/nrf.pem` inside the submodule at run time, so the submodule is marked `ignore = dirty` in `.gitmodules`.
 
+## Minimal artifact test (about 15 minutes)
+
+After the install, with the stack up, one command checks that this machine reproduces the **behaviour** behind the two claims of the paper. It ends in `ARTIFACT TEST: PASS` or `FAIL`:
+
+```bash
+tools/artifact-test.sh --dry-run    # preflight and plan only: nothing runs
+tools/artifact-test.sh              # about 15 min (limit 30); stops the stack at the end
+```
+
+| Check | What it runs | Passes when |
+|---|---|---|
+| (L) the abstract radio sets the C2 delay | `tools/m3-step.sh`: 1 Mb/s → 100 kb/s → 1 Mb/s | every step within ±10 % of its predicted added delay |
+| (I) a cell switch with a drop of T_HO interrupts the C2 for about T_HO | `tools/m4a-gap-run.sh`, stick mode (R = 40 ms), T_HO = 0, 100 and 300 ms, 8 switches each | the violation table of the paper (8 switches per row), and every interruption D within [drop window, window + 20 ms] (D ≤ 20 ms at T_HO = 0) |
+
+The pass bands were fixed before any artifact run (`logbook.md`, 2026-12-18). They are wider than the paper's +10 ms so that the test also passes on the minimum sizing (4 vCPU); the +10 ms check is printed for information. An invalid run is kept as `DESCARTADA_<run>` and repeated once. Output: `results/artifact_<UTC>/summary.txt` and `fig_artifact.svg`. Artifact runs are not paper data. The gate is checked on synthetic data by `python3 tools/artifact-evaluate-selftest.py`.
+
 ## Quick start
 
 ```bash

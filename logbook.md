@@ -1458,3 +1458,34 @@ The owner accepted the three proposals of the draft above, without changes. The 
 - **(3) AC power.** An unknown power state (no battery information, as in a VM or a desktop) is logged and does not invalidate a run. A laptop on battery still invalidates the run.
 
 Not yet run: no artifact run exists. Next: build `tools/artifact-test.sh` and the evaluator self-test (A-5), then the two closing runs (A-6), on the lab host and on the minimum VM recreated from the ISO.
+
+## 2026-12-18 — Item 5 tools built (A-5); no artifact run yet
+Built to the accepted plan:
+- **`tools/artifact-evaluate.py`**, the gate. It implements (L), (V), (I-a) and (I-b) as written; the +10 ms check is information only and the time is reported apart. It writes `summary.txt` and `fig_artifact.svg`. The figure is plain SVG from pure Python, because matplotlib exists neither in the project images nor on a clean Ubuntu.
+- **`tools/artifact-evaluate-selftest.py`**: 19 cases, **PASS**.
+  - A clean synthetic artifact passes.
+  - A D within +20 ms but outside +10 ms passes, with an information line.
+  - A run over 30 min is reported apart and does not change the verdict.
+  - 16 injected faults all fail with the expected tag: an (L) step 11 % off, (L) invalid, (L) with 2 steps, a gap run invalid, a run missing, D = 25 ms at T_HO 0, D below the window, D above window + 20, a missing violation, an extra violation, 7 events, an unterminated gap, the wrong mode, the wrong T_HO in meta, the wrong T_HO in an event, an unassigned violation.
+- **`tools/artifact-test.sh`** runs, in this order:
+  1. Preflight, which changes nothing: names not used before, a stop on battery (an unknown power state is accepted and logged), kernel modules, docker usable, `check.sh` ALL OK.
+  2. (L) `m3-step.sh`.
+  3. **One** new stack with the stick profile (plan A-3).
+  4. (I) T_HO 0, 100 and 300 on that stack. A new stack is built only before repeating an invalid run.
+  5. `down.sh`.
+  6. The artifact runs' manifests are moved out of `data/manifests/` into `results/artifact_<UTC>/manifests/`.
+  7. Evaluation, then `SHA256SUMS`.
+
+  An invalid run is kept as `DESCARTADA_` and repeated once.
+- **README:** new section *Minimal artifact test*.
+
+**Checks.**
+- shellcheck: clean; pyflakes: clean.
+- `--dry-run` on the lab host: preflight OK (ac_power=online, 12 vCPU, ALL OK), the plan was printed, and nothing was written to `results/`.
+- Gate on real lab data, read only. The step-C runs `m4a_gap_c1_stick_t{0,100,300}_1` gave **PASS** for (I): D 5.52–6.63, 103.61–110.50 and 304.48–310.66 ms, with the violation table as expected and every D within the paper's +10 ms band too. (L) on `m3_rep_2026-12-04_1` had every step within ±10 % (+0.1, +0.3, +0.3 %). It was still refused, correctly, because that run predates `validity.txt`, which `m3-step.sh` now writes.
+
+**Not yet tested:**
+- The three gap runs back to back on **one** stack. Step C and R3b used a new stack for each run; if consecutive runs turn invalid, the repeat gets a new stack.
+- The real elapsed time.
+
+Both are measured in the first closing run (A-6), which needs the owner's go-ahead.
