@@ -1094,3 +1094,33 @@ What this means: the V2' criteria and limits were written before the run (logboo
 The `epoch` fix is also required for v1: without it, the committed `cellctl.py` (from `f0526a1` on) writes a zero wall-clock window, and `tools/m4a-step3-analyze.py` would fail on a new run of the step-3 check.
 Offline checks on 2026-12-18, before this commit: `cellctl-selftest`, `m4a-v2p-selftest`, `m4a-v2-selftest`, `c2-gaps-selftest` and `signal-model selftest` pass; `bash -n` on both runners; `m4a-v2p-check.sh --dry-run` passes.
 Scope decision for v1 (Salão de Ferramentas): phase 4 of the signal-triggered switch (RLF/OUTAGE in the compiler, V0-4/5/6, V1) and Experiment E are after v1. v1 ships the current actuator; R3 is the regression that links it to the step-C result.
+
+## 2026-12-18 — R3b pre-registration: the current actuator on the step-C cells that R3 did not cover (DRAFT FIXED BEFORE RUN; owner push required)
+**Why.** Step C ran with the actuator of `8602739`. v1 ships the actuator of phase 2 (`f0526a1`, `854c77b`, fixed in `f812ba7`). R3 links the two only for stick at T_HO = 100 and 300 ms. The step-C table also has stick at T_HO = 0 and waypoints at T_HO = 0, 100 and 300 ms. The T_HO = 0 path of `apply_event` (re-point only, no drop) is the code that changed most and has never run live with the new actuator. R3b closes this gap. It is a functional regression for the v1 artifact, **not paper data**: the step-C table stays the published result.
+
+**R3b-1 Design.** Same instrument, plan and run script as step C and R3: `tools/m4a-gap-run.sh <run> <t_ho_ms> <mode>`, v1 plan `tools/traces/plan_stepC.csv`, modelled signal `signal_stepC.csv`, cells A = 2 Mb/s and B = 1 Mb/s, two one-way streams at 200 Hz, 24 B (stick) or 100 B (waypoints), telemetry profile equal to the mode, 8 switches per run. One new stack per run (`down.sh --purge`, then `up.sh`), as in R3. Combinations: stick/0, waypoints/0, waypoints/100, waypoints/300, **3 runs each, 12 runs, 96 switches**, one boot that no earlier measurement session used, AC power, quiet host, no CPU pinning.
+Order, fixed now with `random.Random(20261218).shuffle` over the 12 runs: stick/0, waypoints/300, waypoints/0, waypoints/100, waypoints/0, stick/0, waypoints/300, waypoints/100, waypoints/0, waypoints/300, stick/0, waypoints/100. Run names: `m4a_r3b_run<i>_<mode>_t<T_HO>`, i = 1..12 in that order.
+
+**R3b-2 Invalid run.** The C-12 rules of step C, as implemented in `m4a-gap-run.sh` (`validity.txt`). An invalid run is renamed `DESCARTADA_<run>` and repeated once with suffix `b`. A second failure stops the session and is reported. Nothing is deleted.
+
+**R3b-3 Gate.** R3b passes only if every item holds:
+- (a) all 12 runs instrument-valid, 8 HO events each;
+- (b) T_HO = 100 and 300 ms: C-14b in both directions for every switch, D in [`window_ms`, `window_ms` + 10 ms];
+- (c) **T_HO = 0: D ≤ 10 ms in both directions for every switch** (two send periods, the same band as C-14b with a window of 0). `c2-gaps.py` computes no C-14b when `window_ms` = 0, so this check is new and explicit;
+- (d) **classification equals the step-C prediction (C-3b) in every run**, per T_s in {0, 100, 300, 1000} ms: stick T_HO = 0 → 0 of 8 at every T_s; waypoints T_HO = 0, 100, 300 → 0 of 8 at every T_s. The check is done by the tool, not by hand;
+- (e) `start_lag_ms` p99 ≤ 5 ms over all events; zero unassigned violations in every run.
+If the gate fails, stop and report. The rule is not changed after data exist.
+
+**R3b-4 Viability, computed before the run (fixed item since V2').** Limits come only from data older than this entry:
+- (c): in the 10 step-C runs at T_HO = 0 (`results/analysis/c2gaps/m4a_gap_c1_{stick,waypoints}_t0_*`), D was 5.37–6.83 ms (stick, 80 switch-directions) and 5.22–6.34 ms (waypoints, 80). The largest of 160 is 6.83 ms, 3.2 ms under the 10 ms bound.
+- (b): step C had 320 of 320 switch-directions inside C-14b; R3 with the new actuator had 96 of 96 (stick).
+- (d): the classification is deterministic under the C-3b model. Waypoints has R = 1000 ms, so D ≈ T_HO + 7 ms ≤ about 330 ms is far under R + T_s ≥ 1000 ms. Stick at T_HO = 0 has D ≈ 6 ms under R = 40 ms.
+- (e): R3 had `start_lag_ms` p99 1.274–1.387 ms and V2' 1.463 ms.
+With a perfect tool, P(pass) is close to 1. A failure would point to the actuator or the tool, which is what R3b is for.
+
+**R3b-5 Tooling, built after the owner's push of this entry, fixed by a second push before any run (as in C-14 and V2').**
+- `tools/m4a-r3b-session.sh [prefix]`: the R3 session with the 12-run order above and the telemetry profile per mode; `--dry-run` prints the 12 names; boot guard also refuses a boot listed in any `m4a_r3*_boot.txt`.
+- `tools/m4a-r3-evaluate.py`: add (c) the T_HO = 0 bound and (d) the classification against C-3b, read from a fixed table in the code. Re-run on the six R3 runs as a tool check; it must still say PASS (their classification was already checked by hand on 2026-12-18: stick T_HO = 100 → violations only at T_s = 0, 8 of 8; T_HO = 300 → at T_s = 0 and 100, 8 of 8; equal to step C).
+- A synthetic selftest of the evaluator: a clean run passes; injected faults are each detected (a T_HO = 0 switch with D = 15 ms; a waypoints switch that violates; a missing event; `start_lag_ms` of 6 ms).
+
+**Stop point.** No R3b run before the owner pushes this entry and then the tooling.
