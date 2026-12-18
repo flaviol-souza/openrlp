@@ -1489,3 +1489,36 @@ Built to the accepted plan:
 - The real elapsed time.
 
 Both are measured in the first closing run (A-6), which needs the owner's go-ahead.
+
+## 2026-12-18 — Item 5, closing run 1 of 2 (lab host, recommended sizing): ARTIFACT TEST PASS in 12.8 min
+`tools/artifact-test.sh` was run on the lab host: 12 vCPU, ac_power=online, repo `f889dcd`, gate as accepted. Result: `results/artifact_20261218T213432Z/`, with summary.txt SHA-256 `7cbc8104379a6bb62540a980b984c554ca84bcdd5ba2b5d74f23450e335dd663`.
+
+All four runs were instrument-valid at the first attempt; none was discarded.
+- **(L) PASS:** step errors −0.5 %, +0.3 % and −0.0 % (added 3.123, 31.637 and 3.137 ms against 3.138, 31.545 and 3.138 ms predicted).
+- **(I) PASS:**
+
+  | T_HO | D | Violations at T_s 0 / 100 / 300 |
+  |---|---|---|
+  | 0 ms | 5.19–8.27 ms | 0/8, 0/8, 0/8 |
+  | 100 ms | 104.50–110.71 ms | 8/8, 0/8, 0/8 |
+  | 300 ms | 304.50–310.55 ms | 8/8, 8/8, 0/8 |
+
+  Every D was also within the paper's +10 ms band. That band is information only; it does not decide the verdict.
+- **Time:** 12.8 min against the 30 min limit and the 15 min estimate.
+
+  | Step | Time |
+  |---|---|
+  | (L) | 155 s |
+  | new stack with the stick profile | 60 s |
+  | each gap run | 175–199 s |
+
+**The two untested points of the tools entry are answered.**
+- The three gap runs back to back on **one** stack were all valid.
+- The elapsed time is now measured: 12.8 min.
+
+**Housekeeping:**
+- Nothing was written to `data/manifests/`: the artifact manifests are in the artifact directory.
+- `SHA256SUMS` of the artifact directory verifies.
+- The stack was stopped by the test.
+
+**Next, closing run 2 of 2:** the tested minimum, a clean 4 vCPU / 8 GB VM recreated from the ISO, with the install (item 4) and then this test. Item 5 is closed only after that run.
