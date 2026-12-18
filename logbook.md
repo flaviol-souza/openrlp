@@ -1388,3 +1388,65 @@ The stage times match the attempt-3 entry above. The PX4 base image was pulled f
 The logs of attempts 1 and 2 were not kept: the VM state that held them was discarded when the snapshot was retaken. Their numbers are in the entries above, transcribed from the owner's terminal.
 
 On the owner's request, the VM was powered off and its `clean-os` snapshot deleted. The VM disk (12.9 GB, now the post-install state) is still at `~/qemu-vms/uas-c2-install-test/`. To repeat the test, run `host/qemu-test-vm.sh destroy --yes` and follow `docs/vm-install-test.md` 1a from the ISO.
+
+## 2026-12-18 — Item 5 plan: the minimal artifact test (DRAFT for the owner's review; nothing built, nothing run)
+**Goal.** One command that, on an installed machine, shows in **≤ 30 min** (target 20) that the testbed reproduces the **behaviour** behind the paper's two claims. It ends in `ARTIFACT TEST: PASS` or `FAIL`, writes everything under `results/artifact_<UTC>/`, and draws one figure. The install itself (item 4) is a precondition, not part of the 30 min.
+
+Artifact runs are **not paper data**. They never enter `data/manifests/` aggregates and they do not count as measurement sessions. The project rules still apply: `results/` is never deleted, names are never reused, and an invalid run is renamed `DESCARTADA_` and repeated once.
+
+### A-1 What it demonstrates (two claims, both already measured on the lab host)
+- **(L) The abstract radio sets the C2 delay predictably.** Reuse `tools/m3-step.sh`: a 90 s trace of 1 Mb/s → 100 kb/s → 1 Mb/s, a 25 Hz × 100 B probe, and a ±10 % tolerance per step against the prediction in `tools/overhead.md`. Measured on the lab host: mean error per step −0.43 %, +0.25 %, −0.39 % (5 repetitions).
+- **(I) A cell switch with a drop of T_HO interrupts the C2 for about T_HO, and the violation table follows.** Reuse `tools/m4a-gap-run.sh` in **stick** mode only (R = 40 ms) with **one run per T_HO ∈ {0, 100, 300} ms**; each run has 8 switches, two directions and 200 Hz streams. Waypoints are left out: with R = 1000 ms every cell of the paper's table is 0/40, so it would only add time, not a check. On the lab host (step C and R3b2): D = 104–111 ms at 100 ms, 305–311 ms at 300 ms and 5.2–7.4 ms at 0 ms. All 320 switch-directions fell inside [window, window + 10 ms].
+
+### A-2 Pass criteria (fixed before any artifact run)
+- **(L)** Every step within ±10 % of its predicted added delay, which is the M3 criterion unchanged. The probe exits 0, so the send rate is within 5 %.
+- **(I-a) Violation table, stick, 8 switches per run, R = 40 ms:**
+
+  | T_HO | T_s = 0 | T_s = 100 | T_s = 300 |
+  |---|---|---|---|
+  | 0 ms | 0/8 | 0/8 | 0/8 |
+  | 100 ms | 8/8 | 0/8 | 0/8 |
+  | 300 ms | 8/8 | 8/8 | 0/8 |
+
+  These are the paper's expected cells scaled to 8 switches. The margins are large: the decisions sit 60 ms or more from the thresholds.
+- **(I-b) Instrument band.**
+  - At T_HO > 0, in both directions: D in [window, window + **20 ms**], where window is the effective drop window that the controller logged.
+  - At T_HO = 0: D ≤ **20 ms**.
+
+  The paper's band is +10 ms on the recommended hardware. The artifact band is doubled because the test must also pass on the **tested minimum (4 vCPU)**, where scheduling jitter is larger. Doubling it does not change any cell of (I-a). The artifact log prints the +10 ms check too, for information.
+- **(V) Validity:** the per-run checks of `m4a-gap-run.sh` (C-12) and of `m3-step.sh`, except the two below; and `check.sh` must give ALL OK before and after.
+- **Overall:** PASS only if (L), (I-a) and (I-b) all hold, with every run valid after at most one repeat.
+
+### A-3 Time budget (estimate; to be measured)
+| Step | Time |
+|---|---|
+| `check.sh` | 0.5 min |
+| restart with the stick telemetry profile | about 3 min |
+| `m3-step.sh` | about 2.5 min |
+| 3 gap runs (98 s of streams each, plus setup and capture) | about 8 min |
+| analysis and figure | about 1 min |
+| **Total** | **about 15 min** |
+
+With one repeat of an invalid run it is about 18 min, against a limit of 30. The script prints its own elapsed time, and a run over 30 min is a FAIL of item 5, not of the testbed.
+
+### A-4 Guards of the measurement scripts that do not fit an evaluator (to decide)
+- **AC power check** (`run-meta.sh --check-ac`): a VM or a desktop may have no battery information. Proposal: in the artifact test, an unknown state is logged, not invalid; a laptop **on battery** is still invalid.
+- **One measurement session per boot / boot_id guard:** not applied. The artifact test is not a session. It writes its boot_id and may run many times per boot.
+- **Loopback calibration of the 200 Hz senders** (C-13): keep it as a reported warning, not a stop. On 4 vCPU it may exceed the 0.5 ms scheduling p99, and that is information for the evaluator.
+
+### A-5 Deliverables
+- `tools/artifact-test.sh`, which runs A-1 in a fixed order, evaluates A-2, prints a one-screen summary and the PASS/FAIL line, and records its elapsed time.
+- `results/artifact_<UTC>/summary.txt` and `fig_artifact.png`: D per switch against T_HO, with the [window, window + 20 ms] band and the R and R + T_s thresholds.
+- A README section *Minimal artifact test (≈15 min)*, with the command, the expected output, and what each check means.
+- A self-test of the evaluator on synthetic data, in the style of `m4a-r3-evaluate-selftest.py`: a clean case passes, and every injected fault is caught.
+
+### A-6 How item 5 is closed
+1. Run on the **lab host** (recommended sizing): PASS, in ≤ 30 min.
+2. Run on the **tested minimum**, a clean 4 vCPU / 8 GB VM recreated from the ISO with `host/qemu-test-vm.sh`: install (item 4), then the artifact test. PASS, in ≤ 30 min. If it fails only on (I-b) or on time, that is recorded as a limitation of the minimum sizing in the README. The bands are **not** widened after the fact.
+
+Both results go in this logbook with their `summary.txt` hashes.
+
+### Open for the owner
+- (1) Accept the +20 ms artifact band, or keep +10 ms and accept that the minimum VM may fail (I-b).
+- (2) Include (L) as well, or (I) alone. (L) costs 2.5 min and is the paper's first claim.
+- (3) The AC-power rule in A-4.
