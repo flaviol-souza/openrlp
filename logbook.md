@@ -1324,3 +1324,40 @@ Criteria:
 Advisor's recommendation: one more attempt from a snapshot without the clone, after the README and installer fixes are pushed. It costs about 10 minutes, closes item 4 without a caveat, and tests the fixes.
 
 Disk use at the end of attempt 2 was not yet measured; it is needed before revising the 40 GB threshold.
+
+## 2026-12-18 — item 4 CLOSED: clean-VM attempt 3 PASS in about 10 min
+**Setup.** The `clean-os` snapshot was retaken after removing the attempt-2 clone and restoring the auto mark on `git` (`apt-mark auto git`). This is fresh Ubuntu 22.04.5 server, minimal, OpenSSH, with the root LV extended to 57 GB, on kernel 5.15.0-208. The repository cloned from GitHub was `abe55a5`, which includes the attempt-2 fixes. The VM was the same: 4 vCPU, 8 GB, QEMU/KVM, user-mode NAT.
+
+**Result: PASS.**
+- Timeline: login 20:38:11 UTC, then the `git clone --recurse-submodules` (about 20:38:20). The installer started at 20:38:35, reached `REBOOT NEEDED` at 20:39:40 and was run again at 20:41:10 after `sudo reboot`. It printed `RESULT: PASS` at 20:48:37.
+- Wall-clock time from the first command to PASS: **about 10 min 20 s**, reboot included (criterion b: < 60 min).
+
+| Stage | Time |
+|---|---|
+| 1 HWE kernel | 65 s |
+| reboot and log in again | about 90 s |
+| 3 Docker | 24 s |
+| 5 gtp5g, `c2-host-tools` built and DKMS with gcc-12 | 235 s; it was 88 s in attempt 2, so the gap is download time |
+| 7 every image from scratch | 141 s |
+| 8 `ALL OK` | 16 s |
+| 9 smoke flight | 28 s |
+
+The rest of the criteria:
+- (a) `ALL OK` and `SMOKE TEST PASSED`.
+- (c) The only manual steps were the sudo passwords and the one requested `sudo reboot` (the message is now correct).
+- (d) Versions: kernel 6.8.0-149-generic, gtp5g 0.9.5, submodule `887b9a1`, Docker 29.10.2, Compose 5.8.1.
+
+**Small deviation.** The README line `sudo apt-get update && sudo apt-get install -y git` was not typed: git ships with the server image. It would only have added the apt index refresh, a few seconds. The clone was inside the timed window this time.
+
+**Findings fixed now (branch `v1-item4-close`).**
+- After the installer, the login shell is not yet in group `docker`: the installer runs stages 5 to 9 through `sg docker`, but the shell itself is unchanged. The owner's `docker system df` failed with "permission denied". `./compose/down.sh` would fail the same way.
+- Fix: the installer's last line now says to log out and back in (or run `newgrp docker`) when the shell lacks the group, and the README says the same.
+
+**Disk use (for the 40 GB preflight threshold).** At the end of attempt 2, `df -h /` showed 16 GB used of 57 GB. Right after the restore it was 12.7 %, about 7.2 GB. The whole install therefore added about 9 GB: HWE kernel and headers, Docker, the images and the build cache. `docker system df` could not run (see the docker-group finding). The 40 GB threshold is about 4 times the measured need. Attempt 1, with 19 GB free, would probably have worked. Whether to lower the threshold is open for the owner.
+
+**Item 4 is closed.** Three attempts on one VM:
+- 1: FAIL, from the default Server disk layout (fixed in the docs);
+- 2: PASS with a snapshot deviation;
+- 3: PASS clean.
+
+The minimum sizing (4 vCPU, 8 GB, 60 GB disk) is now a tested minimum. The install logs live in `results/` inside the VM, and the owner copies them to `data/manifests/install/`.

@@ -178,4 +178,9 @@ else
 fi
 T_TOTAL=$(( $(date +%s) - T_START ))
 log "RESULT: PASS — ALL OK and SMOKE TEST PASSED; total $((T_TOTAL / 60)) min $((T_TOTAL % 60)) s in this invocation"
-log "the stack is running; stop it with ./compose/down.sh"
+if docker info >/dev/null 2>&1; then
+  log "the stack is running; stop it with ./compose/down.sh"
+else
+  log "the stack is running. This shell is not yet in group docker: log out and back in (or run: newgrp docker),"
+  log "then stop it with ./compose/down.sh"
+fi
