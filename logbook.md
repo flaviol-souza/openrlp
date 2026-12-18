@@ -1167,3 +1167,36 @@ Checks made after the session: the evaluator re-run gives a verdict byte-identic
   - wrong port (`--mavsdk-port 14999 --timeout 8`): `FAIL (heartbeat)` in 8 s, rc 1, no process left behind;
   - `check.sh` ALL OK before and after the flights.
 - README quick start step 4 is updated. The measurement tools do not use the smoke test, so no result is affected.
+
+## 2026-12-18 — v1 checklist item 4: clean-VM install test, installer and acceptance criteria (fixed before the first attempt)
+**Why.** An artifact evaluator starts from a clean machine. The lab host has dependencies that the README did not list. This test finds them.
+
+**Hidden dependencies found by reading the code** (now handled by the installer and written in the README):
+- `git`, `curl` and `linux-headers-$(uname -r)` on the host. The DKMS build runs in `c2-host-tools:1`, but it mounts the host's `/usr/src` and `/lib/modules`.
+- The HWE 6.8 kernel. `host/dkms.conf` pins `CC=gcc-12`, which matches the HWE 6.8 kernel; the GA 5.15 kernel was built with gcc-11.
+- AVX visible in the guest (MongoDB 4.4).
+- About 4.5 GB of image downloads.
+- A fresh `docker` group membership, which needs a new login or `sg`.
+- The README cloned over SSH (`git@github.com`), which fails without a GitHub key. The repository is public, so the README now uses HTTPS.
+
+**Tools.**
+- `host/install-ubuntu2204.sh`: stages 0 to 9, each timed in `results/install_<UTC>.log`. Preflight first, with `--preflight-only` available. Then the HWE kernel (reboot and rerun), apt, Docker from Docker's apt repository, the submodule, gtp5g DKMS, the modules, `up.sh`, `check.sh` and the smoke test. Stages 5 to 9 run through `sg docker`, so no new login is needed. It prints `RESULT: PASS` or `RESULT: FAIL`.
+- `docs/vm-install-test.md`: the protocol (VM sizing, the `clean-os` snapshot, what to time, what to record).
+- README: an HTTPS clone, a new "Install on a fresh Ubuntu 22.04" section, and Requirements that name the HWE kernel and the host packages.
+
+**Checks on the lab host:**
+- `bash -n` and shellcheck: clean.
+- `--preflight-only`: OK.
+- `--docker-stages` (stages 5 to 9; stage 5 skipped because the DKMS module exists): ALL OK and SMOKE TEST PASSED in 74 s with cached images. Versions: kernel 6.8.0-149, Docker 29.6.2, Compose 5.3.1, gtp5g 0.9.5, submodule `887b9a1` (v4.3.0).
+- Stages 0 to 4 (sudo, apt, Docker install, HWE kernel) have not run on a clean system. That is what the VM test is for.
+
+**Acceptance criteria (fixed now, before the first VM attempt).** Item 4 closes when one attempt from the `clean-os` snapshot meets all of these:
+- (a) `RESULT: PASS`, which means `ALL OK` and `SMOKE TEST PASSED`;
+- (b) less than 60 min of wall-clock time from the first command to PASS, reboot included;
+- (c) no manual step beyond the README commands and the one reboot the installer asks for;
+- (d) the logged versions match `VERSIONS.md` for kernel 6.8 HWE, gtp5g 0.9.5 and the submodule `887b9a1`. Docker and Compose are recorded, not required to match.
+
+Rules for findings:
+- Any finding under (c) is fixed in the script or the README, and the attempt is repeated from the snapshot.
+- If (b) fails only because of download time, record the download speed and a README note about the expected time. Do not change the code for it.
+- Every attempt is recorded, including failed ones, and the final log goes to `data/manifests/install/`.

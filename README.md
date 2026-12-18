@@ -32,7 +32,8 @@ Solid boxes exist in v1; dashed boxes marked *(planned)* (USS, USSF, θ₁ edge 
 | Tested on | Ubuntu 22.04.5, kernel 6.8.0-149, 12 vCPU, 31 GB RAM |
 | Sizing | 8 vCPU / 16 GB for one drone. In a VM, reserve dedicated vCPUs. |
 | CPU | AVX (MongoDB 4.4 used by free5GC) |
-| Software | Docker Engine + Compose v2; `gcc-12` and kernel headers (for `gtp5g` via DKMS) |
+| Kernel | the 22.04 HWE 6.8 kernel (`linux-generic-hwe-22.04`): `gtp5g` is built with gcc-12, the compiler of that kernel |
+| Software | Docker Engine + Compose v2, `git`, `curl`, `python3`, `linux-headers-$(uname -r)`; gcc-12 and DKMS run inside a container (`host/Dockerfile`). `host/install-ubuntu2204.sh` installs all of it |
 | Kernel modules | `sctp`, `gtp5g` v0.9.5; `ifb`, `sch_htb`, `sch_netem`, `cls_u32`, `act_mirred`, `sch_ingress` for the radio |
 
 Exact versions, commits and image digests are pinned in [`VERSIONS.md`](VERSIONS.md). Change them only on purpose, and record the change in `VERSIONS.md` and `logbook.md`.
@@ -60,10 +61,23 @@ uas-c2-5g-testbed/
 Clone with the submodule:
 
 ```bash
-git clone --recurse-submodules git@github.com:flaviol-souza/uas-c2-5g-testbed.git
+git clone --recurse-submodules https://github.com/flaviol-souza/uas-c2-5g-testbed.git
 # or, in an existing clone:
 git submodule update --init --recursive
 ```
+
+## Install on a fresh Ubuntu 22.04 (one command)
+
+On a fresh Ubuntu 22.04 (native or full VM; see Requirements), as a normal user with sudo rights:
+
+```bash
+sudo apt-get update && sudo apt-get install -y git
+git clone --recurse-submodules https://github.com/flaviol-souza/uas-c2-5g-testbed.git
+cd uas-c2-5g-testbed
+./host/install-ubuntu2204.sh            # --preflight-only: check the machine, change nothing
+```
+
+The installer goes from the clean system to `ALL OK` and a smoke-test flight. It checks the machine (Ubuntu 22.04, x86_64, not WSL, AVX, disk), then installs the 22.04 HWE 6.8 kernel if another kernel runs (asks for one reboot; run it again afterwards), `git curl python3 linux-headers-$(uname -r)`, and Docker Engine with Compose v2 from Docker's apt repository. It adds you to the `docker` group (see the security note) and registers and loads `gtp5g`. Finally, it runs `compose/up.sh` (about 4.5 GB of images on the first run), `compose/check.sh` and the smoke test. Each stage is timed in `results/install_<time>.log`. The stack stays up at the end; stop it with `./compose/down.sh`. Afterwards, the Quick start below is all you need.
 
 Never edit files inside `third_party/`. Our changes live in `compose/` and are layered over the submodule with `docker compose -f`. The free5GC NRF rewrites `cert/nrf.pem` inside the submodule at run time, so the submodule is marked `ignore = dirty` in `.gitmodules`.
 
