@@ -125,7 +125,7 @@ case "$(uname -r)" in
     log "kernel $(uname -r) is not the 22.04 HWE 6.8 kernel: installing linux-generic-hwe-22.04"
     apt_update
     apt_install "the HWE kernel" linux-generic-hwe-22.04
-    log "REBOOT NEEDED: reboot, then run ./host/install-ubuntu2204.sh again (stages already done are skipped)"
+    log "REBOOT NEEDED: run sudo reboot, then run ./host/install-ubuntu2204.sh again (stages already done are skipped)"
     exit 2 ;;
 esac
 stage_done

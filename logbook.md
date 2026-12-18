@@ -1288,3 +1288,39 @@ The `uname -r` (6.8.0-149) in the owner's terminal was run on the host, not in t
 - `restore` worked; it forced the power-off after 60 s because there was no OS to answer ACPI.
 - `destroy` without `--yes` was refused, and with `--yes` it removed everything.
 - The GTK window for the installer was not opened during these checks; DISPLAY=:1 is set.
+
+## 2026-12-18 — item 4: clean-VM attempts 1 and 2 (QEMU/KVM, Ubuntu 22.04.5 server ISO)
+The VM: 4 vCPU, 8 GB (7 GB visible), a 60 GB qcow2 disk, `-cpu host`, user-mode NAT. The OS was installed from the server ISO with minimal options and OpenSSH. The guest kernel after the install was 5.15.0-208-generic, so the HWE stage is exercised. The repository was at `7ae5311`, cloned from GitHub.
+
+**Attempt 1 (20:19 UTC): FAIL at preflight, in under 1 s.** The disk check reported "19 GB free on /var/lib", below the 40 GB the installer requires. The Ubuntu Server installer's default LVM layout leaves about half of the 60 GB volume group unallocated. Nothing was installed. This is a finding about the evaluator's setup, not a bug:
+- README *Requirements* gains a *Disk* row with the `lvextend` command;
+- `docs/vm-install-test.md` 1a.2 now extends the volume before the snapshot.
+
+**Attempt 2 (20:21:57 → 20:29:03 UTC): PASS, 7 min 6 s** from the first installer command to `RESULT: PASS`, the reboot included.
+
+| Stage | Time |
+|---|---|
+| 1 HWE kernel (then `REBOOT NEEDED`) | 58 s |
+| reboot and log in again | about 1 min |
+| 3 Docker from download.docker.com | 25 s |
+| 5 gtp5g: `c2-host-tools` image built and module compiled by DKMS with gcc-12, loaded | 88 s |
+| 6 modules | 2 s |
+| 7 `up.sh`: every image built from scratch, PX4 base and free5GC pulled | 141 s |
+| 8 `ALL OK` | 16 s |
+| 9 smoke flight (takeoff to 5 m, land, disarm in 28 s) | 29 s |
+
+Stage 2 skipped apt: the server image already had git, curl, python3 and the 6.8 headers (pulled in by the HWE metapackage).
+
+Versions: kernel 6.8.0-149-generic, gtp5g 0.9.5, submodule `887b9a1`, repo `7ae5311`, Docker 29.10.2 and Compose 5.8.1 (newer than the lab host; the Docker repository is not pinned).
+
+Criteria:
+- (a) holds;
+- (b) holds: 7 min against 60;
+- (d) holds;
+- (c): the only manual steps were the sudo passwords and the reboot the installer asked for. The owner first typed `reboot` without sudo, which failed. The installer message now says `sudo reboot`.
+
+**Protocol deviation (attempt 2).** The `clean-os` snapshot was retaken at 20:21:18 UTC, after attempt 1 (per `qemu-img snapshot -l`). It therefore already held the clone of the repository and the attempt-1 log, and `git` was marked manually installed. As a result, `apt-get install git` and `git clone --recurse-submodules` were not inside the timed window. Attempt 1 shows that both steps take seconds (the clone was 1.5 MB at about 5.6 MB/s). The installer itself ran on a system that had never run it past preflight, so stages 1 to 9 are genuinely first-time.
+
+Advisor's recommendation: one more attempt from a snapshot without the clone, after the README and installer fixes are pushed. It costs about 10 minutes, closes item 4 without a caveat, and tests the fixes.
+
+Disk use at the end of attempt 2 was not yet measured; it is needed before revising the 40 GB threshold.
