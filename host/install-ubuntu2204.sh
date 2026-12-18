@@ -30,7 +30,10 @@ cd "$ROOT"
 mkdir -p results
 LOG="${C2_INSTALL_LOG:-$ROOT/results/install_$(date -u +%Y%m%dT%H%M%SZ).log}"
 export C2_INSTALL_LOG="$LOG"
-MIN_DISK_GB=40; REC_CPUS=8; REC_RAM_GB=16
+# Minimum = tested on a clean VM (2026-12-18, logbook): the install itself used about 9 GB of disk.
+# Recommended = the sizing of the lab host's measurements.
+MIN_DISK_GB=20; MIN_CPUS=4; MIN_RAM_GB=8
+REC_DISK_GB=40; REC_CPUS=8; REC_RAM_GB=16
 
 log() { echo "[install $(date +%H:%M:%S)] $*" | tee -a "$LOG"; }
 die() { log "FAIL: $*"; log "RESULT: FAIL (see $LOG)"; exit 1; }
@@ -110,9 +113,13 @@ CPUS=$(nproc); RAM_GB=$(( $(awk '/MemTotal/ {print $2}' /proc/meminfo) / 1024 / 
 DISK_DIR=/var/lib/docker; [ -d "$DISK_DIR" ] || DISK_DIR=/var/lib
 DISK_GB=$(( $(df -Pk "$DISK_DIR" | awk 'NR==2 {print $4}') / 1024 / 1024 ))
 log "machine: $PRETTY_NAME, kernel $(uname -r), virt=$(systemd-detect-virt 2>/dev/null || true), $CPUS vCPU, ${RAM_GB} GB RAM, ${DISK_GB} GB free on $DISK_DIR"
-[ "$DISK_GB" -ge "$MIN_DISK_GB" ] || die "need >= $MIN_DISK_GB GB free on $DISK_DIR (images ~10 GB, build cache, results)"
-[ "$CPUS" -ge "$REC_CPUS" ] || log "WARNING: $CPUS vCPU < $REC_CPUS recommended; the stack runs, but timing results are not comparable"
-[ "$RAM_GB" -ge $((REC_RAM_GB - 1)) ] || log "WARNING: ${RAM_GB} GB RAM < $REC_RAM_GB GB recommended"
+# MemTotal is below the nominal RAM size (an 8 GB VM shows 7 GB), hence the "- 1"
+[ "$DISK_GB" -ge "$MIN_DISK_GB" ] || die "need >= $MIN_DISK_GB GB free on $DISK_DIR (the install uses about 9 GB; results grow)"
+[ "$DISK_GB" -ge "$REC_DISK_GB" ] || log "WARNING: ${DISK_GB} GB free < $REC_DISK_GB GB recommended (room for results and rebuilds)"
+if [ "$CPUS" -lt "$MIN_CPUS" ]; then log "WARNING: $CPUS vCPU < $MIN_CPUS, below the tested minimum: the stack may not come up"
+elif [ "$CPUS" -lt "$REC_CPUS" ]; then log "WARNING: $CPUS vCPU < $REC_CPUS recommended; the stack runs, but timing results are not comparable"; fi
+if [ "$RAM_GB" -lt $((MIN_RAM_GB - 1)) ]; then log "WARNING: ${RAM_GB} GB RAM < $MIN_RAM_GB GB, below the tested minimum"
+elif [ "$RAM_GB" -lt $((REC_RAM_GB - 1)) ]; then log "WARNING: ${RAM_GB} GB RAM < $REC_RAM_GB GB recommended"; fi
 sudo -n true 2>/dev/null || [ "$PREFLIGHT_ONLY" = 1 ] || log "sudo may ask for your password (only if something must be installed)"
 stage_done
 if [ "$PREFLIGHT_ONLY" = 1 ]; then log "RESULT: preflight OK (nothing changed)"; exit 0; fi

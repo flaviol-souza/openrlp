@@ -11,7 +11,7 @@ The acceptance criteria are fixed in `logbook.md` (entry of 2026-12-18, "clean-V
 | Hypervisor | KVM/libvirt (virt-manager), VirtualBox or VMware: any **full** VM | `gtp5g` is a kernel module: WSL2, Docker Desktop and containers do not work |
 | CPU | 8 vCPU, CPU model **host-passthrough** (VirtualBox: default is fine if AVX shows in the guest) | MongoDB 4.4 needs AVX; the README sizing is 8 vCPU / 16 GB |
 | RAM | 16 GB | README sizing |
-| Disk | 80 GB, thin | ~10 GB of images, build cache and results; the installer refuses < 40 GB free |
+| Disk | 80 GB, thin | ~10 GB of images, build cache and results; the installer refuses < 20 GB free and warns < 40 GB; a 60 GB disk is the tested minimum |
 | Network | NAT with Internet access | ~4.5 GB of downloads (the PX4 image alone is 2.2 GB) |
 | ISO | Ubuntu **22.04.5** (desktop or server), minimal install, no extra packages | the installer needs only what the ISO brings |
 | Kernel | the 22.04 **HWE 6.8** kernel. The 22.04.5 desktop ISO installs it. On a server install, check `uname -r`: if it is 5.15, the installer installs the HWE kernel and asks for one reboot | `host/dkms.conf` builds gtp5g with gcc-12, the compiler of the HWE 6.8 kernel |

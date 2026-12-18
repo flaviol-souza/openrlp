@@ -29,13 +29,24 @@ Solid boxes exist in v1; dashed boxes marked *(planned)* (USS, USSF, θ₁ edge 
 | Item | Requirement |
 |---|---|
 | OS | Linux with a real kernel (native or full VM). WSL2 and Docker Desktop do **not** work: `gtp5g` is a kernel module. |
-| Tested on | Ubuntu 22.04.5, kernel 6.8.0-149, 12 vCPU, 31 GB RAM |
-| Sizing | 8 vCPU / 16 GB for one drone. In a VM, reserve dedicated vCPUs. |
+| Tested on | Ubuntu 22.04.5, kernel 6.8.0-149: lab host (12 vCPU, 31 GB RAM) and a clean VM (4 vCPU, 8 GB RAM) |
 | CPU | AVX (MongoDB 4.4 used by free5GC) |
-| Disk | 40 GB free on the filesystem of `/var/lib` (Docker). The Ubuntu **Server** installer's default LVM layout does not use the whole disk; extend it first: `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv` |
+| Disk | free space on the filesystem of `/var/lib` (Docker), see *Sizing* below. The Ubuntu **Server** installer's default LVM layout does not use the whole disk; extend it first: `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv` |
 | Kernel | the 22.04 HWE 6.8 kernel (`linux-generic-hwe-22.04`): `gtp5g` is built with gcc-12, the compiler of that kernel |
 | Software | Docker Engine + Compose v2, `git`, `curl`, `python3`, `linux-headers-$(uname -r)`; gcc-12 and DKMS run inside a container (`host/Dockerfile`). `host/install-ubuntu2204.sh` installs all of it |
 | Kernel modules | `sctp`, `gtp5g` v0.9.5; `ifb`, `sch_htb`, `sch_netem`, `cls_u32`, `act_mirred`, `sch_ingress` for the radio |
+
+### Sizing (one drone)
+
+| | Minimum: to run the artifact | Recommended: to measure |
+|---|---|---|
+| vCPU | 4 (x86_64 with AVX; in a VM, CPU mode host-passthrough) | 8, dedicated (in a VM, reserve them) |
+| RAM | 8 GB | 16 GB |
+| Free disk on `/var/lib` | 20 GB | 40 GB |
+| Disk of a new VM | 60 GB (the OS takes about 7 GB) | 80 GB or more |
+| What it gives | install, `ALL OK` and the smoke flight | the timing results of this repository |
+
+The minimum is tested, not estimated. On 2026-12-18, a clean Ubuntu 22.04.5 server VM (QEMU/KVM, 4 vCPU, 8 GB, 60 GB disk) went from the first command to `RESULT: PASS` in about 10 minutes, including the kernel reboot. The install used about 9 GB of disk (see `logbook.md` and `data/manifests/install/`). The recommended column is the sizing for measurements. With fewer vCPUs, the stack still runs, but CPU contention between PX4, Gazebo and the core changes the latencies, so those timings are not comparable with ours. The installer stops below 20 GB free, and warns below the recommended values.
 
 Exact versions, commits and image digests are pinned in [`VERSIONS.md`](VERSIONS.md). Change them only on purpose, and record the change in `VERSIONS.md` and `logbook.md`.
 
