@@ -1264,3 +1264,27 @@ Checks:
 - Every `modifyvm` and `storagectl` option was validated on a throwaway VM (no disk), which was then deleted.
 
 `docs/vm-install-test.md` gains section 1a with the steps. It recommends the server ISO with OpenSSH and checking the SHA256SUMS. The minimum sizing (4 vCPU, 8 GB) is deliberate: if it passes, the README can state it as the tested minimum.
+
+## 2026-12-18 — item 4: VirtualBox fails on the lab host; test VM moved to QEMU/KVM
+**What happened.** The owner ran `host/vbox-test-vm.sh create` with the Ubuntu 22.04.5 server ISO. The VM crashed 2.6 s after power-on, in the BIOS (PC=e05b) and before reading the ISO, with `Guru Meditation VERR_VMM_SET_JMP_ABORTED_RESUME`. The next boots crashed the same way or found no OS. The OS was never installed: the VM disk stayed at 2 MB. The two `clean-os` snapshots taken afterwards held an empty disk.
+
+The `uname -r` (6.8.0-149) in the owner's terminal was run on the host, not in the VM.
+
+**Diagnosis.** VirtualBox 6.1.50 (Ubuntu package `6.1.50-dfsg-1~ubuntu1.22.04.3`) crashed at every boot on this host's 6.8.0-149 kernel, with or without the ISO. The root cause was not confirmed. VirtualBox 6.1 is out of Oracle support. While the crashed VM was alive, QEMU reported `KVM_CREATE_VM: Device or resource busy`: the two hypervisors cannot hold VT-x together. The VirtualBox VM was deleted with the owner's approval.
+
+**New: `host/qemu-test-vm.sh create|snapshot|restore|start [--gui]|stop|status|screenshot|destroy --yes`.**
+- **VM:** 4 vCPU, 8 GB, a 60 GB qcow2 disk under `~/qemu-vms/`, `-cpu host` (AVX visible to the guest), user-mode NAT, and SSH on 127.0.0.1:2222.
+- **Snapshots:** qcow2 internal snapshots, taken with the VM powered off.
+- **Guards:** `snapshot` refuses if the disk holds less than 1 GB, so the empty-disk mistake above cannot repeat. The script also refuses to start while a VirtualBox VM runs.
+
+`host/vbox-test-vm.sh` is removed, and `docs/vm-install-test.md` section 1a now describes QEMU.
+
+**Checks:**
+- shellcheck: clean.
+- On a throwaway VM in the scratchpad, the server ISO booted under KVM up to "Started OpenBSD Secure Shell server" (screen dump).
+- `status` worked while running, after a fix: `qemu-img -U` is needed because the image is locked.
+- The empty-disk snapshot was refused.
+- `start` twice: "already running".
+- `restore` worked; it forced the power-off after 60 s because there was no OS to answer ACPI.
+- `destroy` without `--yes` was refused, and with `--yes` it removed everything.
+- The GTK window for the installer was not opened during these checks; DISPLAY=:1 is set.
