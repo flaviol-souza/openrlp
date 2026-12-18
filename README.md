@@ -99,7 +99,14 @@ docker exec gcs python3 /gcs/smoke_test.py      # prints "SMOKE TEST PASSED", ex
 
 # 5. Stop: saves the logs of the run to results/<run>/, then removes containers and networks
 ./compose/down.sh                       # --purge also drops the MongoDB volume (up.sh re-provisions)
+
+# 6. Optional: remove this project's images (built images, their pinned base images, build cache), so the next
+#    up.sh rebuilds everything from the Dockerfiles. Dry run by default; --pulled also drops free5GC and mongo.
+./compose/clean-images.sh --yes
+./tools/image-manifest.sh && git diff --stat data/manifests/images/   # after the rebuild: did apt/pip change?
 ```
+
+apt and pip versions inside the images are not pinned. A rebuild from scratch can change them: between 2026-12-04 and 2026-12-18 gcc-12, libc6, grpcio and protobuf moved by patch releases. Rebuild only at a planned point (before a measurement campaign, or for the artifact test), never between the sessions of one campaign. Then record the manifests and note any change in `logbook.md`.
 
 `up.sh` runs in three phases, because the subscriber must exist before the UE registers: (1) core and gNB; (2) subscriber provisioning; (3) cell controller, UE, drone, GCS. Options: `C2_CORE_ONLY=1`, `FREE5GC_SKIP_PROVISION=1`, `C2_PERF_MODE=1` (CPU performance mode), `C2_CPUSET_NET=4,5,10,11 C2_CPUSET_SIM=2,3,8,9` (pin the network path and the drone to separate whole physical cores; check `lscpu -e`), `C2_TELEMETRY_PROFILE=<profile>`.
 

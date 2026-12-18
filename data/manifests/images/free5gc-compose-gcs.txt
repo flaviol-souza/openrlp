@@ -1,6 +1,6 @@
 # free5gc-compose-gcs
-# id: sha256:715db241c20e9d12bcafe8999419a8ac2e89ddb9f486e30c2695a5703167bfba
-# created: 2026-12-04T10:41:20.612169367-03:00
+# id: sha256:c1e8feb240eb777d6daee7229683686a8f7e69d0bbb8dafa829e99cfdae61f4f
+# created: 2026-12-18T15:19:35.622585498-03:00
 ## dpkg-query -W
 adduser	3.152
 apt	3.0.4
@@ -45,7 +45,7 @@ libcares2:amd64	1.34.9-1~deb13u1
 libcom-err2:amd64	1.47.2-3+b12
 libcrypt1:amd64	1:4.4.38-1
 libdb5.3t64:amd64	5.3.28+dfsg2-9
-libdbus-1-3:amd64	1.16.2-2
+libdbus-1-3:amd64	1.16.6-0+deb13u1
 libdebconfclient0:amd64	0.280
 libdeflate0:amd64	1.23-2
 libelf1t64:amd64	0.192-4
@@ -150,9 +150,11 @@ wireshark-common	4.4.19-0+deb13u1
 zlib1g:amd64	1:1.3.dfsg+really1.3.1-1+deb13u1
 ## pip freeze
 fastcrc==0.5.0
-grpcio==1.86.0
+grpcio==1.86.1
 lxml==6.2.1
 mavsdk==3.17.4
-protobuf==7.36.2
+numpy==2.5.5
+protobuf==7.37.0
 pymavlink==2.4.50
+pyulog==1.4.0
 typing_extensions==4.16.0

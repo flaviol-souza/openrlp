@@ -1219,3 +1219,28 @@ An earlier owner attempt on a VM ran Ubuntu 26.04.1. The preflight refused it at
 - Full installer on the lab host, without sudo and with the broken repository still configured: stage 2 "apt not needed"; `RESULT: PASS` (ALL OK and SMOKE TEST PASSED) in 1 min 15 s.
 
 The item-4 acceptance criteria are unchanged; the clean-VM attempt is still to be done.
+
+## 2026-12-18 — `compose/clean-images.sh`: rebuild every project image from scratch; image drift measured
+**Why.** The owner wants every image of the project built from its Dockerfile, with no local leftovers, for the artifact test and before experiments. The host runs on 2026-12-18 showed that leftovers hide work: the BuildKit cache (16.3 GB) and then 10 untagged old drone builds (from 2026-12-03/04) still held the PX4 base layers. The second rebuild "from scratch" therefore did not download the 2.2 GB PX4 base: its `FROM` step took 0.4 s. The owner removed the untagged images by hand.
+
+**Tool.** `compose/clean-images.sh [--pulled] [--yes]`. It is a dry run unless `--yes` is given, and it refuses while a container of the project is running. It removes three things:
+- every image labelled `com.docker.compose.project=free5gc-compose` (cell, drone and gcs, including untagged old builds) and `c2-host-tools:1`;
+- the pinned base images named in the `FROM` lines (by digest and by tag);
+- the Docker build cache. Docker cannot scope the cache to one project, and this is stated in the script.
+
+With `--pulled`, it also removes free5GC v4.3.0 and mongo:4.4. It never touches containers, volumes, `results/` or the gtp5g DKMS module. `tools/image-manifest.sh` now also covers `free5gc-compose-cell`, which runs `tc` for the actuator and had no manifest before. README quick start step 6 documents both.
+
+**Live check (lab host).** The sequence was `down.sh`, `clean-images.sh --yes` (4 images removed; the base images were already gone), then `install-ubuntu2204.sh`. Result: PASS (ALL OK, SMOKE TEST PASSED) in 3 min 38 s. The PX4 base was downloaded and extracted this time (`FROM` step 44.1 s), the host-tools image was built from scratch (stage 6, 62 s) and stage 7 took 112 s. Stages 1 to 5 were still skipped (packages, Docker and DKMS present), so this is still not the item-4 VM test.
+
+**Image drift (finding).** The manifests committed on 2026-12-04 (`7df2c55`) were compared with today's from-scratch builds:
+- `c2-host-tools`: gcc-12 12.3.0-1ubuntu1~22.04.3 became ~22.04.5 (same upstream 12.3.0), plus libc6 2.35-0ubuntu3.18 → .19, dpkg and libexpat. VERSIONS.md names `~22.04.3` as the gtp5g compiler; DKMS builds on a new host will use `~22.04.5`.
+- `gcs`: grpcio 1.86.0 → 1.86.1, protobuf 7.36.2 → 7.37.0, libdbus. `numpy` and `pyulog` were missing from the old manifest, so that manifest was stale and not refreshed after `pyulog` was added.
+- `drone`: libbpf1.
+- `cell`: no earlier manifest. The `tc`/iproute2 version used in step C, R3 and R3b2 is therefore not recorded by a manifest.
+
+Two rebuilds today (15:04 and 15:17) gave identical package lists for all four images: the build is stable within a day and drifts over weeks.
+
+**Consequences.**
+- (1) Rebuild only at planned points (artifact test, start of a campaign), never between the sessions of one campaign. After a rebuild, run `image-manifest.sh` and record the change.
+- (2) The manifests now committed are the 2026-12-18 baseline. The ones of 2026-12-04 stay in git history and match the images used by step C, R3 and R3b2 for drone and gcs.
+- (3) Open: for v1, decide whether to pin apt/pip versions in the Dockerfiles, or to publish the built images by digest, so that evaluators get exactly the measured environment.

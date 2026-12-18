@@ -11,7 +11,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$ROOT/data/manifests/images"
 mkdir -p "$OUT"
 
-for img in free5gc-compose-drone free5gc-compose-gcs c2-host-tools:1; do
+for img in free5gc-compose-drone free5gc-compose-gcs free5gc-compose-cell c2-host-tools:1; do
   docker image inspect "$img" >/dev/null 2>&1 || { echo "skipping $img (not built)"; continue; }
   f="$OUT/${img//[:\/]/_}.txt"
   {
