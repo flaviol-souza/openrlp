@@ -1720,3 +1720,53 @@ Both are fixed, and both fixes are confirmed on the VM in this run.
 **What run 4 does not show.** A different hypervisor or cloud VM (only QEMU/KVM on this host was used), and other Ubuntu releases. It also does not show the commits after `18df830`, which are docs only.
 
 **Next:** item 6, data releases with SHA-256 and one command per figure. The VM can be destroyed (`host/qemu-test-vm.sh destroy --yes`) once the owner no longer needs the raw copy on it.
+
+## 2026-12-19 — Item 6 plan (DRAFT, owner acceptance required): data releases with SHA-256 and one command per figure
+**Goal.** An evaluator with a fresh clone and no `results/`:
+- downloads only the published data;
+- has every download checked against the SHA-256 manifests in git;
+- regenerates every figure and table of the v1 paper (claims L and I), each with one command.
+
+No new measurement is needed.
+
+**What already exists (survey of 2026-12-19).**
+
+| Piece | State |
+|---|---|
+| Manifests | `data/manifests/<run>/SHA256SUMS` for every run; `tools/hash-results.sh`, `tools/pack-data.sh` |
+| Published releases | `data-m2`, `data-iso-2026-12-04`, `data-m4a`, `data-stepC` (each tarball with its `.sha256`) |
+| Claim I figures | `tools/figures/make_all.py`: `fig_violations` (+ `tab_violations.tex/.csv`), `fig_residual`, `fig_signal_vs_gap`, `fig_signal_vs_distance` (model only), from `data-stepC` |
+| Claim L data | `data-m3-step`, `data-m3-rep-1..5`, `data-m3-ctl-1..5`: **packed in `results/_release/` but never published.** The rep/ctl hashes in the logbook were superseded once (derived files regenerated); the current ones are the later list. |
+| R3b2 data | 12 runs, all manifests verify (logbook, R3b2 result): **not packed, not published** |
+| Download check | **missing**: `docs/DATA.md` describes a manual `sha256sum -c`; no script |
+| Claim L figure | **missing from `make_all.py`**: `tools/m3-analyze.py` writes a per-run `rtt_vs_trace.png`, not a paper figure |
+
+**Plan (steps; each is a commit on its own branch).**
+- **6-1 Inventory.** New `docs/REPRODUCE.md` with one table: paper figure or table → claim → runs → release tag and asset → command → output file. This table is the definition of "done".
+- **6-2 Missing releases**, prepared by Claude, published by the owner (`gh release create` is a public action):
+  - `data-m3`: the 11 existing claim-L packages. First check each package against its run's manifest, and against the current hash in the logbook.
+  - `data-r3b2`: the 12 R3b2 runs plus the verdict. This shows that the current actuator reproduces the step-C cells.
+  - Proposed, owner's choice: `data-artifact`, the raw runs of the two closing artifact runs (lab `artifact_20261218T213432Z`, VM `artifact_20261219T135620Z` from `~/vm-run4/`), as evidence for the Salão.
+- **6-3 `tools/fetch-data.sh <tag> [asset ...]`.**
+  - Downloads from the public release URL; no login is needed.
+  - Checks each tarball against its `.sha256` **and** against the hash recorded in git: a new file `data/releases.sha256` lists every published asset.
+  - Extracts into `results/`, then runs `sha256sum -c data/manifests/<run>/SHA256SUMS` for each run.
+  - It refuses to overwrite an existing `results/<run>` (never-delete rule).
+- **6-4 One command per figure.**
+  - Add the claim-L figure to `tools/figures/`: measured added delay against predicted, per step, for `m3_rep_1..5`, with the ±10 % band; plus a CSV and LaTeX table of the step errors. It is drawn from the existing `analysis.json`; nothing is typed by hand.
+  - `make_all.py --only L|I` and `--list`.
+  - Top level: `tools/reproduce.sh`, which runs fetch for the needed tags and then `make_all.py`.
+- **6-5 Reproduction test (the gate).**
+  - In a fresh clone under the scratchpad, with an empty `results/`: `tools/reproduce.sh`.
+  - **Pass when all hold:**
+    1. every download passes both hash checks and every run manifest verifies;
+    2. every table and CSV of 6-1 is **byte-identical** to the one made from the lab `results/`;
+    3. every figure is produced. Images are compared through their data files, not pixels, because the rendering depends on the matplotlib version.
+  - Run on the lab host. On the clean VM only at the next release point (README policy).
+
+**Not in item 6.** New runs; the capacity step (item 8); outlier classification (item 9); paper text (item 11); Zenodo (at submission, `docs/DATA.md` layer 3).
+
+**Decisions for the owner:**
+- (a) Is the v1 figure list right? Claim L: the new step figure plus its table. Claim I: `fig_violations` with its table, and `fig_residual`. Supporting: `fig_signal_vs_gap`. `fig_signal_vs_distance` is model only, kept for the thesis, not the Salão paper. Plus `docs/img/architecture.svg`, which is not data.
+- (b) Publish `data-artifact`: yes or no.
+- (c) Releases: the owner runs the prepared `gh release create` commands.
