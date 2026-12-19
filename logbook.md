@@ -2368,3 +2368,24 @@ No new release is needed. The fresh-clone gate from GitHub runs after the push.
 - (b) **Demo telemetry `px4-default`** (recommended, for a smooth display). Alternative: the conformant `waypoints` profile (1 Hz). QGC then works but updates slowly.
 - (c) **Live radio effect in the video** (step 5). Recommended: **yes, the cell switch at T_HO = 300 ms**, because it shows the paper's claim I visually. What QGC displays during a 300 ms gap is not known yet. The agent checks it in the build, and drops step 5 if nothing is visible.
 - (d) **Where the video lives:** the owner's choice, for example an unlisted YouTube link plus a copy in the Zenodo record at submission.
+
+## 2026-12-19 — Item 10 plan ACCEPTED, with the owner's conditions
+**Decisions of the owner:**
+- **(a) Relay in the GCS: accepted.**
+  - The owner asked whether the telemetry should reach QGC through 5G, thinking of a BVLOS operation. **It does.** The path is drone → UE → 5G (gNB, UPF) → N6 data network → GCS. The relay sits **after** the UPF, on the ground side: the place of a real pilot station, which is on the operator's network behind the 5G core.
+  - The hop relay → QGC is the GCS host's local display and is not part of the radio path. Commands from QGC cross the same 5G path back.
+- **(b) Telemetry profile of the demo: accepted on condition that it is a parameter.** `tools/demo-up.sh --telemetry px4-default|waypoints|stick`, default `px4-default`.
+  - The owner's reason: `waypoints`, the conformant 1 Hz profile, shows what the pilot really sees under the standard's conditions. It is part of the demonstration, not only a debug option.
+  - The video shows both profiles.
+- **(c) Cell switch live in the video:** accepted. It is kept only if QGC shows a visible effect at T_HO = 300 ms.
+- **(d) Where the video lives:** deferred by the owner.
+- **New, from the owner: the drone camera,** as an **optional step with a feasibility test**. Checked so far in the drone image:
+  - the `x500_mono_cam` model and airframe 4010 exist;
+  - the Gazebo `GstCameraSystem` plugin is installed and loaded in `server.config`.
+
+  Feasibility questions:
+  1. Does the camera render in the headless container, and at what CPU cost?
+  2. Can the stream be sent to the GCS **over the payload PDU session (PSI 1, `10.60.0.0/16`)**, apart from the C2 session?
+  3. What is its bitrate? The abstract radio has one queue per cell, so video would delay the C2.
+
+  If any of these fails, the camera leaves v1 and is written down as future work. The core demo does not depend on it.
