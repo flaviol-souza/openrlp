@@ -2525,3 +2525,8 @@ matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `sign
 **Out of scope:** the video recording, the camera, Grafana, and position-driven switches (ii).
 
 **Decision for the owner:** accept 10b-1 to 10b-6, including the long switch of 12 s and the test T1 with its 1 ms tolerance.
+
+## 2026-12-19 — Item 10b plan ACCEPTED by the owner ("Aceito o plano")
+- Accepted: 10b-1 to 10b-6, including the long switch of 12 s (adjusted to just above the `COM_DL_LOSS_T` read from the running PX4) and the T1 tolerance of 1 ms.
+- **ITA altitude:** the owner did not give a value. Provisional default **646 m**: the elevation of the adjacent São José dos Campos airport (SBSJ), about 2,120 ft. Sources: Wikipedia and airport-data.com; not the official ANAC chart. **The owner confirms it.**
+  - The altitude only shifts the absolute height (AMSL) shown in QGC. The relative altitude and the network are not affected.
