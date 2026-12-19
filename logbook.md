@@ -2595,3 +2595,53 @@ matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `sign
 - **Fix:** the live mode now uses **TkAgg by default** (`--backend`, or `MPLBACKEND`). tkinter 8.6 ships with the host python3, and TkAgg does not use Qt at all. Checked on DISPLAY :1: it ran until the timeout.
   - Not yet confirmed on the owner's terminal.
 - **QGC map zoom 150 m:** QGC keeps the map zoom in `~/.config/QGroundControl/QGroundControl.ini` (`[FlightMapPosition] FlightMapZoom`, now 16.67). It writes the file when QGC exits, and QGC was running. The agent did not edit it.
+
+## 2026-12-19 — Item 10b: owner's T3 on screen, and four monitor changes
+**Owner's T3** (`demo_20261219T185912Z`, `waypoints-pilot`, ITA home): the drone flew in QGC, with `demo-switch.sh plan` and then `long` run from a terminal during the flight. The owner reported three things.
+
+**(a) The zig-zag appeared only at the end of the plan.** Cause: `cellctl` keeps `signal.csv` and `switch_plan.csv` in memory and writes them when the run ends (file times 16:02:06, the end of the plan).
+- `cellctl` is NOT changed: it produced the published runs, and disk writes inside its tick loop could change the tick timing.
+
+**(b) "QGC stayed blind and never came back."** The relay log says otherwise:
+
+| Around the 12 s switch | Telemetry messages |
+|---|---|
+| before | 983 |
+| during | **0** |
+| after | 719 (the first 0.4 s after the drop-off) |
+
+- The QGC log itself shows RTL, the landing, and a new arm and takeoff from QGC at 16:03:07, which needs the link.
+- **PX4 reaction**, times relative to the end of the switch window:
+  - +0.4 s: "Connection to ground station lost", "Failsafe activated: entering Hold for 5 seconds";
+  - +0.5 s: "GCS connection regained";
+  - +4.7 s: "RTL: start return…";
+  - +12.8 s: "Disarmed by landing".
+- **PX4 went on with the RTL after the link was back.** This is an observed fact; the PX4 rule behind it was not checked.
+- **Lesson for the video:** during the gap the pilot learns nothing; only the onboard lost-link contingency acts, and the pilot finds out afterwards.
+
+**(c) "R + T_s is so far from the black line."** The line at 20 ms is the probe spacing (50 Hz), not a delay. The 300 ms switches give 320 ms, a margin of 680 ms to R = 1000 ms for waypoints. Against R = 40 ms for stick, the same switches exceed R.
+
+**Changes to `c2-monitor.py`, accepted by the owner:**
+1. **Live planned switches and signal.** `demo-switch.sh` writes `plan_pending.txt` and `switch_long_<n>.pending` (start on CLOCK_MONOTONIC). The monitor draws the plan dashed and marked "?" until the `cellctl` log exists, then the logged values replace it.
+   - A switch whose window is still open shows "…", not "> 2 s".
+   - In a demo folder, the time origin is the first record, so the live axis does not jump when the log arrives.
+2. **"No cell switch yet" notice** in panel 1.
+3. **Buttons in the live window** (TkAgg, matplotlib widgets): "Plan (8 x 300 ms)" and "Long switch" run `tools/demo-switch.sh plan|long`; they are disabled while one runs, and the output goes to the demo folder. "Mode" toggles R between waypoints and stick.
+   - **Rule R4 is reworded:** "the monitor reads files; its only action is the buttons, which call tools/demo-switch.sh, never the C2 path." `--no-buttons` gives a view-only window.
+4. **Clearer panels:**
+   - the gap of each switch is a large dot, green or red, with its value;
+   - the strip shows the margin to R + T_s (+) or the excess (−);
+   - panel 3 keeps only STATUSTEXT of severity warning or worse (MAV_SEVERITY ≤ 4), with staggered labels.
+   - The highlight of the switch dots was also asked for by the owner.
+
+**Tests:**
+- **T1 again:** the gap output on `m4a_gap_c1_stick_t300_1` is byte-identical to the first T1 run (md5 ce4602114e8c21686d7e07b4fa036348). It is still 0.000 ms from `c2-gaps.py`.
+- **Replay of the owner's T3 run,** in both modes:
+  - waypoints: 8 × 320 ms green, margin 680; 12 020 ms red;
+  - stick: the same 8 red, −280.
+- **Live with the real stack** (`demo_20261219T191813Z`), through a headless harness (Agg backend, matplotlib's button observers called directly):
+  - **"Plan" started** `demo-switch.sh plan` (16:19:11) and drew the planned zig-zag dashed, with the gaps (320 ms) live;
+  - after the run, the logged values replaced the plan;
+  - **"Long switch" started** `demo-switch.sh long` (COM_DL_LOSS_T 10 s → 12 s), showed "running…" and "…" while the window was open, then 12 020 ms red;
+  - **not tested here:** a real mouse click on the Tk window. That is the owner's check.
+- After `demo-down`: 0 containers. pyflakes and shellcheck are clean; `readme-check` OK.

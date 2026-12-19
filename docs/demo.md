@@ -52,7 +52,17 @@ Its four panels share one time axis:
    interval over the gap: the drop window discards messages, and HEARTBEAT and STATUSTEXT carry no drone timestamp.
 4. One line per switch.
 
-It only reads logged files, so the live view equals the replay:
+**Live window (since 2026-12-19, owner's T3):**
+- Buttons **Plan (8 x 300 ms)** and **Long switch** run `tools/demo-switch.sh plan|long`, the same command as in a terminal. They are disabled while one runs, and the output goes to `demo_switch_<what>_<time>.txt` in the demo folder.
+- **Mode** switches R between waypoints (1000 ms) and stick (40 ms) on the same data. The same 300 ms switch is green in one mode and red in the other.
+- `cellctl` writes its logs only when a run ends. Until then, the monitor draws the **planned** switches and signal, dashed and marked "?", from the plan and the start instant that `demo-switch.sh` records. The logged values replace them when they appear.
+- **How to read panel 2:**
+  - the grey line at about 20 ms is the normal spacing of the probe (50 Hz), not a delay;
+  - the large dots are the gap of each switch, green below R + T_s and red above;
+  - the strip at the bottom gives the margin to R (+) or the excess over R (−).
+- Panel 3 shows only PX4 texts of severity warning or worse. The flight states (armed, mode, landed) are always shown.
+
+The monitor draws only logged files (and the plan, until its log exists), so the live view equals the replay:
 
 ```bash
 python3 tools/demo/c2-monitor.py results/demo_<stamp> --save fig.pdf

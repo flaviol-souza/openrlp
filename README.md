@@ -213,9 +213,9 @@ O QGroundControl, no host, pilota o drone **através do 5G**. A telemetria e os 
 
 ```bash
 tools/demo-up.sh --telemetry waypoints-pilot --cells 2   # 1 Hz com estado de voo e atitude; 2 células; decola no ITA
-python3 tools/demo/c2-monitor.py                         # monitor ao vivo, numa janela ao lado do QGC
-tools/demo-switch.sh plan                                # 8 trocas de 300 ms (plano sintético da etapa C)
-tools/demo-switch.sh long                                # 1 troca longa (COM_DL_LOSS_T + 2 s): reação do PX4
+python3 tools/demo/c2-monitor.py                         # monitor ao vivo ao lado do QGC; botões "Plan", "Long switch" e "Mode"
+tools/demo-switch.sh plan                                # (ou o botão) 8 trocas de 300 ms, plano sintético da etapa C
+tools/demo-switch.sh long                                # (ou o botão) 1 troca longa (COM_DL_LOSS_T + 2 s): reação do PX4
 tools/demo-down.sh                                       # depois: ./compose/up.sh && ./compose/check.sh antes de medir
 ```
 

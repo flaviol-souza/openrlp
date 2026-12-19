@@ -8,7 +8,8 @@
 #                                            running PX4 + 2 s (outside the standard), so that the PX4
 #                                            data-link-loss failsafe can trigger. --t-ho 0.3: one short switch.
 # Logs go to the running demo folder results/demo_*/: switch_plan.csv, signal.csv, switch_long_<n>.csv (cellctl formats),
-# read by tools/demo/c2-monitor.py. Both cells run at 100 Mb/s, so the only effect of a switch is its window.
+# read by tools/demo/c2-monitor.py. Before each run it writes plan_pending.txt / switch_long_<n>.pending (start on
+# CLOCK_MONOTONIC), so that the monitor can draw the PLANNED switches live: cellctl writes its logs only at the end. Both cells run at 100 Mb/s, so the only effect of a switch is its window.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 say() { echo "[demo-switch $(date +%H:%M:%S)] $*"; }
@@ -31,6 +32,9 @@ case "$MODE" in
     [ "$CUR" = 1 ] || die "the plan starts in cell 1; the UE is in cell $CUR (switch back: tools/demo-switch.sh long --t-ho 0)"
     printf 't_s,down_bps,up_bps\n0,100000000,100000000\n' > "$D/trace_100M.csv"
     say "plan: 90 s, 8 switches at t = 10..80 s, T_HO $T_HO s (synthetic trajectory, MODELLED signal)"
+    # live marker for the monitor: cellctl writes its logs only at the end of the run. CLOCK_MONOTONIC is one clock
+    # for the host and every container (same kernel); the true t0 is in cell_run.txt afterwards.
+    echo "start_ns=$(python3 -c 'import time; print(time.monotonic_ns())') t_ho_s=$T_HO plan=/tools/traces/plan_stepC.csv signal=/tools/traces/signal_stepC.csv" > "$D/plan_pending.txt"
     docker exec cell python3 /tools/cellctl.py run --trace "$CD/trace_100M.csv" --cell 1 --out "$CD/cell_updates.csv" \
       --cell-trace "2:$CD/trace_100M.csv:$CD/cell_updates_B.csv" \
       --plan /tools/traces/plan_stepC.csv --plan-ue "$UE_RAN_IP" --t-ho "$T_HO" --switch-log "$CD/switch_plan.csv" \
@@ -51,6 +55,7 @@ case "$MODE" in
     fi
     TO=$((3 - CUR)); N=1; while [ -e "$D/switch_long_$N.csv" ]; do N=$((N + 1)); done
     say "single switch $CUR -> $TO, T_HO $T_HO s$(python3 -c "print(' (long: outside the standard)' if float('$T_HO') >= 1 else '')")"
+    echo "start_ns=$(python3 -c 'import time; print(time.monotonic_ns())') from=$CUR to=$TO t_ho_s=$T_HO" > "$D/switch_long_$N.pending"
     docker exec cell python3 /tools/cellctl.py switch --ue-ip "$UE_RAN_IP" --to "$TO" --t-ho "$T_HO" \
       --log "$CD/switch_long_$N.csv" > "$D/switch_long_$N.txt" 2>&1 || die "switch failed (results/$DEMO/switch_long_$N.txt)"
     echo "$TO" > "$D/serving_cell"

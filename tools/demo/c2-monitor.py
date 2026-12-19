@@ -12,9 +12,15 @@ Four panels on one time axis (s since the start of the cell controller run, or o
      A change first seen right after a gap happened somewhere inside it: it is drawn as an interval from the last
      message before to the first after, because the drop window discards messages and HEARTBEAT/STATUSTEXT carry
      no drone timestamp.
-  4  event strip: one line per switch.
-Rules (logbook 2026-12-19, item 10b): R1 live = replay (only logged files are drawn); R2 works without a screen
-(--save); R3 out of the claims; R4 reads files only, never the C2 path.
+  4  event strip: one line per switch, with the margin to R + T_s.
+Live, before cellctl writes its logs (it writes them only at the end of a run), the switches and the signal are drawn
+from the PLAN (plan_pending.txt / switch_long_<n>.pending, written by tools/demo-switch.sh), dashed and labelled
+"planned"; the logged values replace them when they appear. Live window buttons: "Plan (8 x 300 ms)" and "Long switch"
+run tools/demo-switch.sh plan|long (the same command as in a terminal; disabled while one runs), and "Mode" switches
+R between waypoints and stick on the same data.
+Rules (logbook 2026-12-19, item 10b): R1 live = replay (only logged files are drawn; the plan is drawn only until the
+logs exist); R2 works without a screen (--save); R3 out of the claims; R4 the monitor reads files; its only action is
+the buttons, which call tools/demo-switch.sh, never the C2 path.
 Gap D per switch (own implementation, cross-checked against tools/c2-gaps.py in test T1): the largest gap between
 consecutive received messages whose later message arrives in [t_drop_on - 0.5 s, min(t_drop_off + 2 s, next t_drop_on)].
 
@@ -34,6 +40,7 @@ import re
 import struct
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -101,11 +108,64 @@ def relay_records(d):
 
 
 def t0_of(d, sig, arr, rel):
+    if (d / "demo.txt").exists():          # demo run: a fixed origin (first record), so the live axis never jumps
+        cands = [x for x in (arr[0] if arr else None, rel[0][0] if rel else None) if x]
+        if cands:
+            return min(cands)
     m = re.search(r"t0_monotonic_ns=(\d+)", (d / "cell_run.txt").read_text()) if (d / "cell_run.txt").exists() else None
     if m:
         return int(m.group(1))
     cands = [x for x in (sig[0][0] if sig else None, arr[0] if arr else None, rel[0][0] if rel else None) if x]
     return min(cands) if cands else 0
+
+
+def _kv(path):
+    try:
+        return dict(x.split("=", 1) for x in Path(path).read_text().split() if "=" in x)
+    except FileNotFoundError:
+        return {}
+
+
+def _local(tools_path):
+    return ROOT / tools_path.lstrip("/") if tools_path.startswith("/tools/") else Path(tools_path)
+
+
+def planned_switches(d, logged):
+    """Switches announced by demo-switch.sh whose cellctl log is not written yet (live only)."""
+    out = []
+    pp = _kv(d / "plan_pending.txt")
+    if pp and not (d / "switch_plan.csv").exists():
+        start, tho = int(pp["start_ns"]), float(pp["t_ho_s"])
+        rows = [(float(r["t_s"]), int(r["serving_cell"])) for r in read_csv(_local(pp["plan"]))]
+        for (t_a, c_a), (t_b, c_b) in zip(rows, rows[1:]):
+            if c_b != c_a:
+                on = start + int(t_b * 1e9)
+                out.append({"from": c_a, "to": c_b, "t_ho_s": tho, "on": on, "off": on + int(tho * 1e9),
+                            "src": "plan_pending", "planned": True})
+    for f in sorted(glob.glob(str(d / "switch_long_*.pending"))):
+        if not Path(f[:-len(".pending")] + ".csv").exists():
+            k = _kv(f)
+            on = int(k["start_ns"])
+            out.append({"from": int(k["from"]), "to": int(k["to"]), "t_ho_s": float(k["t_ho_s"]), "on": on,
+                        "off": on + int(float(k["t_ho_s"]) * 1e9), "src": Path(f).name, "planned": True})
+    return sorted(out, key=lambda r: r["on"])
+
+
+def planned_signal(d, now_ns):
+    """The MODELLED signal of the plan, up to now, while cellctl has not written signal.csv (live only)."""
+    pp = _kv(d / "plan_pending.txt")
+    if not pp or (d / "signal.csv").exists():
+        return []
+    start = int(pp["start_ns"])
+    plan = [(float(r["t_s"]), int(r["serving_cell"])) for r in read_csv(_local(pp["plan"]))]
+    out = []
+    for r in read_csv(_local(pp["signal"])):
+        t = float(r["t_s"])
+        if start + t * 1e9 > now_ns:
+            break
+        cell = [c for ts, c in plan if ts <= t][-1]
+        out.append((start + int(t * 1e9), cell, float(r[f"cell{cell}_dbm"])))
+    return out
 
 
 # ---------- MAVLink v2 (only the fields needed; payload zero-truncation handled) ----------
@@ -122,8 +182,9 @@ def mavlink_msgs(data):
         i += 10 + ln + 2 + (13 if incompat & 1 else 0)
 
 
-def px4_states(rel):
-    """[(t_ns, field, value)] for every CHANGE of armed / mode / landed, and every STATUSTEXT."""
+def px4_states(rel, max_severity=7):
+    """[(t_ns, field, value)] for every CHANGE of armed / mode / landed, and every STATUSTEXT with severity <=
+    max_severity (MAV_SEVERITY: 0 emergency ... 4 warning, 5 notice, 6 info, 7 debug)."""
     out, last = [], {}
     for t, data in rel:
         for msgid, pl in mavlink_msgs(data):
@@ -140,7 +201,8 @@ def px4_states(rel):
                 vals = {"landed": LANDED.get(pl[1], str(pl[1]))}
             elif msgid == 253:                   # STATUSTEXT: severity, text[50]
                 txt = pl[1:51].split(b"\0")[0].decode("ascii", "replace")
-                out.append((t, "text", txt.strip()))
+                if pl[0] <= max_severity:
+                    out.append((t, "text", txt.strip()))
                 continue
             else:
                 continue
@@ -171,9 +233,28 @@ def switch_gaps(arr, sws):
 
 
 # ---------- drawing ----------
-def draw(fig, d, a):
+def fmt_ms(x):
+    return "> 2 s" if x == float("inf") else ("n/a" if x != x else f"{x:,.0f}".replace(",", " "))
+
+
+def make_axes(fig, live):
+    gs = fig.add_gridspec(4, 1, height_ratios=[3, 3, 2.2, 1.6], left=0.13, right=0.97, top=0.93,
+                          bottom=0.16 if live else 0.07, hspace=0.28)
+    ax1 = fig.add_subplot(gs[0])
+    axes = [ax1] + [fig.add_subplot(gs[i], sharex=ax1) for i in (1, 2, 3)]
+    return axes
+
+
+def draw(fig, axes, d, a, now_ns=None):
     import matplotlib.patches as mp
-    sig, sws = signal(d), switches(d)
+    ax1, ax2, ax3, ax4 = axes
+    for ax in axes:
+        ax.cla()
+    logged = switches(d)
+    pl = planned_switches(d, logged) if now_ns else []
+    sws = sorted(logged + pl, key=lambda r: r["on"])
+    sig = signal(d)
+    psig = planned_signal(d, now_ns) if now_ns and not sig else []
     rel = relay_records(d)
     parr = probe_arrivals(d)
     src = a.source if a.source != "auto" else ("probe" if parr else "relay")
@@ -182,91 +263,127 @@ def draw(fig, d, a):
     S = lambda t: (t - t0) / 1e9  # noqa: E731
     limit = R_MS[a.mode] + a.ts
     D = switch_gaps(arr, sws)
-    tmax = max([S(x) for x in ([sig[-1][0]] if sig else []) + (arr[-1:] if arr else []) + ([rel[-1][0]] if rel else [])] or [1])
+    if now_ns:                              # live: a switch whose window is still open is not "> 2 s" yet
+        D = [float("nan") if (dv == float("inf") and now_ns < s["off"] + 2_000_000_000) else dv
+             for s, dv in zip(sws, D)]
+    ends = ([sig[-1][0]] if sig else []) + ([psig[-1][0]] if psig else []) + arr[-1:] + ([rel[-1][0]] if rel else [])
+    if now_ns:
+        ends.append(now_ns)
+    tmax = max([S(x) for x in ends] or [1])
     xlo = max(0.0, tmax - a.window) if a.window else 0.0
+    fig.suptitle(f"C2 over 5G — demo monitor (visual aid, not a measurement)   mode: {a.mode}, "
+                 f"R + T_s = {limit:g} ms\n{d.name}", fontsize=9)
 
-    fig.clf()
-    ax1, ax2, ax3, ax4 = fig.subplots(4, 1, sharex=True, gridspec_kw={"height_ratios": [3, 3, 2.2, 1.6]})
-    fig.suptitle(f"C2 over 5G — demo monitor (visual aid, not a measurement)\n{d.name}", fontsize=9)
-    # 1 signal
-    for c in (1, 2):
-        xs = [S(t) if cell == c else None for t, cell, _ in sig]
-        ys = [dbm if cell == c else None for _, cell, dbm in sig]
-        pts = [(x, y) for x, y in zip(xs, ys)]
-        seg_x, seg_y = [], []
-        for x, y in pts:
-            seg_x.append(x if x is not None else float("nan"))
-            seg_y.append(y if y is not None else float("nan"))
-        ax1.plot(seg_x, seg_y, color=CELL_COLOUR[c], lw=1.6, label=f"cell {c}")
+    # 1 modelled serving-cell signal (the "zig-zag")
+    for series, style, tag in ((sig, "-", ""), (psig, "--", " (planned)")):
+        for c in (1, 2):
+            ax1.plot([S(t) if cell == c else float("nan") for t, cell, _ in series],
+                     [v if cell == c else float("nan") for _, cell, v in series],
+                     style, color=CELL_COLOUR[c], lw=1.6, label=f"cell {c}{tag}" if series else None)
     ax1.axhline(-100, color="grey", ls=":", lw=1)
     ax1.text(xlo, -100, " signal monitor threshold -100 dBm", va="bottom", fontsize=7, color="grey")
     ax1.set_ylabel("serving level\n(dBm, MODELLED)", fontsize=8)
-    if sig:
-        lv = [x for _, _, x in sig]
-        ax1.set_ylim(min(min(lv), -100) - 3, max(lv) + 3)
-    ax1.legend(fontsize=7, loc="lower right", ncol=2)
-    # 2 gaps
+    lv = [x for _, _, x in sig + psig]
+    ax1.set_ylim(min(lv + [-100]) - 3, max(lv + [-80]) + 3)
+    if sig or psig:
+        ax1.legend(fontsize=7, loc="lower right", ncol=2)
+    if not sws:
+        ax1.text(0.5, 0.55, "no cell switch yet\npress 'Plan (8 x 300 ms)' or run: tools/demo-switch.sh plan",
+                 transform=ax1.transAxes, ha="center", va="center", fontsize=9, color="#555555",
+                 bbox=dict(boxstyle="round", fc="#f4f4f4", ec="#bbbbbb"))
+
+    # 2 downlink receive gap: background in grey, the gap of each switch highlighted
     g = [(S(t), x) for t, x in gaps(arr)]
     if g:
-        ax2.plot([x for x, _ in g], [y for _, y in g], ".", ms=2, color="#555555")
-    ax2.axhline(limit, color=BAD, ls="--", lw=1)
-    ax2.text(xlo, limit, f" R + T_s = {limit:g} ms ({a.mode})", va="bottom", fontsize=7, color=BAD)
+        ax2.plot([x for x, _ in g], [y for _, y in g], ".", ms=2, color="#9a9a9a",
+                 label=f"normal: one message every {st_period(g):.0f} ms")
+    ax2.axhline(limit, color=BAD, ls="--", lw=1.2)
+    ax2.text(xlo, limit, f" R + T_s = {limit:g} ms ({a.mode})", va="bottom", fontsize=7.5, color=BAD)
     ax2.set_yscale("log")
     ax2.set_ylabel("downlink receive\ngap (ms)", fontsize=8)
-    ax2.set_ylim(1, max([limit * 3] + [y * 1.5 for _, y in g]))
-    for s, dv in zip(sws, D):
+    ax2.set_ylim(1, max([limit * 4] + [y * 2 for _, y in g]))
+    gt = gaps(arr)
+    for i, (s, dv) in enumerate(zip(sws, D)):
+        planned = s.get("planned")
         for ax in (ax1, ax2, ax3):
-            ax.axvspan(S(s["on"]), S(s["off"]), color=CELL_COLOUR[s["to"]], alpha=0.18, lw=0)
-        ax1.axvline(S(s["on"]), color="k", lw=0.6, alpha=0.5)
-        if dv == dv:
-            ax2.annotate(f"{'>2000' if dv == float('inf') else f'{dv:.0f}'} ms", (S(s["on"]), limit),
-                         xytext=(2, 8), textcoords="offset points", fontsize=7, rotation=90,
-                         color=OK if dv <= limit else BAD)
+            ax.axvspan(S(s["on"]), S(s["off"]), color=CELL_COLOUR[s["to"]], alpha=0.10 if planned else 0.18, lw=0)
+        ax1.axvline(S(s["on"]), color="k", lw=0.6, alpha=0.5, ls="--" if planned else "-")
+        if dv != dv:
+            continue
+        ok = dv <= limit
+        col = OK if ok else BAD
+        # the received message that closes the largest gap of this switch
+        lo = s["on"] - 500_000_000
+        hi = min(s["off"] + 2_000_000_000, sws[i + 1]["on"] if i + 1 < len(sws) else s["off"] + 2_000_000_000)
+        pts = [(t, x) for t, x in gt if lo <= t <= hi]
+        if pts and dv != float("inf"):
+            t_pk, x_pk = max(pts, key=lambda p: p[1])
+            ax2.plot([S(t_pk)], [x_pk], "o", ms=9, mfc=col, mec="k", mew=0.8, zorder=5)
+            ax2.annotate(fmt_ms(dv), (S(t_pk), x_pk), xytext=(0, 8 if i % 2 == 0 else -15),
+                         textcoords="offset points", ha="center", fontsize=7, fontweight="bold", color=col, zorder=6)
+    if g:
+        ax2.legend(fontsize=6.5, loc="lower right")
     ax2.text(1.0, 1.01, f"source: {src} ({'one-way probe, claim I instrument' if src == 'probe' else 'relay log, telemetry period resolution'})",
              transform=ax2.transAxes, ha="right", fontsize=6.5, color="grey")
-    # 3 PX4
-    st = px4_states(rel)
+
+    # 3 PX4 state (warning-or-worse texts only)
+    st = px4_states(rel, max_severity=4)
     rows = {"armed": 3, "mode": 2, "landed": 1, "text": 0}
     rel_t = [t for t, _ in rel]
-    current, last_x, stack = {}, {}, {}
+    current, last_x, level = {}, {}, {}
     for t, k, v in st:
         x = S(t)
-        if x < xlo:                                  # before the view: only remembered as the state at its left edge
+        if x < xlo:
             current[k] = v
             continue
         prev = max((u for u in rel_t if u < t), default=t)
-        if any(prev < s["on"] and t > s["off"] for s in sws):   # first seen right after a switch window: it
-            ax3.add_patch(mp.Rectangle((S(prev), rows[k] - 0.3), x - S(prev), 0.6,   # happened inside the gap
+        if any(prev < s["on"] and t > s["off"] for s in sws):     # first seen right after a switch window:
+            ax3.add_patch(mp.Rectangle((S(prev), rows[k] - 0.3), x - S(prev), 0.6,   # it happened inside the gap
                                        color="#9467bd", alpha=0.25, lw=0))
         ax3.plot([x], [rows[k]], "|", color="#9467bd", ms=10)
-        stack[k] = stack.get(k, 0) + 1 if x - last_x.get(k, -1e9) < 3 else 0      # stagger texts that are close
+        level[k] = (level.get(k, 0) + 1) % 3 if x - last_x.get(k, -1e9) < 6 else 0   # stagger close labels
         last_x[k] = x
-        ax3.text(x, rows[k] + 0.12 - 0.22 * stack[k] * (k == "text"), v[:38], fontsize=6.5, clip_on=True)
+        ax3.text(x, rows[k] + 0.12 - 0.2 * level[k], v[:34], fontsize=6.3, clip_on=True,
+                 color=BAD if k == "text" else "black")
     for k, v in current.items():
-        ax3.text(xlo, rows[k] + 0.12, f"[{v[:30]}]", fontsize=6.5, color="grey", clip_on=True)
-    ax3.set_yticks(list(rows.values()), list(rows.keys()), fontsize=7)
-    ax3.set_ylim(-0.6, 3.8)
+        ax3.text(xlo, rows[k] + 0.12, f"[{v[:30]}]", fontsize=6.3, color="grey", clip_on=True)
+    ax3.set_yticks(list(rows.values()), ["armed", "mode", "landed", "warnings"], fontsize=7)
+    ax3.set_ylim(-0.7, 3.8)
     ax3.set_ylabel("PX4 (telemetry)", fontsize=8)
-    # 4 events
+
+    # 4 one line per switch, with the margin to R + T_s
     ax4.set_yticks([])
     ax4.set_ylim(0, 1)
     for i, (s, dv) in enumerate(zip(sws, D)):
         if S(s["on"]) < xlo:
             continue
-        txt = (f"{s['from']}→{s['to']}  T_HO {s['t_ho_s'] * 1000:.0f}\ngap "
-               + ("> 2 s" if dv == float("inf") else ("n/a" if dv != dv else f"{dv:.0f}"))
-               + ("  ok" if dv <= limit else "  > R"))
-        ax4.text(S(s["on"]), 0.72 - 0.45 * (i % 2), txt, fontsize=6, color=OK if dv <= limit else BAD, clip_on=True,
+        head = f"{s['from']}→{s['to']} {s['t_ho_s'] * 1000:.0f}" + ("?" if s.get("planned") else "")
+        if dv != dv:
+            tail, col = "…", "#555555"
+        elif dv == float("inf"):
+            tail, col = "> 2 s", BAD
+        elif dv <= limit:
+            tail, col = f"{fmt_ms(dv)} +{fmt_ms(limit - dv)}", OK
+        else:
+            tail, col = f"{fmt_ms(dv)} −{fmt_ms(dv - limit)}", BAD
+        ax4.text(S(s["on"]), 0.80 - 0.30 * (i % 3), head + "\n" + tail, fontsize=6, color=col, clip_on=True,
                  linespacing=1.0)
+    ax4.text(1.0, 1.02, "per switch: from→to T_HO (ms; ? = planned) / gap D (ms) and margin to R + T_s (+ ok, − over)",
+             transform=ax4.transAxes, ha="right", fontsize=6, color="grey")
     ax4.set_xlabel("time (s)", fontsize=8)
-    ax4.set_xlim(xlo, max(tmax, xlo + 10))
-    for ax in (ax1, ax2, ax3, ax4):
+    right = max(tmax, xlo + 10)
+    ax4.set_xlim(xlo, right + max(4.0, 0.12 * (right - xlo)))    # room on the right for the newest labels
+    for ax in axes:
         ax.tick_params(labelsize=7)
         ax.grid(alpha=0.25)
-    fig.text(0.01, 0.005, "Switches follow a synthetic plan; the signal is modelled. Claim I numbers come from the 200 Hz "
-             "two-way probes of step C, not from this view.", fontsize=6, color="grey")
-    fig.tight_layout(rect=(0, 0.015, 1, 1))
+    for ax in axes[:-1]:
+        ax.tick_params(labelbottom=False)
     return sws, D
+
+
+def st_period(g):
+    v = sorted(y for _, y in g)
+    return v[len(v) // 2] if v else 0.0
 
 
 def default_dir():
@@ -283,6 +400,10 @@ def default_dir():
     return Path(c[-1])
 
 
+FOOT = ("Switches follow a synthetic plan; the signal is modelled. Claim I numbers come from the 200 Hz two-way probes "
+        "of step C, not from this view.")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("dir", nargs="?")
@@ -296,6 +417,7 @@ def main():
     ap.add_argument("--backend", default=os.environ.get("MPLBACKEND", "TkAgg"),
                     help="live: matplotlib GUI backend (default TkAgg: tkinter ships with python3; QtAgg can abort when "
                          "a pip PyQt does not match the system Qt plugins)")
+    ap.add_argument("--no-buttons", action="store_true", help="live: no buttons (view only)")
     a = ap.parse_args()
     d = Path(a.dir) if a.dir else default_dir()
     if not d.is_dir():
@@ -311,10 +433,11 @@ def main():
         return 0
 
     import matplotlib
-    import matplotlib.pyplot as plt
     if a.save:
+        import matplotlib.pyplot as plt
         fig = plt.figure(figsize=(6.4, 9.0))
-        draw(fig, d, a)
+        draw(fig, make_axes(fig, False), d, a)
+        fig.text(0.01, 0.005, FOOT, fontsize=6, color="grey")
         fig.savefig(a.save, dpi=150)
         print(f"[monitor] wrote {a.save}")
         return 0
@@ -322,18 +445,54 @@ def main():
         matplotlib.use(a.backend, force=True)
     except ImportError as e:
         sys.exit(f"[monitor] GUI backend {a.backend} not available ({e}); try --backend QtAgg, or use --save")
-    import matplotlib.pyplot as plt  # noqa: F811  (re-import after the backend switch)
-    fig = plt.figure(figsize=(6.4, 9.0))
+    import matplotlib.pyplot as plt
+    from matplotlib.widgets import Button
+    fig = plt.figure(figsize=(6.4, 9.4))
     fig.canvas.manager.set_window_title("C2 monitor")
+    axes = make_axes(fig, True)
+    fig.text(0.01, 0.005, FOOT, fontsize=6, color="grey")
+    state = {"proc": None, "what": ""}
+    status = fig.text(0.5, 0.105, "", ha="center", fontsize=7.5, color="#555555")
+
+    def run(what):
+        if state["proc"] is not None and state["proc"].poll() is None:
+            status.set_text(f"busy: '{state['what']}' is still running")
+            return
+        log = open(d / f"demo_switch_{what}_{time.strftime('%H%M%S')}.txt", "w")
+        state["proc"] = subprocess.Popen([str(ROOT / "tools" / "demo-switch.sh"), what], stdout=log,
+                                         stderr=subprocess.STDOUT, cwd=ROOT)
+        state["what"] = what
+        status.set_text(f"running: tools/demo-switch.sh {what}")
+
+    def toggle_mode(_):
+        modes = sorted(R_MS)
+        a.mode = modes[(modes.index(a.mode) + 1) % len(modes)]
+        b_mode.label.set_text(f"Mode: {a.mode}")
+
+    buttons = []
+    if not a.no_buttons:
+        b_plan = Button(fig.add_axes([0.04, 0.045, 0.30, 0.045]), "Plan (8 x 300 ms)")
+        b_long = Button(fig.add_axes([0.36, 0.045, 0.27, 0.045]), "Long switch")
+        b_mode = Button(fig.add_axes([0.65, 0.045, 0.31, 0.045]), f"Mode: {a.mode}")
+        b_plan.on_clicked(lambda _: run("plan"))
+        b_long.on_clicked(lambda _: run("long"))
+        b_mode.on_clicked(toggle_mode)
+        buttons = [b_plan, b_long, b_mode]          # keep references: matplotlib widgets need them
     plt.ion()
-    print(f"[monitor] live on {d} (Ctrl+C to stop)", flush=True)
+    print(f"[monitor] live on {d} (close the window or Ctrl+C to stop)", flush=True)
     try:
         while plt.fignum_exists(fig.number):
-            draw(fig, d, a)
+            if state["proc"] is not None and state["proc"].poll() is not None:
+                rc = state["proc"].returncode
+                status.set_text(f"'{state['what']}' finished (rc={rc})" + ("" if rc == 0 else
+                                f": see {d.name}/demo_switch_{state['what']}_*.txt"))
+                state["proc"] = None
+            draw(fig, axes, d, a, now_ns=time.monotonic_ns())
             fig.canvas.draw_idle()
             plt.pause(a.interval)
     except KeyboardInterrupt:
         pass
+    del buttons
     return 0
 
 
