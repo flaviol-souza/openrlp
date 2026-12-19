@@ -2454,3 +2454,74 @@ Not yet tested: sending the stream over the payload session (PSI 1). The plugin 
   - **Probable cause (diagnosis from the logs, not yet tested):** the `waypoints` profile sends only HEARTBEAT, GLOBAL_POSITION_INT and SYS_STATUS at 1 Hz. It has no EXTENDED_SYS_STATE (landed state) and no ATTITUDE, so QGC cannot show that the vehicle is flying. The drone obeyed; the pilot display did not show it.
   - The MAVSDK stand-in passed because it waits for the relative altitude, not for the landed state.
 - **Video: not shown in either profile.** This is expected: the demo uses `gz_x500`, which has no camera. The camera decision is still open.
+
+## 2026-12-19 — Item 10b plan (DRAFT, for the owner's acceptance): cell-switch demo and live monitor
+**Context.** The owner's QGC acceptance (entry above) showed two things:
+- a 300 ms interruption is invisible in QGC;
+- the 3-message `waypoints` profile leaves the pilot display blind to the flight state.
+
+The owner asked for a live monitor beside QGC that shows *when* each cell switch happens. The model is the time plot of the **modelled serving-cell signal** from step C (top panel of `fig_signal_vs_gap.py`, the "zig-zag").
+
+**Decisions already taken by the owner in the discussion:**
+- The video, the camera and Grafana/Prometheus come after v1. The Wireshark I/O graph is dropped.
+- The monitor is a **visual aid only**. No claim and no number in the paper comes from it.
+- It shows the PX4 reaction, to prove that the PX4 telemetry is read.
+- It is a narrow window beside QGC, so that everything fits on one screen.
+- **Cell switches follow a synthetic plan in v1 (i):** the flight does not cause them, and this is said in the video. **Switches driven by the drone's real position (ii)** go to the next phase. They are the seed of the plan- and telemetry-aware cell controller (θ₂).
+
+### 10b-1 Pilot telemetry profile for the demo
+- New `tools/telemetry/waypoints-pilot.txt`, 1 Hz: HEARTBEAT, GLOBAL_POSITION_INT, SYS_STATUS, **EXTENDED_SYS_STATE, ATTITUDE**.
+- **`tools/telemetry/waypoints.txt` is NOT changed:** the published runs record its SHA-256.
+- Its payload rate is measured and reported against the TS 22.125 figure used for `waypoints`. Nothing is typed by hand.
+- `demo-up.sh --telemetry` accepts it.
+
+### 10b-2 Demo with two cells and a home position
+`tools/demo-up.sh` gains:
+- **`--cells 2`:** runs `cellctl setup --cells 2` and `cellctl run` with a plan from `tools/signal-plan.py` (the step C tools, unchanged). The capacity is high, so the only effect is the switch window.
+- **`--t-ho`:** the drop window. The demo shows two switch types:
+  - 300 ms, the claim I window;
+  - a long one, outside the standard: **(default) 12 s, above `COM_DL_LOSS_T`**, so that the PX4 data-link-loss failsafe can trigger. The value of that parameter is read from the running PX4 (`param show`), not assumed.
+- **`--home LAT,LON,ALT`:** sets `PX4_HOME_LAT/LON/ALT`, which PX4 1.18 applies to the Gazebo world origin at start (checked in `px4-rc.gzsim`). Demo default: ITA, in front of the Computer Science building, **-23.209581, -45.875311** (from the owner, Google Maps). The altitude comes from the owner; it is not checked here.
+- Measurements keep the PX4 default origin, so their configuration does not change.
+- A "simulation" caption is required, because the site is in controlled airspace next to SJC airport.
+
+### 10b-3 Relay timestamps
+`qgc-relay.py --log FILE` writes one line per drone datagram:
+- `t_recv_ns` from **CLOCK_MONOTONIC**, the same kernel clock as `cellctl`'s `switch.csv` and `signal.csv`;
+- the size;
+- the raw MAVLink bytes, in hex, for messages the monitor parses (HEARTBEAT, STATUSTEXT, EXTENDED_SYS_STATE, SYS_STATUS).
+
+The relay still does not parse MAVLink. The log goes to `results/demo_<stamp>/` (demo runs are named `demo_*` and are never measurement runs).
+
+### 10b-4 Monitor `tools/demo/c2-monitor.py`
+matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `signal.csv`, and the PX4 messages decoded with pymavlink (already a dependency). Four panels share one time axis:
+1. **Modelled serving-cell level** (dBm): coloured by cell, a vertical mark at each switch, and the -100 dBm monitor threshold. This is the zig-zag.
+2. **Downlink C2 receive gap** (ms, log scale), the switch window shaded, and the limit **R + T_s**.
+   - R is imported from `tools/figures/common.py` (`R_MS`), never typed.
+   - The mode is shown on the plot (default `waypoints`, R = 1000 ms; `stick` is optional, labelled "not conformant, no video").
+   - Green below the limit, red above.
+   - **Caption:** downlink only, with the resolution of the telemetry period; the claim I numbers come from the 200 Hz probes, not from this plot.
+3. **PX4 state:** armed, flight mode, landed state, failsafe, and STATUSTEXT lines. Each event is placed **on the drone's clock** (`time_boot_ms` aligned to CLOCK_MONOTONIC with the offset of recent messages), and marked when it is received. An event that happened during a gap is drawn where it happened, with its late arrival shown.
+4. **Event strip:** for example "switch 1→2, T_HO 300 ms, gap 3xx ms: within R".
+
+**Rigour rules:**
+- **(R1) Live equals replay.** The live view only draws from the logged files. `--replay DIR --save fig.pdf` redraws any demo run afterwards.
+- **(R2) It runs without a screen:** `--save` with a non-interactive backend.
+- **(R3) It stays out of the claims,** and the README says so.
+- **(R4) It does not disturb the path.** The relay only appends lines, and the parsing happens in the monitor process on the host. The measurement guard stays.
+
+### 10b-5 Test of the monitor (fixed now)
+- **(T1) Replay of a published step C run** (`m4a_gap_c1_stick_t300_1`, from the release). Panel 1 must equal the top panel of `fig_signal_vs_gap.py`: the same serving cell and dBm at every tick, the same 8 switch instants. Panel 2 is built from the probe receive file (`d2g_recv.csv`) instead of the relay log. **PASS:** every gap the monitor reports at a switch equals the step C analysis `c2gaps` value for that switch to within 1 ms.
+- **(T2) Headless demo run**, with `--save`:
+  - the 300 ms switch shows a gap below R;
+  - the long switch shows a gap above R;
+  - panel 3 shows the PX4 failsafe event if PX4 triggers one;
+  - if PX4 does not trigger one, that is reported as found, not forced.
+- **(T3) The owner's acceptance on screen:** QGC and the monitor side by side, with `waypoints-pilot`. Takeoff, mission, both switches and landing are visible.
+
+### 10b-6 Texts
+`docs/demo.md` (monitor, the two switches, the home option, captions), the README "Demonstração" subsection, and `--help` headers.
+
+**Out of scope:** the video recording, the camera, Grafana, and position-driven switches (ii).
+
+**Decision for the owner:** accept 10b-1 to 10b-6, including the long switch of 12 s and the test T1 with its 1 ms tolerance.
