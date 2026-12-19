@@ -207,6 +207,18 @@ Todas as figuras de uma vez: `tools/reproduce.sh` (cerca de 280 MB de dados, cer
 
 **Limitações conhecidas** (detalhes em [`README.en.md`](README.en.md#known-limitations)): o rádio é abstrato (o UERANSIM não tem escalonador); o passo C cobre uma configuração, sem congestionamento e com sinal modelado; o modo stick não é conforme (a norma exige vídeo); 40 trocas por célula caracterizam a interrupção mas não demonstram uma probabilidade de falha pequena.
 
+## Demonstração com QGroundControl (opcional, não é medição)
+
+O QGroundControl, no host, pilota o drone **através do 5G**. A telemetria e os comandos passam pelo plano de usuário 5G até a GCS; um relay em `gcs`, depois da UPF, liga a GCS ao QGC, como uma estação de solo real.
+
+```bash
+tools/demo-up.sh                          # perfil px4-default: tela fluida, não conforme à norma
+tools/demo-up.sh --telemetry waypoints    # perfil conforme (TS 22.125, 1 Hz): o que o piloto vê de fato
+tools/demo-down.sh                        # depois: ./compose/up.sh && ./compose/check.sh antes de medir
+```
+
+Enquanto a demo está ligada, toda ferramenta de medição se recusa a rodar. Passos, critérios de aceite, roteiro do vídeo e a viabilidade da câmera: [`docs/demo.md`](docs/demo.md).
+
 # LICENSE
 
 - **Código:** MIT, ver [`LICENSE`](LICENSE).

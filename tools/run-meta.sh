@@ -3,12 +3,20 @@
 #
 #   tools/run-meta.sh            full metadata (record at the START of the run)
 #   tools/run-meta.sh --thermal  only temperature and actual frequency (record at the END and compare)
-#   tools/run-meta.sh --check-ac exits 1 if the laptop is on BATTERY (rule: always measure on AC power)
+#   tools/run-meta.sh --check-ac exits 1 if the laptop is on BATTERY (rule: always measure on AC power), or if the
+#                                QGC demo is on (tools/demo-up.sh: it changes the C2 traffic; item 10)
 #
 # On a laptop, AC/battery and thermal throttling change the result as much as the C-states.
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PS=/sys/class/power_supply
+
+# 1 if the QGC demo relay runs in gcs (marker /tmp/demo_on, or a qgc-relay process); 0 otherwise or no gcs.
+# The pattern 'qgc-rela[y]' does not match this shell's own command line.
+demo_on() {
+  if docker exec gcs sh -c 'test -e /tmp/demo_on || grep -lq "qgc-rela[y]" /proc/[0-9]*/cmdline' >/dev/null 2>&1; then
+    echo 1; else echo 0; fi
+}
 
 # "online" | "battery" | "n/a"  (no registered Mains-type source = n/a)
 ac_state() {
@@ -44,6 +52,10 @@ case "${1:-}" in
       echo "ERROR: the laptop is on BATTERY. Plug it in: the firmware throttles the CPU and invalidates the measurement." >&2
       exit 1
     fi
+    if [ "$(demo_on)" = 1 ]; then
+      echo "ERROR: the QGC demo is on (relay in gcs). Stop it first: tools/demo-down.sh. Never measure during the demo." >&2
+      exit 1
+    fi
     exit 0 ;;
   --thermal)
     echo "date=$(date -Is)"; thermal; exit 0 ;;
@@ -56,6 +68,7 @@ echo "uptime=$(uptime)"
 echo "git_commit=$(git -C "$ROOT" rev-parse HEAD)"
 echo "git_dirty=$(git -C "$ROOT" status --porcelain | wc -l)"
 echo "kernel=$(uname -r)"
+echo "demo_on=$(demo_on)"
 for img in free5gc-compose-drone free5gc-compose-gcs; do
   echo "image_$img=$(docker image inspect -f '{{.Id}}' "$img" 2>/dev/null || echo n/a)"
 done

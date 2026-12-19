@@ -2389,3 +2389,57 @@ No new release is needed. The fresh-clone gate from GitHub runs after the push.
   3. What is its bitrate? The abstract radio has one queue per cell, so video would delay the C2.
 
   If any of these fails, the camera leaves v1 and is written down as future work. The core demo does not depend on it.
+
+## 2026-12-19 — Item 10 build: relay, demo scripts and guard, tested without a screen; camera feasibility (partial)
+**10-1 `tools/demo/qgc-relay.py`** (standard library, runs in `gcs`):
+- It listens on 14550, forwards to QGC on the host, and sends QGC's datagrams back to the drone address it last heard.
+- An optional one-way video port (`--video-listen`) is available.
+- It writes `/tmp/demo_on` with its pid, and removes it on SIGTERM.
+
+**The `dn` network is `internal: true`.** It was checked that the gcs container still reaches the host on the bridge address (`10.100.201.1`): a UDP datagram from gcs arrived on the host.
+
+**10-2 Demo scripts:**
+- `tools/demo-up.sh [--telemetry px4-default|waypoints|stick]`, the owner's condition (b):
+  - refuses if a measuring tool is running, or if gtp5g is not loaded;
+  - brings up a fresh stack with the chosen profile;
+  - requires `check.sh` ALL OK;
+  - starts the relay, with the host address read from the gcs network's IPAM gateway.
+- `tools/demo-down.sh [--keep-stack]`: SIGTERM to every relay process (the slim image has no `kill`), checks the marker, then stack down.
+
+**10-3 Guard.** `run-meta.sh --check-ac` refuses when the marker exists or a `qgc-relay` process runs in gcs. `run-meta.sh` also records `demo_on=` in every run's metadata.
+
+**Tested on the lab host:**
+
+| Case | Result |
+|---|---|
+| relay running | refused |
+| relay's `sh` wrapper killed but python alive | refused, because of the process (this case led to the pid handling in `demo-down`) |
+| stale marker only | refused |
+| no demo | allowed |
+
+shellcheck and pyflakes are clean.
+
+**Acceptance steps run without a screen** (MAVSDK in a container on the host network, on the port QGC uses, standing in for QGC):
+- **`px4-default`:**
+  - `demo-up` gave `check.sh` ALL OK;
+  - a second `check.sh` **during the demo** gave ALL OK: 0 clear-text MAVLink packets on the UE `eth0`, 2959 MAVLink packets on the C2 tunnel;
+  - the smoke flight through the relay passed (arm, take off to 5 m, land, disarm, 26 s);
+  - the relay saw the drone at `10.61.0.1`, the C2 session: 15 049 messages to the "QGC" and 38 commands back.
+- **`waypoints`:** `check.sh` ALL OK; smoke flight PASSED in 28 s; 138 messages to the "QGC" and 29 back.
+- **After `demo-down`:** the guard allows, and a fresh normal-profile `up.sh` + `check.sh` gives ALL OK.
+
+**QGC itself (acceptance 1–2) is to be checked by the owner on the screen.**
+
+**Camera feasibility** (a throwaway container from the drone image, outside the testbed networks):
+1. **Headless rendering: yes.** The `x500_mono_cam` image topic publishes frames.
+2. **Stream: yes.** H.264 over UDP to `127.0.0.1:5600`, 593 packets and 49 kB in 5 s with the drone on the ground, about 78 kb/s.
+3. **CPU: about 570 % of a core** (three readings, 565–583 %), against 30 % for `gz_x500` without a camera on the same host. This is software rendering.
+
+Not yet tested: sending the stream over the payload session (PSI 1). The plugin has "UDP Host" and "Base UDP Port" settings, and a forwarder in the drone namespace with a policy route on the `10.60.x` address is the alternative.
+
+**Consequence:**
+- The camera cannot be part of the minimum configuration (4 vCPU) or of any measurement.
+- It is feasible only as a demo on the lab host (12 cores).
+- **Decision for the owner:** keep it as a lab-only demo (test 2 next), or leave it for after v1.
+
+**Text:** new `docs/demo.md` (path, steps, acceptance, video script, camera table), and a README subsection "Demonstração com QGroundControl". `readme-check.py`: OK.
