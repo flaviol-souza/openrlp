@@ -2321,3 +2321,50 @@ No new release is needed. The fresh-clone gate from GitHub runs after the push.
 - All of it is rebuilt from published data by one command.
 
 **Next:** item 10, the QGroundControl demo and the video.
+
+## 2026-12-19 — Item 10 plan (DRAFT, owner acceptance required): QGroundControl demo and video
+**What the roadmap asks** (`docs/roadmap.md`, step 7 and the "Demo and paper" boxes):
+- QGC shows the drone, arms and takes off through a **separate demo mode**, and the normal `check.sh` still passes.
+- There is a demo video.
+- QGC runs on the host and is **never on during measurements**, because it changes the C2 traffic.
+
+**The constraint that shapes the design.** The drone's only path to the GCS is the 5G user plane: PX4 → UE `uesimtun` → UPF → `dn` → `gcs` (10.100.201.18), MAVLink to UDP 14550. The host is not on that path, and it must not be. Giving the host a route into the UE pool would bypass the isolation that `check.sh` verifies.
+
+**Design (proposal):**
+- **10-1 Relay in the GCS:**
+  - A new `tools/demo/qgc-relay.py`: about 60 lines of Python, standard library only, run inside the `gcs` container.
+  - It listens on 14550, where the drone's MAVLink already arrives through 5G. It forwards each datagram to QGC on the host, at the `dn` bridge gateway (read at run time from `ip route`) on UDP 14550.
+  - It sends QGC's datagrams back to the drone's address and port as seen by the relay, so the commands from QGC also cross the 5G user plane.
+  - The C2 path inside the testbed is unchanged. The only added hop is GCS → host display, outside the measured system: the screen of a real ground station.
+- **10-2 Demo profile:**
+  - **`tools/demo-up.sh`:**
+    1. refuses if a measurement run is open;
+    2. `compose/up.sh` with `C2_TELEMETRY_PROFILE=px4-default` (the full SITL streams, so QGC shows attitude, map and battery smoothly);
+    3. `check.sh` ALL OK;
+    4. starts the relay, and writes the marker `/tmp/demo_on` in `gcs`.
+  - **`tools/demo-down.sh`:** stops the relay, removes the marker, then `compose/down.sh`.
+  - The demo telemetry is **not conformant** (TS 22.125) and is labelled so.
+- **10-3 Guard: no demo during measurements.** `tools/run-meta.sh --check-ac`, called by every measuring tool before it starts, also refuses when the marker or a relay process exists in `gcs`. This is tested before use, with the marker set by hand.
+- **10-4 Acceptance**, fixed now, run by the owner on the host because QGC needs a screen:
+  1. QGC (AppImage) connects by itself on UDP 14550 and shows the vehicle, its position on the map and its attitude.
+  2. From QGC: arm, take off to 10 m, fly a 2-waypoint mission, then return and land.
+  3. **The commands crossed 5G:** while QGC is connected, the `check.sh` captures still show no MAVLink in clear text on the UE `eth0`, and MAVLink inside the C2 tunnel.
+  4. After `demo-down.sh`, a fresh `up.sh` and **`check.sh` ALL OK** in the normal profile.
+- **10-5 Video**, about 3 min, recorded by the owner (screen capture, for example OBS):
+  1. the architecture figure and the 5G-only path (20 s);
+  2. `up` and `check.sh` ALL OK (sped up);
+  3. QGC: arm, take off, mission (60 s);
+  4. a terminal showing GTP-U on the host and MAVLink only inside the tunnel;
+  5. optionally, a live capacity step (`cellctl`) or a cell switch with T_HO = 300 ms, and its effect on the C2.
+  - The agent writes the script in `docs/demo.md`, and the README links the video.
+- **10-6 Text:** a README section "Demonstração", `docs/demo.md` (steps, acceptance, what is not shown), and the roadmap boxes.
+
+**What the agent can and cannot do.**
+- The agent builds and tests 10-1 to 10-3 without a screen: the relay is checked with MAVSDK from a second container, and the guard by self-test.
+- The owner downloads QGC, runs the acceptance and records the video. Downloading and installing QGC is the owner's action.
+
+**Decisions for the owner:**
+- (a) **Relay in the GCS container** (recommended). Alternative: a QGC-style link from the host straight into the drone. It is rejected, because it bypasses the 5G isolation.
+- (b) **Demo telemetry `px4-default`** (recommended, for a smooth display). Alternative: the conformant `waypoints` profile (1 Hz). QGC then works but updates slowly.
+- (c) **Live radio effect in the video** (step 5). Recommended: **yes, the cell switch at T_HO = 300 ms**, because it shows the paper's claim I visually. What QGC displays during a 300 ms gap is not known yet. The agent checks it in the build, and drops step 5 if nothing is visible.
+- (d) **Where the video lives:** the owner's choice, for example an unlisted YouTube link plus a copy in the Zenodo record at submission.
