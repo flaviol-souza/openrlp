@@ -60,9 +60,9 @@ A v1 é a ferramenta que vai ao Salão de Ferramentas do SBRC 2027: C2 real de d
 *Reprodutibilidade e artefato (selos D, F, S e R)*
 
 - [ ] Cada conjunto de dados do artigo numa release com tag, com SHA-256 conferido após o download.
-- [ ] README no modelo da comissão de artefatos, com a seção de segurança (contêineres privilegiados, grupo docker).
+- [x] README no modelo da comissão de artefatos, com a seção de segurança (contêineres privilegiados, grupo docker). *2026-12-19: `README.md` (modelo do CTA 2026), conferido por `tools/readme-check.py`.*
 - [ ] Um comando reproduz cada figura do artigo a partir dos dados brutos.
-- [ ] Licenças de terceiros verificadas.
+- [x] Licenças de terceiros verificadas. *2026-12-19: `THIRD_PARTY.md`; dados em CC BY 4.0 (`LICENSE-DATA`).*
 
 *Demonstração e artigo*
 

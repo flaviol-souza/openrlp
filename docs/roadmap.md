@@ -64,9 +64,9 @@ v1 is the tool that goes to the SBRC 2027 Tools Track (Salão de Ferramentas): r
 *Reproducibility and artifact (badges D, F, S and R)*
 
 - [x] Each dataset of the paper in a tagged release, with SHA-256 checked after download. *2026-12-19: `tools/fetch-data.sh`, `data/releases.sha256` (logbook, item 6).*
-- [ ] README following the artifact committee's template, with the security section (privileged containers, docker group).
+- [x] README following the artifact committee's template, with the security section (privileged containers, docker group). *2026-12-19: `README.md` (pt, CTA 2026 template), checked by `tools/readme-check.py` (logbook, item 7).*
 - [x] One command reproduces each figure of the paper from the raw data. *2026-12-19: `tools/reproduce.sh`, gate PASS from a fresh clone (`docs/REPRODUCE.md`).*
-- [ ] Third-party licenses verified.
+- [x] Third-party licenses verified. *2026-12-19: `THIRD_PARTY.md`; data under CC BY 4.0 (`LICENSE-DATA`).*
 
 *Demo and paper*
 
