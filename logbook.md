@@ -2077,3 +2077,12 @@ The security section recommends a throwaway VM to reviewers.
   - **Mocked full session** in a scratch tree, with the stack and `m3-repeat.sh` stubbed and the real guard, aggregate and verdict: the right order; the tampered A3 is renamed `DESCARTADA_` (run and manifest) and replaced by `_6`; both aggregates and the verdict are written.
 
 **Next:** the owner reboots the host, and starts the session as below. The agent does not reboot.
+
+## 2026-12-19 — Item 8: false STOP in the session preflight (gtp5g check); fixed before any run
+**What happened.** The owner rebooted (boot `faa0670f`) and ran `./host/load-modules.sh`, which loaded gtp5g. Then `tools/m3-boot2-session.sh --dry-run` stopped with "gtp5g not loaded", a false STOP.
+
+**Cause.** The check was `lsmod | grep -q '^gtp5g'` under `set -o pipefail`. `grep -q` exits at the first match; if `lsmod` is still writing, it dies of SIGPIPE, and the pipeline fails although the module is loaded. In 200 tries the agent did not reproduce it, so the cause is probable, not shown. The module was loaded: `/sys/module/gtp5g` exists.
+
+**Fix.** The check is now `[ -d /sys/module/gtp5g ]`, which does not depend on a pipe. shellcheck is clean.
+
+**Dry run on boot `faa0670f`** (up 2 min): preconditions OK, nothing ran. No measurement and no file in `results/`, so the boot stays fresh for the session.

@@ -37,7 +37,7 @@ for p in "$PA" "$PB"; do
   done
 done
 "$ROOT/tools/run-meta.sh" --check-ac || die "not on AC power"
-lsmod | grep -q '^gtp5g' || die "gtp5g not loaded: run ./host/load-modules.sh first"
+[ -d /sys/module/gtp5g ] || die "gtp5g not loaded: run ./host/load-modules.sh first"   # not 'lsmod | grep -q': under pipefail, grep -q can exit first and lsmod dies of SIGPIPE (false STOP, 2026-12-19)
 ORDER=(A1 B1 A2 B2 A3 B3 A4 B4 A5 B5)
 say "boot $BOOT, up $(uptime -p | sed 's/^up //'); date $DATE"
 say "plan: ${ORDER[*]} (A=${PA}_i shared, B=${PB}_i bypass); one replacement _6 per condition if needed; ~50 min"
