@@ -2212,3 +2212,43 @@ Three tool defects were found and fixed during the item:
 **Kept for after v1 (method):** measure the reference inside the step run (before and after, or in-run segments at 100 Mb/s), and state the mean rule in ms, sized against the known run-to-run variation of the base RTT. That would be a new pre-registration, not a replacement of this one.
 
 **Next:** item 9, outlier classification.
+
+## 2026-12-19 — Item 9 plan (DRAFT, owner acceptance required): outlier classification for claim L
+**Criterion, already in the roadmap since 2026-12-03** (`docs/roadmap.md`, M3): "Every outlier point classified; the unexplained ones below 1% of the samples and listed." It is not a new rule. The aggregates already printed the per-run counts, so this is a check of a fixed criterion on data already seen, not a blind test.
+
+**What exists:**
+- `tools/m3-outliers.py` classifies every probe point with RTT > step median + 1 ms, using the `ran` capture, the controller log and `procload.csv`. It writes `outliers.{txt,json}` into each run.
+- Classes: SI broadcast, RRC, heartbeat ack, UE heartbeat, UE/drone side, tc update, "probable: host load" (rule fixed 2026-12-04), and "not explained".
+- Counts already in the aggregates:
+
+  | Runs | Points | Not explained | Main class |
+  |---|---|---|---|
+  | claim L, boot 1 (2026-12-04, 5 runs) | 157 | 15 | 135 UE heartbeat |
+  | claim L, boot 2 (2026-12-19, 5 runs) | 144 | 1 | 135 UE heartbeat |
+  | boot 2, bypass (5 runs, descriptive) | 3 | 2 | — |
+
+  In bypass, the UE heartbeat leaves the data queue, and its class disappears, as M3.1 predicted.
+- **Limit:** the boot-1 runs predate `procload.csv`, so the host-load class cannot be tested on them (base rate "n/a"). Their unexplained points stay "not explained, candidate: host event". They are not reclassified after the fact.
+
+**Plan:**
+- **9-1 Pure function.** Split `classify(run)` out of `m3-outliers.py`, computing without writing, as was done for `m3-analyze.py`'s `analyze()` in item 6. Check that it reproduces the stored `outliers.json` of all 20 M3 step runs byte for byte (rep and ctl of boot 1; rep and byp of boot 2), and that `main()` output is unchanged.
+- **9-2 Report tool:** `tools/figures/tab_outliers.py`, recomputed from the raw files of the published releases, so `reproduce.sh --only L` also rebuilds it. It writes:
+  - `tab_outliers.csv`: **one row per outlier point**, with run, boot, step, seq, time, RTT, excess per direction and class. This is the "listed" part of the criterion.
+  - `tab_outliers.tex`: points per class and boot, then per run the samples, outliers, unexplained count and **unexplained / samples in %**.
+  - The denominator is the probe samples used by `m3-analyze` (the 3 steps without their guard windows, n = 700 per step, 2100 per run).
+- **9-3 Verdict**, by the roadmap criterion:
+  - **PASS** if every point has a class, and unexplained / samples < 1 % **in every claim-L run** (10 runs).
+  - The pooled share is reported too.
+  - Already visible: the largest is 5 of 2100 = 0.24 % (`m3_rep_2026-12-04_3`).
+  - B is reported without a rule.
+- **9-4 Text:**
+  - a README line for claim L, about what the outliers are: mostly the UE heartbeat sharing the data queue in "shared" mode, and gone in "bypass";
+  - `docs/REPRODUCE.md`;
+  - the roadmap box;
+  - a gate run (`reproduce.sh --only L` from local packages, byte-identical to the lab), since no new release is needed.
+
+**Out of scope:** the claim-I runs (step C). Their instrument measures gaps D, not RTT outliers. Every D is already checked against the drop window by the item 6 tables.
+
+**Decisions for the owner:**
+- (a) **Unit of the 1 % rule.** **Recommended:** per run, the stricter reading; the pooled share is reported too. Alternative: pooled only.
+- (b) **Scope.** **Recommended:** the 10 claim-L runs are the criterion; B and the 5 `m3_ctl` runs are descriptive. Alternative: all 20 under the criterion.
