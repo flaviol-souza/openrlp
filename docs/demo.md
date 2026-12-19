@@ -37,7 +37,7 @@ tools/demo-down.sh
 - **Two cells at 100 Mb/s each,** so the only effect of a switch is its drop window. The plan and the signal are the
   step C files: the trajectory is **synthetic**, and the flight in QGC does not cause the switches.
 - **Home:** ITA, São José dos Campos, in front of the Computer Science building (-23.209581, -45.875311).
-  - The altitude is 646 m. This is the elevation of the SBSJ airport, used as a **provisional** value.
+  - The altitude is 646 m (the elevation of the SBSJ airport), confirmed by the owner on 2026-12-19.
   - The site is in controlled airspace next to the airport. Captions must say "simulation".
   - Measurements keep the PX4 default origin.
 - **A downlink probe runs during the demo:** 50 Hz, 100 B, drone → GCS, about 40 kb/s. It is the claim I instrument,

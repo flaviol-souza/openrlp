@@ -34,12 +34,12 @@ v1 is the tool that goes to the SBRC 2027 Tools Track (Salão de Ferramentas): r
 | In v1 | Milestone | Status |
 | --- | --- | --- |
 | Host, 5G core, drone over 5G, validated probe, trace-driven radio | M0–M3 | Done |
-| RLS control (heartbeats and SI) in a priority class | M3.1 | To do |
+| RLS control (heartbeats and SI) in a priority class | M3.1 | Done (2026-12-04): a separate class outside the data queue ("bypass"), not strict priority (logbook 2026-12-04) |
 | K cells and cell switch (H0), no load | M4a | Done with known limitations (2026-12-14) |
 | C2 interruption during a cell switch (one-way streams, survival time, modelled signal) | Step C | Done (2026-12-15) |
-| Pluggable load interface, validated only with constant UDP | M4c | Optional: included if it fits the schedule |
-| Demo mode with QGroundControl | Demo | To do |
-| Artifact package: badges README, evaluation VM, minimal test | Artifact | To do |
+| Pluggable load interface, validated only with constant UDP | M4c | Not included in v1 (optional; left out of the scope, 2026-12-19) |
+| Demo mode with QGroundControl | Demo | Done (2026-12-19, items 10 and 10b) |
+| Artifact package: badges README, evaluation VM, minimal test | Artifact | Done (2026-12-18/19, items 4–8) |
 
 **Outside v1:** load models (crowd or another requested by the co-advisor, M4d); application profiles from TS 22.125 and SAIL (C1, M4b); θ₁ (M5), θ₂ (M6) and USSF (M7); more than one drone; payload video.
 
@@ -47,15 +47,23 @@ v1 is the tool that goes to the SBRC 2027 Tools Track (Salão de Ferramentas): r
 
 *Operation*
 
-- [ ] On a clean Ubuntu 22.04 VM: `git clone --recurse-submodules`, host preparation, `up.sh` and `check.sh` with ALL OK, with no manual intervention, in under 60 min including downloads.
-- [ ] `check.sh` verifies: C2 only over 5G, `ran` network with RLS only, `tc` only on `ran` and `ifb0`, N3 and UPF without shaping, 2 PDU sessions, all containers without restarts.
-- [ ] Smoke test: heartbeat, position, arm and take off.
+- [x] On a clean Ubuntu 22.04 VM: `git clone --recurse-submodules`, host preparation, `up.sh` and `check.sh` with ALL OK, with no manual intervention, in under 60 min including downloads. *2026-12-18: PASS in about 10 min 20 s on a clean 4 vCPU / 8 GB VM (QEMU/KVM). The only manual step is the reboot after the HWE kernel, followed by running the same command again, as written in the README (logbook, item 4 CLOSED; `data/manifests/install/`).*
+- [x] `check.sh` verifies: C2 only over 5G, `ran` network with RLS only, `tc` only on `ran` and `ifb0`, N3 and UPF without shaping, 2 PDU sessions, all containers without restarts. *Every one of these checks is in `compose/check.sh`, along with "ue and gcs share no network", "UPF without NAT" and "0 clear-text MAVLink on the ue eth0"; `ALL OK` on the clean VM (item 4).*
+- [x] Smoke test: heartbeat, position, arm and take off. *2026-12-18: it also hovers, lands and disarms over the 5G C2 session (logbook, item 3; `images/gcs/smoke_test.py`).*
 
 *Validation (the paper's results)*
 
-- [ ] Probe: instrument noise by loopback and cross-check with TIMESYNC under a known perturbation.
-- [ ] Capacity step: 5 repetitions on at least 2 boots, mean error within ±2% at each step.
-- [ ] Separate RLS control: at the 100 kb/s step, the points behind a heartbeat drop to near zero and p99 is close to the predicted value.
+- [x] Probe: instrument noise by loopback and cross-check with TIMESYNC under a known perturbation. *2026-12-04 (M2):*
+  - *loopback p99 is 0.12 ms, against 0.94–1.04 ms for the testbed;*
+  - *under an injected netem delay, the probe and MAVLink TIMESYNC differ by less than 0.04 ms (run `m2_crosscheck_2026-12-04`, logbook 2026-12-04).*
+- [ ] Capacity step: 5 repetitions on at least 2 boots, mean error within ±2% at each step. *2026-12-19: **not met**, recorded as a known limitation (README, claim L).*
+  - *The 5 repetitions were run on each of 2 boots.*
+  - *Boot 1 passed; boot 2 failed by 0.05 points at step 3 (−2.05 %), as pre-registered (logbook, item 8).*
+  - *What the paper claims instead: every step of the 10 runs is within ±10 % of the prediction.*
+- [x] Separate RLS control: at the 100 kb/s step, the points behind a heartbeat drop to near zero and p99 is close to the predicted value. *2026-12-04, interleaved on one boot (`m3_ctl_2026-12-04_{1..5}`):*
+  - *points behind the UE heartbeat: 0 in bypass, against 27–28 shared;*
+  - *p99 at 100 kb/s: 32.24–32.76 ms in bypass, against 37.1 ms shared;*
+  - *about 0.3–0.7 ms above the median (logbook 2026-12-04, "RLS control outside the data queue").*
 - [x] Isolation between cells: under a capacity step in cell B (with traffic), cell A's C2 RTT is equivalent within ±0.5 ms at p50 and p99 (TOST, 90% CI, 10 balanced step-vs-sham pairs, one boot, `data/manifests/m4a_iso3_2026-12-12_verdict.txt`). *Rewritten 2026-12-12: the original wording ("does not change ... beyond the noise") is a test of no difference, which failed twice for design reasons (logbook 2026-12-05 and 2026-12-07); the claim is equivalence within a stated margin, not "B does not affect A".*
 - [ ] Cell switch: same IP before and after; measured interruption within ±10% of the configured T\_HO (probe at 200 Hz); RTT starts following the capacity of the new cell; 5 repetitions. *2026-12-14: **not met**, recorded as a known limitation (README). Same IP, no RLF and the drop behaviour passed the functional check (step 3); the measurement (step 4) passed at T_HO = 300 ms for the interruption, failed at 100 ms in 1 of 10 switches (115 ms) and failed the RTT mean tolerance (logbook 2026-12-14).*
 - [x] C2 interruption at a cell switch (step C, added 2026-12-15 after the M1 review "R->SAIL"): pre-registered design (two one-way streams at 200 Hz; T_HO 0, 100, 300 ms; stick and waypoints; 40 switches per cell; 2 new boots; Clopper-Pearson 95%). Every one of the 24 cells equals the pre-registered prediction. The instrument is validated (320 of 320 switch-directions in [window, window + 10 ms]). A switch with no drop does not interrupt the C2, and a −100 dBm signal monitor stays silent (`data/manifests/m4a_gap_c1_boot2_aggregate.md`).
@@ -64,13 +72,16 @@ v1 is the tool that goes to the SBRC 2027 Tools Track (Salão de Ferramentas): r
 *Reproducibility and artifact (badges D, F, S and R)*
 
 - [x] Each dataset of the paper in a tagged release, with SHA-256 checked after download. *2026-12-19: `tools/fetch-data.sh`, `data/releases.sha256` (logbook, item 6).*
-- [x] README following the artifact committee's template, with the security section (privileged containers, docker group). *2026-12-19: `README.md` (pt, CTA 2026 template), checked by `tools/readme-check.py` (logbook, item 7).*
+- [x] README following the artifact committee's template, with the security section (privileged containers, docker group). *2026-12-19: `README.md` (CTA 2026 template), checked by `tools/readme-check.py` (logbook, item 7); in English since 2026-12-19, with the template's section headings kept verbatim.*
 - [x] One command reproduces each figure of the paper from the raw data. *2026-12-19: `tools/reproduce.sh`, gate PASS from a fresh clone (`docs/REPRODUCE.md`).*
 - [x] Third-party licenses verified. *2026-12-19: `THIRD_PARTY.md`; data under CC BY 4.0 (`LICENSE-DATA`).*
 
 *Demo and paper*
 
-- [ ] Demo mode with QGroundControl, in a separate profile; the normal `check.sh` still passes.
+- [x] Demo mode with QGroundControl, in a separate profile; the normal `check.sh` still passes. *2026-12-19: `tools/demo-up.sh` / `demo-down.sh`, the QGC relay in `gcs` (the C2 stays on 5G) and the live monitor `tools/demo/c2-monitor.py`.*
+  - *`check.sh` passes during the demo and after `demo-down`.*
+  - *Measuring tools refuse to run while the demo is on.*
+  - *The owner accepted it with QGC on screen (logbook, items 10 and 10b; `docs/demo.md`).*
 - [ ] Demo video.
 - [ ] Related work surveyed and the tool's difference written down.
 - [ ] Paper reviewed by the advisors.

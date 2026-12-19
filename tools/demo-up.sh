@@ -14,7 +14,7 @@
 #   --cells 2   two cells (cellctl setup, 100 Mb/s each: the only effect of a switch is its window); then
 #               tools/demo-switch.sh plan|long makes the switches
 #   --home      world origin: ita (default; ITA, Sao Jose dos Campos, in front of the Computer Science building,
-#               -23.209581,-45.875311, alt 646 m = SBSJ airport elevation, PROVISIONAL), px4 (PX4 default
+#               -23.209581,-45.875311, alt 646 m = SBSJ airport elevation, confirmed 2026-12-19), px4 (PX4 default
 #               origin, as in every measurement), or LAT,LON,ALT
 # Then open QGroundControl on this host: it connects by itself on UDP 14550. Monitor: tools/demo/c2-monitor.py
 # Logs of the demo: results/demo_<UTC stamp>/ (relay.log, cell logs). Stop: tools/demo-down.sh

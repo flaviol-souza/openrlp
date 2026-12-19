@@ -2701,3 +2701,26 @@ matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `sign
 - **Added:** the telemetry profile `stick` to the demo list, and a demo figure, `docs/img/demo-monitor.png`. The figure is a `--save` redraw of the owner's T3 run `demo_20261219T185912Z` (8 × 320 ms within R; one 12 s switch, failsafe, then RTL). It is labelled as a visual aid.
 - **Not added:** a QGC screenshot. The owner's screen capture includes other desktop windows, so a clean crop from the owner is pending.
 - `README.en.md` header updated to match.
+
+## 2026-12-19 — v1: item 10 CLOSED; roadmap boxes reconciled with the evidence
+- **ITA altitude confirmed by the owner:** 646 m (the SBSJ elevation). The word "provisional" is removed from `docs/demo.md` and `tools/demo-up.sh`. Published measurements keep the PX4 default origin; only the demo uses the ITA home.
+- **Item 10 (QGC demo) CLOSED,** with items 10 and 10b. The owner accepted it on screen: all four button tests passed (owner's report, 2026-12-19), and the README carries a demo figure. Still open but outside the box: the QGC zoom value (`FlightMapZoom`), if the owner wants it recorded.
+- **Roadmap reconciliation.** Several v1 boxes were still `[ ]` although the work was closed in this logbook. Each box was checked against a logbook entry or file, and none was ticked without one:
+
+| Box | Now | Evidence |
+|---|---|---|
+| clean-VM install | [x] | item 4 CLOSED (10 min 20 s; the only manual step is the documented reboot and rerun) |
+| `check.sh` verifies … | [x] | every listed check is in `compose/check.sh` |
+| smoke test | [x] | item 3 |
+| probe: loopback + TIMESYNC | [x] | M2, 2026-12-04 (loopback p99 0.12 ms; difference < 0.04 ms under netem) |
+| capacity step ±2 % | **[ ] not met**, limitation | item 8 (boot 2, step 3: −2.05 %) |
+| separate RLS control | [x] | 2026-12-04 (0 points behind the heartbeat; p99 32.2–32.8 ms vs 37.1 ms) |
+| cell switch ±10 % | [ ] not met (unchanged) | 2026-12-14 |
+| QGC demo | [x] | items 10 and 10b |
+
+- **Milestone table:**
+  - M3.1 Done (2026-12-04);
+  - Demo Done;
+  - Artifact Done (items 4–8);
+  - **M4c "Not included in v1".** It was optional and was never built; this is the agent's reading of the scope rule ("whatever does not pass leaves the scope"), **for the owner to confirm**.
+- **Left for the owner, outside this session:** the demo video, related work (item 11), the paper and its review by the advisors, and the final `v1.0` gate and tag.
