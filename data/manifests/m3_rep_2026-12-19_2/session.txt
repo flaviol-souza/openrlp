@@ -1,2 +1,3 @@
 boot_id=faa0670f-b5f6-4b8a-9ad8-4e14515ea101
 session_index=2
+rc=0

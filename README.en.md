@@ -176,7 +176,10 @@ docker exec gcs python3 /tools/c2probe.py client \
 Validation so far (all from tool output; details and data hashes in the logbook):
 
 - **Probe vs real C2:** `tools/m2-crosscheck.sh` runs the probe and MAVLink `TIMESYNC` together. With +10 ms injected, both shift by 10.07 and 10.03 ms (p50). The capture shows the MAVLink only inside GTP-U.
-- **Trace-driven radio:** `tools/m3-step.sh` (1 Mb/s → 100 kb/s → 1 Mb/s). Over 5 repetitions the mean error per step is −0.43%, +0.25% and −0.39% of the predicted added delay (`data/manifests/m3_rep_2026-12-04_aggregate.md`).
+- **Trace-driven radio:** `tools/m3-step.sh` (1 Mb/s → 100 kb/s → 1 Mb/s, RLS control shared), 5 repetitions on each of 2 boots.
+  - Every step of all 10 runs is within ±10 % of the predicted added delay; the extremes are −6.1 % and +3.5 %.
+  - Mean error per step: boot 1 (2026-12-04) −0.43 %, +0.25 %, −0.39 %; boot 2 (2026-12-19) −1.04 %, +0.68 %, −2.05 %.
+  - The pre-registered ±2 % mean rule **failed on boot 2** at step 3; see *Known limitations* (`data/manifests/m3_rep_2026-12-0{4,19}_aggregate.md`, `m3b_2026-12-19_verdict.txt`).
 - **RLS control out of the data queue:** sharing the queue, the p99 of the 100 kb/s step is 37.1 ms and 27–28 samples per run wait behind a UERANSIM heartbeat. With `--control bypass`, the p99 falls to 32.2–32.8 ms and that count goes to 0 (`data/manifests/m3_ctl_*_aggregate.md`).
 - **Isolation between cells (M4a):** a capacity step in cell B leaves cell A's RTT equivalent within ±0.5 ms (p50 and p99, 90% CI, TOST, 10 balanced step-vs-sham pairs, one boot; `data/manifests/m4a_iso3_2026-12-12_verdict.txt`).
 - **C2 interruption at a cell switch (step C):** see the next section.
@@ -267,7 +270,8 @@ Copy `compose/subscribers/drone-001.json`, change `ueId`, `permanentKeyValue`, `
 ## Known limitations
 
 - The radio is abstract: UERANSIM has no scheduler, and the radio link is a UDP flow (port 4997) shaped with `tc`.
-- RLS control is modelled by its mean rate only (see above).
+- RLS control is modelled by its mean rate only (see above). On the second boot of the capacity step (2026-12-19), the predicted step-2 shift from `bypass` (+0.185 ms) was not seen (−0.006 ms).
+- Capacity step on 2 boots (item 8, pre-registered): every step of the 10 runs is within ±10 %, but the mean-error rule (±2 %) **failed on boot 2** at step 3 (−2.05 %). On the 1 Mb/s steps (3.1 ms), the error follows the median of the separate 20 s reference probe taken before the trace. That median ranged from 0.39 to 0.66 ms on boot 2 (sd 0.09 ms, against 0.02 ms on boot 1), with a correlation of about −0.9. This is the probable cause, found after the verdict. The ±2 % rule on a 3.1 ms step is ±0.06 ms, below the known run-to-run variation of the base RTT (about 0.1 ms).
 - Cell switch (M4a step 4, H0 with drop, probe at 200 Hz, 5 runs per T_HO on 2 boots, 20 switches; `data/manifests/m4a_sw_r3_boot2_aggregate.md`): the acceptance criteria were **not all met**. The measured interruption was 300 ms in all 10 switches at T_HO = 300 ms, and 100 or 105 ms in 9 of 10 at T_HO = 100 ms; one switch lasted 115 ms because its `tc` calls took 13 to 25 ms instead of 2 to 4 ms. The effective drop window exceeds T_HO by about 2 ms (median), up to 11 ms. After a switch the RTT follows the new cell, but in the 2 Mb/s cell it was above the M3 prediction by up to 12% (0.19 ms on 1.57 ms), outside the ±2% mean tolerance used for the capacity step.
 - Cell isolation is shown as equivalence within ±0.5 ms (p50 and p99, 90% CI, one setup: constant 1 Mb/s cell with a capacity step and a fixed UDP flow in the other cell), not as "no effect".
 - Step C (C2 interruption) covers one setup only:

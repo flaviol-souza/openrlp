@@ -4,7 +4,7 @@
 
 **Artigo (título provisório):** *Um testbed 5G reprodutível para medir a latência e a interrupção do enlace C2 de drones BVLOS*.
 
-**Resumo (provisório).** Operações de drones além da linha de visada (BVLOS) dependem de um enlace de comando e controle (C2) com latência e disponibilidade conhecidas. Este artefato é um testbed que conecta um drone simulado (PX4 SITL + Gazebo) a uma estação de controle (GCS) **apenas** pelo plano de usuário de um núcleo 5G real (free5GC) e de uma RAN simulada (UERANSIM). O rádio é abstrato: uma fila `tc` por célula, guiada por um traço de capacidade. O testbed mede, na camada de aplicação, o atraso e a interrupção do C2 com instrumentos validados. Duas afirmações do artigo são verificadas pelo artefato: **(L)** o rádio abstrato determina o atraso do C2, com cada degrau dentro de ±10 % do previsto; **(I)** uma troca de célula com corte de duração T_HO interrompe o C2 por aproximadamente T_HO, e a tabela de violações por tempo de sobrevivência segue a previsão escrita antes das medições.
+**Resumo (provisório).** Operações de drones além da linha de visada (BVLOS) dependem de um enlace de comando e controle (C2) com latência e disponibilidade conhecidas. Este artefato é um testbed que conecta um drone simulado (PX4 SITL + Gazebo) a uma estação de controle (GCS) **apenas** pelo plano de usuário de um núcleo 5G real (free5GC) e de uma RAN simulada (UERANSIM). O rádio é abstrato: uma fila `tc` por célula, guiada por um traço de capacidade. O testbed mede, na camada de aplicação, o atraso e a interrupção do C2 com instrumentos validados. Duas afirmações do artigo são verificadas pelo artefato: **(L)** o rádio abstrato determina o atraso do C2, com cada degrau dentro de ±10 % do previsto em 10 execuções e 2 boots; **(I)** uma troca de célula com corte de duração T_HO interrompe o C2 por aproximadamente T_HO, e a tabela de violações por tempo de sobrevivência segue a previsão escrita antes das medições.
 
 ![Arquitetura do testbed](docs/img/architecture.svg)
 
@@ -73,7 +73,7 @@ Um drone simulado (PX4 SITL + Gazebo) fala com a GCS **somente** através do nú
 
 O mínimo foi testado, não estimado: uma VM limpa (QEMU/KVM, 4 vCPU, 8 GB, 60 GB de disco) foi do primeiro comando ao `RESULT: PASS` em cerca de 10 minutos, incluindo o reboot do kernel. Com menos de 8 vCPUs dedicadas o testbed roda, mas a disputa de CPU entre PX4, Gazebo e núcleo muda as latências; por isso as faixas de aprovação do teste de artefato são mais largas que as do artigo (ver Experimentos). No Ubuntu Server, o LVM padrão não usa o disco inteiro: `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv`.
 
-Para **regenerar as figuras** a partir dos dados publicados basta: bash, curl, tar, sha256sum e python3 com matplotlib e numpy, cerca de 1,5 GB de disco livre. Não precisa de Docker nem do 5G.
+Para **regenerar as figuras** a partir dos dados publicados basta: bash, curl, tar, sha256sum e python3 com matplotlib e numpy, cerca de 1,7 GB de disco livre. Não precisa de Docker nem do 5G.
 
 # Dependências
 
@@ -166,11 +166,14 @@ Um degrau de capacidade na célula (1 Mb/s → 100 kb/s → 1 Mb/s) muda o atras
 **(B) Regenerar a figura e a tabela do artigo:**
 
 ```bash
-tools/reproduce.sh --only L         # cerca de 2 MB de dados, menos de 1 min
+tools/reproduce.sh --only L         # cerca de 60 MB de dados, cerca de 1 min
 ```
 
-- **Saída:** `results/figures/fig_step_delay.pdf` e `tab_step_delay.{csv,tex}`, a partir das 5 repetições `m3_rep_2026-12-04_1..5` (release `data-m3`).
-- **Resultado esperado:** erro médio por degrau de **−0,43 %, +0,25 % e −0,39 %** do atraso adicional previsto.
+- **Saída:** `results/figures/fig_step_delay.pdf` e `tab_step_delay.{csv,tex}`, a partir de 5 repetições em cada um de 2 boots: `m3_rep_2026-12-04_1..5` (release `data-m3`) e `m3_rep_2026-12-19_1..5` (release `data-m3b`), ambas com o controle RLS compartilhado.
+- **Resultado esperado:**
+  - **todo degrau das 10 execuções dentro de ±10 %** do atraso adicional previsto (extremos de −6,1 % e +3,5 %);
+  - erro médio por degrau: boot 1 −0,43 %, +0,25 % e −0,39 %; boot 2 −1,04 %, +0,68 % e −2,05 %; os 10 juntos −0,74 %, +0,47 % e −1,22 %.
+- **Limitação, pré-registrada e não alcançada:** o critério de erro médio dentro de ±2 % **falhou no boot 2** no degrau 3 (−2,05 %). Nos degraus de 1 Mb/s (3,1 ms), o erro acompanha a mediana da sonda de referência, medida separadamente antes do degrau, que variou de 0,39 a 0,66 ms nesse boot; a correlação é −0,9. Essa é a causa provável, identificada depois do veredito. O degrau de 100 kb/s (31 ms) ficou com erro médio de +0,25 % e +0,68 % (`logbook.md`, 2026-12-19, item 8).
 
 ## Reivindicações #2 (I): uma troca de célula com corte de T_HO interrompe o C2 por cerca de T_HO
 
@@ -196,7 +199,7 @@ tools/reproduce.sh --only I         # cerca de 160 MB de dados, menos de 1 min
 | stick | 300 ms | 40/40 | 40/40 | 0/40 | 0/40 |
 | waypoints (R 1000 ms) | 0, 100, 300 ms | 0/40 | 0/40 | 0/40 | 0/40 |
 
-Todas as figuras de uma vez: `tools/reproduce.sh` (cerca de 165 MB de dados, cerca de 1 min, 1,5 GB de disco). Cada pacote baixado é conferido contra o SHA-256 versionado no git e contra o do release, e cada execução contra o seu manifesto em `data/manifests/`; nada é sobrescrito.
+Todas as figuras de uma vez: `tools/reproduce.sh` (cerca de 225 MB de dados, cerca de 1 min, 1,7 GB de disco). Cada pacote baixado é conferido contra o SHA-256 versionado no git e contra o do release, e cada execução contra o seu manifesto em `data/manifests/`; nada é sobrescrito.
 
 **Limitações conhecidas** (detalhes em [`README.en.md`](README.en.md#known-limitations)): o rádio é abstrato (o UERANSIM não tem escalonador); o passo C cobre uma configuração, sem congestionamento e com sinal modelado; o modo stick não é conforme (a norma exige vídeo); 40 trocas por célula caracterizam a interrupção mas não demonstram uma probabilidade de falha pequena.
 

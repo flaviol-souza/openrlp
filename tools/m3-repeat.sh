@@ -31,6 +31,8 @@ for i in $(seq "$I0" "$I1"); do
   RC=0
   "$ROOT/tools/m3-step.sh" "$RUN" || RC=$?
   echo "rc=$RC" >> "$ROOT/results/$RUN/session.txt"
+  # m3-step.sh hashed the run before this line changed session.txt: hash again (2026-12-19, item 8)
+  "$ROOT/tools/hash-results.sh" "$RUN" >/dev/null
   echo "run $i: rc=$RC"
 done
 RUN_NAME="${PFX}_down_final" "$ROOT/compose/down.sh" >/dev/null 2>&1 || true

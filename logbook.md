@@ -2133,3 +2133,52 @@ The security section recommends a throwaway VM to reviewers.
 - What does not hold: the mean of the 1 Mb/s steps within ±2 % on boot 2.
 - The README and paper number (−0.43 / +0.25 / −0.39 %, one boot) has to be replaced by the two-boot result with this limitation. **Pending the owner's decision** on wording (next entry).
 - Release `data-m3b` with the 10 runs: to prepare.
+
+## 2026-12-19 — Item 8, option (1) chosen by the owner: report claim L with both boots; release `data-m3b` prepared; a tool defect in the manifests found and fixed
+**Decision of the owner:** option (1), report as is. The README and the paper show both boots: P1 holds, P2 failed on boot 2, and the probable cause is a limitation. No new measurement for v1.
+
+**Tool defect found while packing.**
+- The 10 manifests of boot 2 did not verify, each on `session.txt` only.
+- Cause: `m3-step.sh` hashes the run at its end (`hash-results.sh`), and then `m3-repeat.sh` appends `rc=<code>` to `session.txt`.
+- **The 2026-12-04 runs are not affected:** their manifests verify, as fetched from `data-m3`.
+- **Fix:** `m3-repeat.sh` runs `hash-results.sh` again after writing `rc`. The 10 manifests were regenerated. A diff of old against new manifests shows that **only `./session.txt` changed** in each, and all 10 now verify.
+- The verdict is not affected: it reads only `boot_id` from `session.txt`.
+
+**Release `data-m3b`** (11 assets, `tar --sort=name`, owner and group 0, fixed mtime; hashes added to `data/releases.sha256`, now 44 lines):
+
+| Asset | Content | SHA-256 |
+|---|---|---|
+| `data-m3b-byp-1.tar.gz` | B run (bypass) | `8ba9f54d0499ccc258f28d9a7af27008e601e7a6694b9c66a173b209307ca158` |
+| `data-m3b-byp-2.tar.gz` | B run (bypass) | `31cdfa7b071084995a37b0a27d7ff1884ee37dab17a99e2370eb89af3442b92f` |
+| `data-m3b-byp-3.tar.gz` | B run (bypass) | `befe491660215cdae4458788f454a16f20dbd8f1bef0a423789e85ac4cea4a8f` |
+| `data-m3b-byp-4.tar.gz` | B run (bypass) | `65773582982d32a430b9ce915c6e8a731cbf6394c8161ef834bace4a0a20f1ef` |
+| `data-m3b-byp-5.tar.gz` | B run (bypass) | `d71e5036779ba5583673a9a2e907758c2d7877db86ca55954de517489d4cd982` |
+| `data-m3b-rep-1.tar.gz` | A run (shared) | `2c25c75fd6294a827e4ee7e4dbc901b5d860fb34f443d493becfd14155c8fa23` |
+| `data-m3b-rep-2.tar.gz` | A run (shared) | `94d1e78e1689052233adbd859822dfab7aa98a3617d580bb64e64cbdcdbac91c` |
+| `data-m3b-rep-3.tar.gz` | A run (shared) | `4ce7d3ffb7a15f3cf48d6d3cec9e6c85699f6455b60b875c8455f9a08b294761` |
+| `data-m3b-rep-4.tar.gz` | A run (shared) | `1bf747aba047d59cecc13327f3ce62c13051f872ff6fe5fda02930ba72b8a0ec` |
+| `data-m3b-rep-5.tar.gz` | A run (shared) | `429c66637e985001fa7936dda209b8602faa46d138c0a653c4ac0293106eb1b6` |
+| `data-m3b-session.tar.gz` | session logs, start check | `f6369927b4dc790a95a73c64c45f124deafda68f635f049d8dafb6fd4629f88b` |
+
+The rep and byp packages are about 11.9 MB each; the boot-2 runs also hold `px4.ulg`.
+
+**Figure and table of claim L:**
+- `fig_step_delay.py` now takes several prefixes. By default these are boot 1 and boot 2, both "shared".
+- Points are coloured by boot.
+- `tab_step_delay.csv` has 30 rows, with a `boot` column. `tab_step_delay.tex` gives the mean, sd and min/max per step for boot 1, boot 2 and pooled.
+- `make_all.py` (`M3_PREFIX`) and `reproduce.sh --only L` now also fetch `data-m3b-rep-1..5`, about 60 MB.
+- `analyze()` reproduces the stored `analysis.json` of all 10 boot-2 runs exactly.
+
+**Text:**
+- `README.md`, claim #1: the expected result is now the 2-boot numbers, with the pre-registered limitation and its probable cause. The data and disk sizes are updated. The abstract says "10 execuções e 2 boots".
+- `README.en.md`: the validation line and two new "Known limitations" items: the FAIL of the mean rule with its cause, and the bypass shift not seen on boot 2.
+- `docs/REPRODUCE.md`: the L row and the `data-m3b` release.
+- `readme-check.py`: OK.
+
+**Rehearsal** (`C2_DATA_FROM=results/_release tools/reproduce.sh --only L`):
+- exit 0;
+- 5 + 5 runs verified against their manifests;
+- `tab_step_delay.{csv,tex}` byte-identical to the lab output;
+- `fetch-data.sh data-m3b` (all 11 assets) verifies 10 run manifests.
+
+**Pending:** the owner publishes `data-m3b`. Then the gate repeats item 6's (a fresh clone, `tools/reproduce.sh` from GitHub, a byte comparison), and item 8 is closed.

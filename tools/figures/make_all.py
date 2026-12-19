@@ -20,10 +20,10 @@ import fig_step_delay  # noqa: E402
 import fig_violations  # noqa: E402
 from common import DEFAULT_OUT, PREFIX  # noqa: E402
 
-M3_PREFIX = "m3_rep_2026-12-04"
+M3_PREFIX = ["m3_rep_2026-12-04", "m3_rep_2026-12-19"]   # claim L: 2 boots (logbook 2026-12-19, item 8)
 # (claim, output, data release, what it shows); "model" = no measured data
 TARGETS = [
-    ("L", "fig_step_delay + tab_step_delay.{csv,tex}", "data-m3 (m3-rep-1..5)", "added C2 delay per capacity step vs prediction"),
+    ("L", "fig_step_delay + tab_step_delay.{csv,tex}", "data-m3 (m3-rep-1..5) + data-m3b (m3b-rep-1..5)", "added C2 delay per capacity step vs prediction"),
     ("I", "fig_violations + tab_violations.{csv,tex}", "data-stepC", "share of switches with D > R + T_s, 95 % CI"),
     ("I", "fig_residual", "data-stepC", "D minus the effective drop window, band [0, 10] ms"),
     ("I", "fig_signal_vs_gap", "data-stepC", "modelled signal vs C2 gap, one run"),

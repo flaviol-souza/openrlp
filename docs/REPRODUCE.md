@@ -4,7 +4,7 @@ One command, from a fresh clone, with no Docker, no 5G stack and no login:
 
 ```bash
 tools/reproduce.sh                  # all figures and tables -> results/figures/
-tools/reproduce.sh --only L         # claim L only (about 2 MB of data)
+tools/reproduce.sh --only L         # claim L only (about 60 MB of data)
 tools/reproduce.sh --only I         # claim I only (about 160 MB of data)
 tools/reproduce.sh --dest /tmp/r    # somewhere else than results/
 ```
@@ -24,7 +24,7 @@ Needs `bash`, `curl`, `tar`, `sha256sum` and `python3` with `matplotlib`. It run
 
 | Output (`results/figures/`) | Claim | Data release (assets) | Runs | What it shows |
 |---|---|---|---|---|
-| `fig_step_delay.{pdf,png}`, `tab_step_delay.{csv,tex}` | **L**: the abstract radio sets the C2 delay | `data-m3` (`data-m3-rep-1..5`) | `m3_rep_2026-12-04_1..5` | added C2 delay per step of the trace 1 Mb/s → 100 kb/s → 1 Mb/s, measured against predicted (`tools/overhead.md`), with the ±10 % band. Recomputed from the raw probe files by `tools/m3-analyze.py`'s `analyze()` |
+| `fig_step_delay.{pdf,png}`, `tab_step_delay.{csv,tex}` | **L**: the abstract radio sets the C2 delay | `data-m3` (`data-m3-rep-1..5`) and `data-m3b` (`data-m3b-rep-1..5`) | `m3_rep_2026-12-04_1..5` (boot 1) and `m3_rep_2026-12-19_1..5` (boot 2) | added C2 delay per step of the trace 1 Mb/s → 100 kb/s → 1 Mb/s, measured against predicted (`tools/overhead.md`), with the ±10 % band. Recomputed from the raw probe files by `tools/m3-analyze.py`'s `analyze()` |
 | `fig_violations.{pdf,png}`, `tab_violations.{csv,tex}` | **I**: a cell switch with a drop of T_HO interrupts the C2 for about T_HO | `data-stepC` | `m4a_gap_c1_{stick,waypoints}_t{0,100,300}_{1..5}` | share of switches with D > R + T_s, with the 95 % Clopper–Pearson interval, against the prediction |
 | `fig_residual.{pdf,png}`, `fig_residual.csv` | **I** | `data-stepC` | same | D minus the effective drop window for each switch and direction, with the band [0, 10] ms |
 | `fig_signal_vs_gap.{pdf,png}` | **I**, supporting | `data-stepC` | `m4a_gap_c1_stick_t300_1` | modelled signal level against the measured C2 gap on one time axis |
@@ -50,6 +50,7 @@ Images are compared through these data files, not pixel by pixel, because the re
 |---|---|
 | `data-m2` | probe baselines and the TIMESYNC cross-check; a historical stage-1 dataset and an invalid burst baseline, both kept as evidence |
 | `data-m3` | claim L: the first step run, 5 repetitions, 5 control-mode runs (`bypass` / `shared`), and the end-to-end run |
+| `data-m3b` | claim L, second boot (item 8): 5 repetitions with RLS control `shared` (`data-m3b-rep-*`, in the figure), 5 with `bypass` (`data-m3b-byp-*`, descriptive), and the session logs (`data-m3b-session`) |
 | `data-iso-2026-12-04`, `data-m4a` | isolation studies, the cell-switch regression and the step-4 switch measurements |
 | `data-stepC` | claim I: step C, 30 gap runs on 2 boots, plus the smoke runs |
 | `data-r3b2` | the R3b2 regression (12 runs, PASS): the current actuator reproduces every step-C cell; also the first R3b session (FAIL, actuator bug), kept as evidence |
