@@ -2665,3 +2665,33 @@ matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `sign
   - reset gap D = 20.2 ms, the probe spacing, so no visible gap;
   - the first reset, without the 2 s wait, took the 340 ms of the preceding long switch into its window. That is why the wait was added.
 - T1 still md5 ce4602114e8c21686d7e07b4fa036348. shellcheck and pyflakes are clean.
+
+## 2026-12-19 — Item 10b: monitor changes after the owner's test of the buttons
+**Branch note.**
+- The owner merged `c44d3ec` into `main` at 16:35, which switched the shared working tree to `main`. My next two commits (`18fb8a8` folder following, `ed037e7` plan after long) therefore landed on `main`, not on `item10b-build`. The owner pushed them.
+- The owner's button test (`demo_20261219T195221Z`, 16:52) ran on `item10b-build` = `c44d3ec`, as `demo.txt` records (`git_commit=c44d3ec`), so **without** those two fixes.
+- That explains the test-D observation. The second plan overwrote the first plan's logs (this was before `plan_prev_<k>/`), so the first plan's 8 switches appear in the replay only as spikes, with no zig-zag or labels.
+- This work goes on a new branch, `item10b-monitor2`, from `main`.
+
+**Asked by the owner, done:**
+- (a) **Plan and Long greyed out while a switch runs.** The running one shows its progress: plan 90 s; long = the T_HO from its `.pending` file. Mode stays active, because it never touches the network.
+- (b) **Serving-cell band in panel 1,** built from every switch log (plan, long, reset). The drop window is hatched. A long switch now shows its cell change.
+- (c) **Panel 2 gap series as a line** (steps-post), so each switch is a spike.
+- (d) **Panel 3 state bars with durations** (armed / mode / landed, from HEARTBEAT and EXTENDED_SYS_STATE).
+  - These are the states the drone reports, not QGC commands: the relay logs only drone datagrams. A "Takeoff" therefore appears as the time spent in TAKEOFF / taking off.
+  - The resolution is the message period (1 s in `waypoints-pilot`).
+  - Short bars get a small label above or below the bar.
+- (e) **Earlier plans' modelled signal stays drawn** (`plan_prev_<k>/signal.csv`), with no line joining two runs.
+
+**Asked by the owner, not done:** the switch counter "n/8" and the "2 cells, back-and-forth" legend. The owner declined that proposal.
+
+**Tests:**
+- **T1:** md5 ce4602114e8c21686d7e07b4fa036348, unchanged.
+- **Replays** of the owner's T3 and test-D runs.
+- **Live headless sequence on a demo I started** (`demo_20261219T202417Z`, drone on the ground):
+  - Long at 2 s: the label shows "Long running… 4/12 s".
+  - Plan at 6 s: refused while busy (labels unchanged).
+  - Plan at 20 s: return to cell 1 (D = 20 ms, the probe spacing), then 8 switches; Long greyed out, label "Plan running… 29/90 s"; planned zig-zag dashed.
+  - After the run, 8 × 320 ms green.
+  - A second plan from the terminal: `plan_prev_1/` kept, and both zig-zags drawn.
+- The stack is down afterwards. A real mouse click on the Tk window is still the owner's check.

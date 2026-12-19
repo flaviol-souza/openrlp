@@ -60,7 +60,11 @@ Its four panels share one time axis:
   - the grey line at about 20 ms is the normal spacing of the probe (50 Hz), not a delay;
   - the large dots are the gap of each switch, green below R + T_s and red above;
   - the strip at the bottom gives the margin to R (+) or the excess over R (−).
-- Panel 3 shows only PX4 texts of severity warning or worse. The flight states (armed, mode, landed) are always shown.
+- **Panel 1** has a band at the bottom: the serving cell over time. It comes from every switch log (plan, long, the return to cell 1), and the drop window of each switch is hatched. The zig-zag (modelled signal) exists only for plans; earlier plans in the same demo stay drawn.
+- **Panel 2** draws the gap between received messages as a line: about 20 ms, with a spike at each switch.
+- **Panel 3** draws the states the drone reports (armed, mode, landed) as bars, with their duration. The resolution is about 1 s: these messages are sent at 1 Hz in `waypoints-pilot`. PX4 texts are shown only for severity warning or worse. A cross-hatched box means the state changed somewhere inside a gap.
+- While a switch runs, **Plan** and **Long switch** are greyed out, and the running one shows its progress (for example "Plan running… 29/90 s"). **Mode** stays active.
+- A **Plan** started while the UE is in cell 2 (after a long switch) first returns it to cell 1, with no drop (T_HO = 0), and logs that switch.
 
 The monitor draws only logged files (and the plan, until its log exists), so the live view equals the replay:
 
