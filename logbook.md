@@ -1874,3 +1874,66 @@ shellcheck is clean.
 - Zenodo (DOI) is done at submission (`docs/DATA.md`, layer 3).
 
 **Next:** item 7, the README in the committee template, plus licences.
+
+## 2026-12-19 — Item 7 plan (DRAFT, owner acceptance required): README in the committee template, plus licences
+**Source of the template.** The SBRC **2027** Tools Showcase (Salão de Ferramentas) call is not published yet (web search, 2026-12-19). The plan follows the **2026** rules of the artifact evaluation committee (CTA), at https://doc-artefatos.github.io/sbrc2026/subinstrucoes.html (also `chamadas.html`, `revinstrucoes.html`). It is re-checked when the 2027 call appears.
+- **README (mandatory: all sections present, in this order):**
+  1. title, with the paper title and abstract;
+  2. Estrutura do readme.md;
+  3. Selos Considerados;
+  4. Informações básicas;
+  5. Dependências;
+  6. Preocupações com segurança;
+  7. Instalação;
+  8. Teste mínimo;
+  9. Experimentos, one `## Reivindicações #X` per claim, each with commands, expected time, resources and expected result;
+  10. LICENSE.
+- **Badges:**
+
+  | Badge | Requires |
+  |---|---|
+  | D | stable repository + this README |
+  | F | runs, with dependencies and versions, environment, install, minimal example; reviewers must show output |
+  | S | modular, documented, readable code; the claims can be found in the artifact |
+  | R | reviewers reproduce the main claims (figures and tables), ideally with automated scripts |
+
+  The "Artefato Distinto" award favours at least 3 badges.
+- **Appendix (private, Overleaf template):** only if extra resources or access are needed. It is not needed here: everything runs on one Linux machine or VM.
+- **Advice of the CTA:** test the install in a fresh VM following only the README. Item 4 and the item 5 closing run 4 already did this.
+
+**Licence check (2026-12-19).** The README listed five third-party licences as "to be verified".
+
+| Component | Licence | How it was verified | How this repository uses it |
+|---|---|---|---|
+| free5GC, free5gc-compose | Apache-2.0 | `third_party/free5gc-compose/LICENSE.txt`; free5GC README | submodule; images pulled |
+| UERANSIM | GPL-3.0, dual licence; the README says commercial use needs a commercial licence | upstream README via search; the image ships no licence file | image pulled |
+| gtp5g 0.9.5 | GPL-2.0 | `/usr/src/gtp5g-0.9.5/LICENSE` on the host | built by DKMS on the user's machine |
+| PX4-Autopilot | BSD-3-Clause | upstream README and docs via search | base image pulled; one `sed` at build |
+| MAVSDK-Python 3.17.4 | BSD | package metadata in the gcs image (classifier) | installed in the image |
+| pyulog 1.4.0 | BSD-3-Clause | package metadata | installed in the image |
+| **pymavlink 2.4.50** | **LGPL-3.0** | package metadata | installed in the image; **missing from the README list** |
+| **MongoDB 4.4** | **SSPL v1**, not OSI-approved | MongoDB licensing FAQ: versions released after 2018-10-16 | image pulled; **missing from the README list** |
+
+Gazebo Harmonic, tcpdump and tshark are in the images too and are to be checked in step 7-2.
+
+No third-party binary or image is redistributed by this repository or its releases: images are pulled or built on the user's machine.
+
+The 3GPP specifications in `docs/3gpp/` are git-ignored; only `MANIFEST.md`, which holds their names and hashes, is tracked. The data releases have **no licence stated** yet.
+
+**Plan:**
+- **7-1 README restructured** to the 10 sections above. Every current fact is kept: sizing, security note, measurement conditions, known limitations, roadmap. What does not fit moves to `docs/` with a link.
+  - Claims: `## Reivindicação #1 (L)` and `## Reivindicação #2 (I)`. Each has two paths, both with time, resources and expected output:
+    - re-measure: `tools/artifact-test.sh`, about 13 min;
+    - rebuild the paper figures from the published data: `tools/reproduce.sh`, about 1 min.
+  - Teste mínimo: the installer ends with `check.sh` ALL OK and the smoke flight, about 10 min on a clean VM, or `./compose/up.sh && ./compose/check.sh` on an installed machine.
+- **7-2 Licences:**
+  - `LICENSE` stays MIT, for the code.
+  - New `THIRD_PARTY.md`: the table above, completed and verified with links to each upstream licence file.
+  - A data licence for `data/` and the releases.
+  - The README LICENSE section summarises all three.
+- **7-3 Check against the template:** a script `tools/readme-check.py` that fails if any mandatory section is missing or out of order. Then one read-through as a CTA reviewer, using the reviewer instructions.
+
+**Decisions for the owner:**
+- (a) Language and layout of the README. **Recommended:** `README.md` in Portuguese with the exact template headings, because the committee is Brazilian and checks the headings, and the current English README kept as `README.en.md`, linked at the top. Alternative: one English README with Portuguese headings.
+- (b) Data licence. **Recommended:** CC BY 4.0. It allows reuse with attribution and is what Zenodo suggests for data.
+- (c) Badges to request. **Recommended:** all four (D, F, S, R). The evidence for R is the item 6 gate. For F there are the item 4 and item 5 VM runs.
