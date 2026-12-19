@@ -2530,3 +2530,60 @@ matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `sign
 - Accepted: 10b-1 to 10b-6, including the long switch of 12 s (adjusted to just above the `COM_DL_LOSS_T` read from the running PX4) and the T1 tolerance of 1 ms.
 - **ITA altitude:** the owner did not give a value. Provisional default **646 m**: the elevation of the adjacent São José dos Campos airport (SBSJ), about 2,120 ft. Sources: Wikipedia and airport-data.com; not the official ANAC chart. **The owner confirms it.**
   - The altitude only shifts the absolute height (AMSL) shown in QGC. The relative altitude and the network are not affected.
+
+## 2026-12-19 — Item 10b build: pilot profile, two-cell demo with ITA home, relay timestamps, monitor; T1 PASS, T2 done
+**10b-1 `tools/telemetry/waypoints-pilot.txt`:** `waypoints` plus EXTENDED_SYS_STATE and ATTITUDE, at 1 Hz. `waypoints.txt` is unchanged.
+- **Measured** (`telemetry-rate.sh`, 10 s): **191 B/s of MAVLink payload = 1.53 kb/s, 6.5 datagrams/s.**
+- This is **above** the 84–140 B typical size of TS 22.125, so the profile is labelled demo-only.
+- The extra datagrams beyond the 5 streams are PX4 messages that were not requested (EVENT 410/411, AVAILABLE_MODES 435, …).
+
+**10b-2 Demo scripts:**
+- `demo-up.sh` gains:
+  - `--cells 2`: `cellctl setup`, 100 Mb/s per cell;
+  - `--home ita|px4|LAT,LON,ALT`: `PX4_HOME_*`, passed through compose and empty by default, so measurements are unchanged;
+  - a `demo.txt` record.
+- Checked in the drone log: "Setting world origin to lat: -23.209581, lon: -45.875311, alt: 646".
+- New `tools/demo-switch.sh`:
+  - `plan`: the step C plan and signal files, unchanged; T_HO 0.3 s;
+  - `long`: one switch, window = `COM_DL_LOSS_T` + 2 s. **The value read from the running PX4 is 10 s**, so the window is 12 s, as planned.
+- `demo-down.sh` also tears down the demo cells and the probe.
+
+**10b-3 Relay `--log`:** `t_recv_ns` (CLOCK_MONOTONIC, taken at receive; forward first, then write), size, hex. It still does not parse MAVLink.
+
+**Deviations from the accepted plan, decided during the build:**
+1. **Panel 2 source: a downlink probe instead of the relay log.** With 1 Hz telemetry, normal inter-arrival gaps are already about 1000 ms, which equals R for waypoints, so every switch would look like a violation. `demo-up` therefore runs the claim I instrument one way (`c2probe` drone → GCS, 50 Hz, 100 B, about 40 kb/s, demo only). The monitor uses the relay log only if there is no probe file (`--source`). Test T1 already used the probe file, as planned.
+2. **PX4 events "on the drone clock" are not possible as planned.**
+   - The drop window discards messages: they are not delayed.
+   - HEARTBEAT and STATUSTEXT carry no `time_boot_ms`.
+   - Instead, a change first seen right after a switch window is drawn as an **interval** from the last message before the window to the first one after. This is an honest bound, not a point.
+3. **MAVLink is decoded by hand in the monitor** (HEARTBEAT, EXTENDED_SYS_STATE, STATUSTEXT), not with pymavlink. pymavlink on the host is unpinned (2.4.41) and not a host dependency.
+   - Cross-checked on 2826 logged datagrams: the message ids agree with pymavlink wherever its `common` dialect knows the message. The only differences are msgids 300, 345, 397, 410, 411 and 435, which it returns as unknown (−2).
+   - 862 HEARTBEAT/EXTENDED_SYS_STATE fields were compared, with 0 mismatches.
+
+**10b-4 `tools/demo/c2-monitor.py`:**
+- 4 panels: modelled serving level ("zig-zag"), downlink gap against R + T_s (R imported from `common.py`), PX4 state, switch strip.
+- Modes: live (QtAgg, redraw every 0.5 s), `--save` (no screen) and `--gaps` (CSV for T1).
+- The gap D uses the c2-gaps window definition, written as independent code.
+
+**10b-5 Tests:**
+- **T1 PASS.** Replay of `m4a_gap_c1_stick_t300_1`; its local files match the manifest, 31 of 31 OK.
+  - Panel 1 data equals the input of `fig_signal_vs_gap.py`: 900 ticks with the same serving cell and dBm, the same 8 switch instants (10.008 … 80.007 s), and the same t0.
+  - Gaps against `results/analysis/c2gaps/.../switches.csv` D_ms[drone->GCS]: 8 of 8, **max |diff| 0.000000 ms** (tolerance 1 ms).
+  - In stick mode, all 8 switches show "> R" (about 310 ms against 40 ms), as in claim I.
+- **T2 done** (headless, `demo_20261219T181333Z`, `waypoints-pilot`, ITA home):
+  - 8 plan switches at 300 ms: D = 319.99–320.14 ms, below R = 1000 ms (window plus one 20 ms probe period);
+  - 1 long switch at 12 s: D = 12 019.99 ms, above R;
+  - PX4 STATUSTEXT received right after the long gap: "Connection to ground station lost", "Preflight Fail: No connection to the GCS" and "GCS connection regained". They are drawn as an interval over the gap.
+  - **No failsafe action was seen:** the drone was on the ground and disarmed. The owner's QGC was connected on UDP 14550 during the test, so the agent did not fly the drone and did not touch the QGC session. **The failsafe in flight is for T3.**
+- **End-to-end check of the final scripts** (`demo_20261219T182314Z`):
+  - `demo-up` started the probe (264 lines after 5 s);
+  - two single 300 ms switches gave D = 319.93 and 319.99 ms;
+  - the live loop ran headless (`QT_QPA_PLATFORM=offscreen`, stopped by timeout);
+  - after `demo-down`, the guard allows and 0 containers remain.
+- shellcheck and pyflakes are clean; `readme-check` OK.
+
+**10b-6 Texts:** `docs/demo.md` (steps, profiles, home, probe, monitor, tests) and the README "Demonstração" subsection.
+
+**Open for the owner:**
+- **T3 on screen:** QGC and the monitor side by side; fly with `waypoints-pilot`; `demo-switch.sh plan` during the flight; then `long` in flight, to see the PX4 failsafe.
+- Confirm or replace the ITA altitude (646 m).

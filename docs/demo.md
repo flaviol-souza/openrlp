@@ -19,7 +19,56 @@ PX4 (drone) -> UE uesimtun (C2 session, 10.61.0.0/16) -> gNB -> UPF -> N6 (dn) -
 - The relay changes nothing in the testbed. While QGC is connected, `check.sh` still shows **no MAVLink in clear text
   on the UE `eth0`**, and MAVLink only inside the C2 tunnel.
 
-## Steps
+## Steps (item 10b: two cells and the monitor)
+
+```bash
+tools/demo-up.sh --telemetry waypoints-pilot --cells 2   # --home ita (default) | px4 | LAT,LON,ALT
+python3 tools/demo/c2-monitor.py                         # live, in a narrow window beside QGC
+tools/demo-switch.sh plan                                # 90 s: 8 switches of 300 ms at t = 10..80 s
+tools/demo-switch.sh long                                # one switch with a window of COM_DL_LOSS_T + 2 s
+tools/demo-down.sh
+```
+
+- **Telemetry `waypoints-pilot`.** 1 Hz: HEARTBEAT, GLOBAL_POSITION_INT, SYS_STATUS, EXTENDED_SYS_STATE and ATTITUDE.
+  - Measured: **191 B/s of MAVLink payload, about 1.5 kb/s, 6.5 datagrams/s.** This is above the 84–140 B typical
+    size of TS 22.125 for steer to waypoints. PX4 also sends some messages that were not requested, such as EVENT.
+  - With the 3-message `waypoints` profile, QGC cannot show that the vehicle is flying. That is the profile used in
+    the measurements, and it is not changed.
+- **Two cells at 100 Mb/s each,** so the only effect of a switch is its drop window. The plan and the signal are the
+  step C files: the trajectory is **synthetic**, and the flight in QGC does not cause the switches.
+- **Home:** ITA, São José dos Campos, in front of the Computer Science building (-23.209581, -45.875311).
+  - The altitude is 646 m. This is the elevation of the SBSJ airport, used as a **provisional** value.
+  - The site is in controlled airspace next to the airport. Captions must say "simulation".
+  - Measurements keep the PX4 default origin.
+- **A downlink probe runs during the demo:** 50 Hz, 100 B, drone → GCS, about 40 kb/s. It is the claim I instrument,
+  used only by the monitor's gap panel. Telemetry at 1 Hz cannot show a 300 ms gap against R = 1 s.
+
+### Monitor (`tools/demo/c2-monitor.py`): a visual aid, not a measurement
+
+Its four panels share one time axis:
+1. The modelled serving-cell level, the "zig-zag" of step C.
+2. The downlink receive gap against R + T_s. R comes from `tools/figures/common.py`.
+3. The PX4 state, read from the relay's MAVLink log. A change first seen right after a switch window is drawn as an
+   interval over the gap: the drop window discards messages, and HEARTBEAT and STATUSTEXT carry no drone timestamp.
+4. One line per switch.
+
+It only reads logged files, so the live view equals the replay:
+
+```bash
+python3 tools/demo/c2-monitor.py results/demo_<stamp> --save fig.pdf
+```
+
+**Test (2026-12-19, logbook):**
+- **T1, replay of the published step C run `m4a_gap_c1_stick_t300_1`:**
+  - panel 1 matches the input of `fig_signal_vs_gap.py`: 900 ticks, the same 8 switch instants and the same t0;
+  - the gap of each of the 8 switches equals `c2-gaps.py` to within **0.000 ms**, with independent code.
+- **T2, headless demo run:**
+  - the 300 ms switches give a gap of 320 ms, below R = 1 s;
+  - the 12 s switch gives 12 020 ms, above R;
+  - PX4 reported "Connection to ground station lost". The drone was on the ground and disarmed, so no failsafe
+    action was taken.
+
+### Earlier steps (item 10)
 
 1. Install QGroundControl on the host. Use the AppImage from the official site, and record its version in
    `logbook.md`.

@@ -1,0 +1,12 @@
+# C2 telemetry profile for the QGC DEMO ONLY (item 10b): "steer to waypoints" + what a pilot display needs.
+# Never used by a measurement. The measured profile is waypoints.txt (unchanged; its sha256 is in the published runs).
+# Why: with waypoints.txt (3 messages) QGC cannot show that the vehicle is flying (no landed state) nor its attitude
+#   (owner's QGC acceptance, logbook 2026-12-19). This adds EXTENDED_SYS_STATE and ATTITUDE at the same 1 Hz.
+# Size: 104 B/s of waypoints.txt + EXTENDED_SYS_STATE (2+12 B) + ATTITUDE (28+12 B) = ~158 B/s application data,
+#   ABOVE the 84-140 B typical size of TS 22.125 v19.2.0 Table 7.2-1 (same 1 s interval). Measured rate: logbook.
+# STREAM  HZ
+HEARTBEAT 1
+GLOBAL_POSITION_INT 1
+SYS_STATUS 1
+EXTENDED_SYS_STATE 1
+ATTITUDE 1

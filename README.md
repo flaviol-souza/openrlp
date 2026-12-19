@@ -212,12 +212,14 @@ Todas as figuras de uma vez: `tools/reproduce.sh` (cerca de 280 MB de dados, cer
 O QGroundControl, no host, pilota o drone **através do 5G**. A telemetria e os comandos passam pelo plano de usuário 5G até a GCS; um relay em `gcs`, depois da UPF, liga a GCS ao QGC, como uma estação de solo real.
 
 ```bash
-tools/demo-up.sh                          # perfil px4-default: tela fluida, não conforme à norma
-tools/demo-up.sh --telemetry waypoints    # perfil conforme (TS 22.125, 1 Hz): o que o piloto vê de fato
-tools/demo-down.sh                        # depois: ./compose/up.sh && ./compose/check.sh antes de medir
+tools/demo-up.sh --telemetry waypoints-pilot --cells 2   # 1 Hz com estado de voo e atitude; 2 células; decola no ITA
+python3 tools/demo/c2-monitor.py                         # monitor ao vivo, numa janela ao lado do QGC
+tools/demo-switch.sh plan                                # 8 trocas de 300 ms (plano sintético da etapa C)
+tools/demo-switch.sh long                                # 1 troca longa (COM_DL_LOSS_T + 2 s): reação do PX4
+tools/demo-down.sh                                       # depois: ./compose/up.sh && ./compose/check.sh antes de medir
 ```
 
-Enquanto a demo está ligada, toda ferramenta de medição se recusa a rodar. Passos, critérios de aceite, roteiro do vídeo e a viabilidade da câmera: [`docs/demo.md`](docs/demo.md).
+Perfis: `px4-default` (tela fluida, não conforme), `waypoints-pilot` (1 Hz, para o piloto) e `waypoints` (o perfil medido, com 3 mensagens: o QGC não mostra o estado de voo). O monitor é **só um recurso visual**: nenhuma afirmação vem dele. Ele mostra o sinal modelado da célula servidora, o buraco do C2 comparado com R, o estado do PX4 e as trocas. Também redesenha qualquer execução gravada sem tela: `--save fig.pdf`. Enquanto a demo está ligada, toda ferramenta de medição se recusa a rodar. Passos, critérios de aceite e o teste do monitor: [`docs/demo.md`](docs/demo.md).
 
 # LICENSE
 

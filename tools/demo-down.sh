@@ -16,7 +16,7 @@ for p in os.listdir("/proc"):
             cmd = open(f"/proc/{p}/cmdline", "rb").read()
         except OSError:
             continue
-        if b"qgc-relay.py" in cmd:
+        if b"qgc-relay.py" in cmd or b"c2probe.py" in cmd:
             os.kill(int(p), signal.SIGTERM)
 ' || true
   for _ in $(seq 1 20); do docker exec gcs test -e /tmp/demo_on || break; sleep 0.5; done
@@ -24,6 +24,16 @@ for p in os.listdir("/proc"):
     say "WARNING: /tmp/demo_on still present; removing it"; docker exec gcs rm -f /tmp/demo_on
   fi
   say "relay stopped: $(docker exec gcs tail -1 /tmp/relay.log 2>/dev/null || echo 'no log')"
+  docker exec cell python3 /tools/cellctl.py teardown >/dev/null 2>&1 || true   # demo cells, if any
+  docker exec drone python3 -c 'import os, signal
+for p in os.listdir("/proc"):
+    if p.isdigit() and p != str(os.getpid()):
+        try:
+            cmd = open(f"/proc/{p}/cmdline", "rb").read()
+        except OSError:
+            continue
+        if b"c2probe.py" in cmd:
+            os.kill(int(p), signal.SIGTERM)' >/dev/null 2>&1 || true   # demo probe sender
 fi
 if [ "$KEEP" = 0 ]; then
   RUN_NAME="demo_$(date -u +%Y%m%dT%H%M%SZ)_down" "$ROOT/compose/down.sh" >/dev/null 2>&1 || true
