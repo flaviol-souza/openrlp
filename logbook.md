@@ -1968,3 +1968,70 @@ The security section recommends a throwaway VM to reviewers.
 - On `README.md` it gives OK, exit 0. Negative test, with one heading altered: FAIL, exit 1. pyflakes is clean.
 - Every script in `host/`, `compose/` and `tools/` starts with a usage comment or docstring. This was checked for badge S.
 - The read-through as a CTA reviewer found no missing item. Open point: the provisional title and abstract.
+
+## 2026-12-19 — Item 8 PRE-REGISTRATION (DRAFT, owner acceptance required): capacity step (claim L) on a second boot
+**Why.** Claim L of the paper rests on `m3_rep_2026-12-04_1..5`, all on one boot (`bb321115`). The rule in the README ("Measurement conditions") asks for at least 2 boots for published results. This session adds the second boot.
+
+**What the 2026-12-04 runs were, from their metadata and code history.**
+- The RLS control was **shared**: their `meta.txt` has no `rls_control` key, because the `bypass` option was added later in M3.1 and `m3-step.sh` now defaults to `bypass`.
+- No CPU pinning; `perf_mode=not_applied`.
+- The `ran` capture holds only the probe and RLS (`ran_nonrls.txt`: 0 non-RLS packets; `rls_types.txt`: 2450 PDU packets per direction).
+- The telemetry profile is not recorded, because the profiles were added later. The capture shows no MAVLink on `ran` during `m3-step`, and the 2026-12-18 artifact run, which uses today's default profile, gives the same `rls_types.txt` counts. So the profile does not reach the measured queue in this test. The guard G below checks this on every run.
+
+**Conditions (two, interleaved in the same boot):**
+- **A, replication:** `C2_CONTROL=shared`, as on 2026-12-04. It pools with the first boot for the paper.
+- **B, current default:** `C2_CONTROL=bypass`, the default since M3.1, which the artifact test uses. It is descriptive and not a paper claim.
+- **Everything else is as on 2026-12-04:**
+  - the `tools/m3-step.sh` trace (1 Mb/s → 100 kb/s → 1 Mb/s, 30 s each);
+  - the probe at 25 Hz × 100 B;
+  - queue limit 50;
+  - default telemetry profile;
+  - no pinning, perf mode off;
+  - one new stack session per run (`down --purge` + `up`, as in `tools/m3-repeat.sh`).
+
+**Schedule.** 10 runs in this fixed order: A1, B1, A2, B2, A3, B3, A4, B4, A5, B5. About 5 min per run, so about 50 min in total.
+- Names: `m3_rep_<date>_1..5` (A) and `m3_byp_<date>_1..5` (B), where `<date>` is the session date. It differs from 2026-12-04, so names stay unique.
+- An invalid run is renamed `DESCARTADA_<run>`, and one replacement (`_6`) is run at the end of the session.
+
+**Boot and host:**
+- a **fresh boot used only for this session**: nothing else is measured on it, before or after;
+- `check.sh` ALL OK at the start;
+- AC power;
+- started with `nohup` from a plain terminal, with no browser and no agent UI, and the machine left alone;
+- `tools/image-manifest.sh` before the first run. The images were rebuilt on 2026-12-18 with apt patch changes; this is recorded as a known difference from 2026-12-04.
+
+**Validity of a run** (an instrument failure excludes it):
+- `instrument_valid=1` in `validity.txt`: probe and controller rate within 5 %, non-empty `ran` capture, outlier analysis done.
+- **Guard G:** `ran_nonrls.txt` 0 packets, and PDU packets per direction in `rls_types.txt` within ±5 % of 2450. A run that fails G is invalid; G checks that only the probe and RLS cross the shaped queue.
+
+**Pass criteria for condition A (claim L on boot 2), fixed now:**
+- **P1:** every step of every valid A run within ±10 % of its predicted added delay (M3 acceptance).
+- **P2:** the mean error per step over the valid A runs within ±2 % (M3 repetition criterion).
+- **P3:** at least 4 valid A runs after the one replacement. Otherwise the session is INCONCLUSIVE and is repeated on a new boot.
+
+**Verdict:**
+- **PASS** if P1, P2 and P3 hold. The paper figure and table (`fig_step_delay`, `tab_step_delay`) then use the 10 A runs over 2 boots. `tools/figures/fig_step_delay.py` takes both run sets, and the README number becomes the 2-boot mean.
+- **FAIL** if P1 or P2 fails. Claim L is then reported as failed on boot 2, with both boots shown, and the cause is investigated. Nothing is hidden or rerun until it passes.
+
+**Reported without a pass rule** (descriptive, written in the result entry):
+- **Boot difference:** the mean error per step, boot 2 minus boot 1, for A. If any |difference| > 1.0 percentage point, it goes into the paper as a limitation.
+- **B against A on the same boot:** the predicted step-2 shift from `bypass` is +0.185 ms. In M3.1 it was measured as +0.127 ms on n = 3 vs 2.
+- P1 and P2 for B.
+- Outlier classes for all runs (`tools/m3-outliers.py`, already run by `m3-step.sh`), which also feeds item 9.
+
+**Tables** come only from tools:
+- `tools/m3-aggregate.py` on the A runs of both boots, on boot 2 alone, and on B;
+- a short new `tools/boot-compare.py` for the boot difference.
+
+**Data:**
+- manifests in `data/manifests/<run>/`;
+- a new release `data-m3b` with the 10 runs plus any `DESCARTADA_` run, its hashes added to `data/releases.sha256`, published by the owner.
+
+**To build after acceptance:**
+- `tools/m3-boot2-session.sh`, a session script for the fixed order. It reuses `m3-repeat.sh` per run, with `C2_CONTROL` set per condition, and runs the check, the image manifest, guard G, the replacement and the aggregates.
+- `tools/boot-compare.py`.
+- Both are tested on copies of the 2026-12-04 runs before the boot.
+
+**Decision for the owner:**
+- (a) **Include condition B?** **Recommended: yes.** It costs 25 min on the same boot. It ties the paper data (shared) to the testbed's current default (bypass) that reviewers will run. Without B, that link rests on the n = 3 vs 2 M3.1 runs and the artifact test only.
+- **Date:** the owner chooses the boot, and reboots the host. The agent does not reboot.
