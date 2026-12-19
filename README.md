@@ -234,6 +234,14 @@ RLS control (heartbeats, system information) is an emulator artifact. By default
 
 Raw data (CSV, pcap) is not in git. SHA-256 manifests are in `data/manifests/`; raw files are GitHub Release assets; Zenodo at publication. See [`docs/DATA.md`](docs/DATA.md).
 
+Every figure and table of the paper is rebuilt from the published data by one command, with every download checked against SHA-256 manifests in git; no Docker or 5G stack is needed:
+
+```bash
+tools/reproduce.sh            # or --only L / --only I; outputs in results/figures/
+```
+
+Figure → claim → release → run: [`docs/REPRODUCE.md`](docs/REPRODUCE.md).
+
 ## Adding a drone
 
 Copy `compose/subscribers/drone-001.json`, change `ueId`, `permanentKeyValue`, `opcValue` and `gpsis`, and run `compose/provision-subscribers.sh`. Subscribers live in versioned files, never only in the MongoDB.

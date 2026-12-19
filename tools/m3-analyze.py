@@ -58,7 +58,8 @@ def steps_from(upd):
     return steps
 
 
-def main(run):
+def analyze(run):
+    """Computes the analysis of one run from its raw files; writes nothing. Returns (result dict, text lines, probe)."""
     run = Path(run)
     t0 = int(re.search(r"t0_monotonic_ns=(\d+)", (run / "cell_run.txt").read_text()).group(1))
     ref = load_probe(run / "probe_ref.csv")
@@ -115,10 +116,17 @@ def main(run):
 
     lost = sum(1 for r in csv.DictReader(open(run / "probe.csv")) if not r["t_recv_ns"])
     lines.append(f"probe losses in the trace: {lost}")
+    res = {"t0_monotonic_ns": t0, "ref_median_ms": ref_med, "guard_s": GUARD_S, "tolerance": TOL,
+           "steps": steps, "transitions": transitions, "lost": lost, "ok": ok}
+    return res, lines, probe
+
+
+def main(run):
+    run = Path(run)
+    res, lines, probe = analyze(run)
+    steps, ref_med, ok = res["steps"], res["ref_median_ms"], res["ok"]
     (run / "analysis.txt").write_text("\n".join(lines) + "\n")
-    (run / "analysis.json").write_text(json.dumps(
-        {"t0_monotonic_ns": t0, "ref_median_ms": ref_med, "guard_s": GUARD_S, "tolerance": TOL,
-         "steps": steps, "transitions": transitions, "lost": lost, "ok": ok}, indent=1))
+    (run / "analysis.json").write_text(json.dumps(res, indent=1))
     print("\n".join(lines))
 
     try:

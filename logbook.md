@@ -1770,3 +1770,61 @@ No new measurement is needed.
 - (a) Is the v1 figure list right? Claim L: the new step figure plus its table. Claim I: `fig_violations` with its table, and `fig_residual`. Supporting: `fig_signal_vs_gap`. `fig_signal_vs_distance` is model only, kept for the thesis, not the Salão paper. Plus `docs/img/architecture.svg`, which is not data.
 - (b) Publish `data-artifact`: yes or no.
 - (c) Releases: the owner runs the prepared `gh release create` commands.
+
+## 2026-12-19 — Item 6 plan ACCEPTED
+The owner accepted the plan as drafted, with decision (a), the figure list as proposed, and decision (b), publish `data-artifact`. On (c), the owner publishes the releases with the commands Claude prepares.
+
+## 2026-12-19 — Item 6 steps 6-1 to 6-4 built; releases prepared (owner publishes); gate 6-5 pending publication
+**6-2 Packages.**
+- **The 17 published assets:** their `.sha256` files were downloaded from GitHub. They match the local packages in `results/_release/` one for one.
+- **`data-m3` (12 packages, unpublished until now):** every package matches the hash last recorded in this logbook (for rep and ctl, the regenerated list), and every run verifies against its manifest.
+- **New packages,** built with `tar --sort=name` and owner/group 0:
+
+  | Asset | Content | SHA-256 |
+  |---|---|---|
+  | `data-r3b2.tar.gz` | 12 R3b2 runs, session files, their c2gaps analysis | `1b67409ab221bec2b44aecd9c21d66f6d5041781d80bed63da1478cc98451eff` |
+  | `data-r3b-fail.tar.gz` | the first R3b session (FAIL) with its 2 `DESCARTADA_` runs, kept as evidence | `a7569df57549aa7912841656b9c4f664da05c22f37ea9b87c218cbea38e28a11` |
+  | `data-artifact-lab.tar.gz` | `artifact_20261218T213432Z` and its runs | `7af47d6baf05984e77994aa049b6b9aab54b2d7d91873e91ab5fd7e0880f9385` |
+  | `data-artifact-vm.tar.gz` | `artifact_20261219T135620Z` and its runs, from the host copy `~/vm-run4/`, plus the VM install logs | `c2ff7ab23f33a82824fe078d0f1e2bf6772e596c4916a05723ed62dbb66836df` |
+
+  The tag is named `data-r3b2`. It also carries the R3b FAIL session, by the rule that discarded runs go into their milestone's release.
+- **Artifact runs:** they never enter `data/manifests/<run>`, so their manifests are new files in `data/manifests/artifact/<run>/SHA256SUMS`. They were made now, after the runs, from the unchanged run directories. The VM artifact's own `SHA256SUMS` still verifies.
+- **`data/releases.sha256`** is new: 33 lines, the 17 published assets and the 16 to publish. It records in git what was published.
+
+**6-3 `tools/fetch-data.sh`:**
+- checks each tarball against `data/releases.sha256` **and** against the release's `.sha256`;
+- verifies every run that has a manifest;
+- writes nothing until all checks pass, and never overwrites;
+- merges a directory without a manifest (e.g. `analysis/`) file by file, and stops on a differing file.
+
+Tested on the local packages:
+- every asset of `data-m3`, `data-r3b2` and `data-artifact` verifies, and a second run is idempotent;
+- a changed file in `analysis/` is refused;
+- a wrong tarball is refused.
+
+shellcheck is clean.
+
+**6-4 Figures:**
+- New `tools/figures/fig_step_delay.py` (claim L) with `tab_step_delay.{csv,tex}`, for `m3_rep_2026-12-04_1..5` as in the README.
+  - It is recomputed from the raw probe files through a new `analyze()` in `tools/m3-analyze.py`, which writes nothing.
+  - `analyze()` reproduces the stored `analysis.json` of all 10 rep and ctl runs byte for byte, and `main()` output is unchanged.
+  - Mean step errors: −0.43 %, +0.25 % and −0.39 %, the README numbers.
+  - `m3_step_2026-12-04` does not match its stored `analysis.json` (that run's derived files predate the current tools; logbook "first run reanalyzed"). It is not used in any figure.
+- `fig_residual` now also writes `fig_residual.csv` with the plotted points.
+- `make_all.py` has `--only L|I|all` and `--list`. `common.py` takes `C2_RESULTS` and `C2_C2GAPS`.
+- New `tools/reproduce.sh`.
+
+**Found while rehearsing (a real reproducibility gap, fixed).**
+- The `analysis/` shipped in the published `data-stepC` was made by `c2-gaps.py` of 2026-12-15. The lab copy was regenerated after `e960fa5` (2026-12-16).
+- `fig_residual.csv` therefore differed. The violation table did not.
+- Recomputed from the raw streams with the current tool, the lab copy and the release give identical analyses, equal to the lab `results/analysis/`.
+- `reproduce.sh` therefore recomputes the gap analysis from raw, in about 8 s, and does not use the shipped copy, which stays as published.
+
+**Rehearsal** (`C2_DATA_FROM=results/_release tools/reproduce.sh --dest <scratch>`):
+- every hash and manifest check passes;
+- `tab_step_delay.{csv,tex}`, `tab_violations.{csv,tex}` and `fig_residual.csv` are byte-identical to the lab outputs;
+- all figures are produced.
+
+**6-1:** new `docs/REPRODUCE.md` (figure → claim → release → runs → command). The README Data section and `docs/DATA.md` point to it.
+
+**Pending, the gate 6-5.** The same run from a fresh clone, downloading from GitHub, after the owner publishes `data-m3`, `data-r3b2` and `data-artifact` and pushes this commit.

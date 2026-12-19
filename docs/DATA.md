@@ -33,7 +33,7 @@ tools/pack-data.sh <run> <asset-name>             # results/_release/<asset-name
 git add data/manifests && git commit              # then push
 ```
 
-Record the run, the date, the commit and the tarball SHA-256 in `logbook.md`. Publishing the release needs an authenticated person:
+Then add the tarball to `data/releases.sha256` (`<sha256>  <tag>/<asset>.tar.gz`): that file records in git what was published, and `tools/fetch-data.sh` checks every download against it. Record the run, the date, the commit and the tarball SHA-256 in `logbook.md`. Publishing the release needs an authenticated person:
 
 ```bash
 gh release create data-m2 --title "data-m2" \
@@ -44,7 +44,7 @@ gh release create data-m2 --title "data-m2" \
   results/_release/data-m2-invalido-rajada.tar.gz  results/_release/data-m2-invalido-rajada.tar.gz.sha256
 ```
 
-To check a download: `tar -xzf <asset>.tar.gz` and compare with `data/manifests/<run>/SHA256SUMS` (`cd <run> && sha256sum -c <path-to>/SHA256SUMS`).
+To download and check: `tools/fetch-data.sh <tag> [asset ...]` (`--list` shows all). It checks each tarball against `data/releases.sha256` and against the release's `.sha256`, then each run against `data/manifests/<run>/SHA256SUMS`, and never overwrites `results/`. To rebuild every paper figure from the published data: `tools/reproduce.sh` (`docs/REPRODUCE.md`).
 
 ## Datasets of M2
 

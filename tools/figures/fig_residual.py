@@ -5,7 +5,9 @@ T_HO = 0 (no drop) is shown as D itself.
 Usage: fig_residual.py [--prefix m4a_gap_c1] [--out results/figures]
 """
 import argparse
+import csv
 import random
+from pathlib import Path
 
 from common import C, DEFAULT_OUT, PREFIX, gaps, kv, plt, save, style, valid_runs
 
@@ -16,6 +18,7 @@ DIRS = (("GCS->drone", "left of each pair: GCS -> drone (downlink)", C["green"])
 def main(prefix, out):
     style()
     pts = {}
+    rows = []
     for run in valid_runs(prefix):
         tho = int(float(kv(run / "meta.txt", "t_ho_ms")))
         for s in gaps(run)["switches"]:
@@ -23,6 +26,13 @@ def main(prefix, out):
                 if s["unterminated"][key]:
                     continue
                 pts.setdefault((tho, key), []).append(s["D_ms"][key] - s["window_ms"])
+                rows.append((run.name, tho, s.get("event", ""), key, f'{s["D_ms"][key]:.3f}', f'{s["window_ms"]:.3f}',
+                             f'{s["D_ms"][key] - s["window_ms"]:.3f}'))
+    Path(out).mkdir(parents=True, exist_ok=True)
+    with open(Path(out) / "fig_residual.csv", "w", newline="") as f:   # the plotted points, for comparison
+        w = csv.writer(f)
+        w.writerow(["run", "t_ho_ms", "event", "direction", "D_ms", "window_ms", "residual_ms"])
+        w.writerows(rows)
     rnd = random.Random(1)
     fig, ax = plt.subplots(figsize=(4.2, 2.4))
     groups = [(t, d) for t in (0, 100, 300) for d in DIRS]

@@ -5,6 +5,7 @@ Figures are generated from the raw data and the analysis outputs, never typed by
 """
 import csv
 import json
+import os
 import re
 from importlib import util
 from pathlib import Path
@@ -15,8 +16,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-RESULTS = ROOT / "results"
-C2GAPS = RESULTS / "analysis" / "c2gaps"
+RESULTS = Path(os.environ.get("C2_RESULTS", ROOT / "results"))   # C2_RESULTS: another data root (tools/reproduce.sh)
+C2GAPS = Path(os.environ.get("C2_C2GAPS", RESULTS / "analysis" / "c2gaps"))   # tools/reproduce.sh regenerates it
 DEFAULT_OUT = RESULTS / "figures"
 PREFIX = "m4a_gap_c1"
 R_MS = {"stick": 40.0, "waypoints": 1000.0}
