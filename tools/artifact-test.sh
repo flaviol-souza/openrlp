@@ -29,7 +29,11 @@ for cr in $PLAN; do
     [ ! -e "$RES/$n" ] || { say "$RES/$n exists: names are never reused"; exit 1; }
   done
 done
-AC="$("$ROOT/tools/run-meta.sh" | awk -F= '$1=="ac_power" {print $2}')"
+# every run script records tools/run-meta.sh under set -e: if it fails here, (L) would fail in 1 s with an empty log
+# (closing run 2, logbook 2026-12-19), so stop now
+META_OUT="$("$ROOT/tools/run-meta.sh" 2>&1)" || {
+  say "tools/run-meta.sh failed on this machine; nothing was run. Its output ends with:"; echo "$META_OUT" | tail -5; exit 1; }
+AC="$(echo "$META_OUT" | awk -F= '$1=="ac_power" {print $2}')"
 "$ROOT/tools/run-meta.sh" --check-ac || { say "on battery: plug the laptop in; nothing was run"; exit 1; }
 for m in gtp5g sctp; do
   grep -q "^$m " /proc/modules || { say "kernel module $m not loaded: run ./host/load-modules.sh; nothing was run"; exit 1; }

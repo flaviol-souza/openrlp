@@ -15,7 +15,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CPU=/sys/devices/system/cpu
+CPU="${C2_SYSFS_CPU:-/sys/devices/system/cpu}"   # override only for tools/perf-mode-selftest.sh
 MAXLAT="${C_STATE_MAX_LATENCY_US:-10}"
 SAVED="$HERE/.perf-mode.saved"   # git-ignored
 
@@ -23,9 +23,11 @@ read_file() { cat "$1" 2>/dev/null || echo "n/a"; }
 
 status() {
   local gov_summary idle_driver
-  gov_summary=$(cat "$CPU"/cpu*/cpufreq/scaling_governor 2>/dev/null | sort | uniq -c | awk '{printf "%s x%s ", $2, $1}')
+  # A VM or container may have no cpufreq/cpuidle in sysfs: every field then reads n/a, never an error
+  # (with pipefail, a failed `cat` here used to end this script and every caller silently; logbook 2026-12-19)
+  gov_summary=$({ cat "$CPU"/cpu*/cpufreq/scaling_governor 2>/dev/null || true; } | sort | uniq -c | awk '{printf "%s x%s ", $2, $1}')
   idle_driver=$(read_file "$CPU/cpuidle/current_driver")
-  echo "cpu_model=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2- | sed 's/^ *//')"
+  echo "cpu_model=$({ grep -m1 'model name' /proc/cpuinfo || echo n/a; } | cut -d: -f2- | sed 's/^ *//')"
   echo "scaling_driver=$(read_file "$CPU/cpu0/cpufreq/scaling_driver")"
   echo "governor=${gov_summary:-n/a}"
   echo "intel_pstate_status=$(read_file "$CPU/intel_pstate/status")"

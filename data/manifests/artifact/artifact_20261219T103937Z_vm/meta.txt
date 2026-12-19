@@ -1,0 +1,37 @@
+date=2026-12-19T10:39:54+00:00
+uptime= 10:39:54 up 6 min,  1 user,  load average: 0.63, 0.75, 0.39
+git_commit=cacc68a213bd28f0dbf4b2b63b71ba882ce17917
+git_dirty=0
+kernel=6.8.0-149-generic
+image_free5gc-compose-drone=sha256:6ea08f71a71bfa5e03732700833d4b5a7b5b6509d38f27ae563171ab42b2742b
+image_free5gc-compose-gcs=sha256:eb6f94a05696ce444f12aa942ee7afa2dbc0f6e296ad729becfdbc6ec379ade6
+--- C2 telemetry profile (drone)
+profile=waypoints file=/tools/telemetry/waypoints.txt sha256=c2211e231b60bc0a8a34faf64bd18051232fe268c301289524d85edd91f27a1d
+stream HEARTBEAT 1Hz
+stream GLOBAL_POSITION_INT 1Hz
+stream SYS_STATUS 1Hz
+--- testbed containers (id, cpuset)
+c2_cpuset_net=none c2_cpuset_sim=none
+testbed_container=36b400d106c3d44d20a15f13e8544d6121a94df170a63a2605022ff3ff371858 /gcs cpuset=
+testbed_container=f9a08efba485e08c9cf9e80675a6bd78f0a9e8c7e6d092382955196331109295 /drone cpuset=
+testbed_container=34c3d397eaf01e355e6304c96cb27f4857c87f77fa1825e308afa7d13b0848f7 /ue cpuset=
+testbed_container=92d4da05f702a6be9e23ee29eae788266e0a8d84aa2ef607e625961463182e5d /cell cpuset=
+testbed_container=f66741589ffe9edf5e95f12c4e9524738afcdb40f956254808b89ba6fa27c6bb /ueransim cpuset=
+testbed_container=09ab42b6e5320ac6d186d62e5c58cfe3d7e3ad023e9a759c8e1c330d7f98f000 /chf cpuset=
+testbed_container=1c8d3fc1eaf30dd1848470e2b69db460de54f2339c257cffeeb7393a4a29586e /ausf cpuset=
+testbed_container=d7eadc34212aa91ecc6704fdeb2931743d6121861e6206814062f87a1891490f /udm cpuset=
+testbed_container=ec2c654358579f6dd5d9083d466bea4c34053c10e0321dd6d81238c1f7d43bcc /nssf cpuset=
+testbed_container=0b184ecd22ea25501251c33406d9bc9a0b08d5b1617dd9e3aea34ea072ceef3e /amf cpuset=
+testbed_container=f5f6470d76f092cc630f610f6c39573bdbc9e37778ee2a33c3f2bfa8ce0ff91c /pcf cpuset=
+testbed_container=beb54ddb309faf0d1222c78b4b34678d2d60e05f6f260dc9dcd64c8a9efd143b /smf cpuset=
+testbed_container=b247e64224e90ca03cad4233a2e24eff88fec2334d2a9ddc38a4012ede1b058f /webui cpuset=
+testbed_container=72c01d07266861727ad3fc4224d721ffd67642a2db71f7fa35ec97dbd01d5f87 /udr cpuset=
+testbed_container=31c84e64c227e85c05a7a22ddd831f65e42b443d470175abc744935a4898b817 /nrf cpuset=
+testbed_container=4e081394baf96519d468ac94cd0015d3d0783d4e2c6b99fa7374c74e9e6afda8 /upf cpuset=
+testbed_container=becd2fe305f979af90bcf76d61cc2b24124603ad22a663471a098e816e24aed9 /mongodb cpuset=
+--- power / thermal (start)
+ac_power=n/a
+--- cpu power
+boot_id=35d82adb-2435-4bf9-922b-cf129969075d
+nproc=4
+gate=tools/artifact-evaluate.py (band window+20 ms, accepted 2026-12-18)

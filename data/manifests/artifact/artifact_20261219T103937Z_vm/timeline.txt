@@ -1,0 +1,10 @@
+0 s  (L) m3-step: start
+1 s  (L) artifact_20261219T103937Z_L instrument-invalid: kept as DESCARTADA_artifact_20261219T103937Z_L
+11 s  (L) artifact_20261219T103937Z_Lb instrument-invalid: kept as DESCARTADA_artifact_20261219T103937Z_Lb
+21 s  (L) done
+21 s  (I) new stack with profile stick
+76 s  (I) T_HO 0 ms: artifact_20261219T103937Z_I_t0
+252 s  (I) T_HO 100 ms: artifact_20261219T103937Z_I_t100
+429 s  (I) T_HO 300 ms: artifact_20261219T103937Z_I_t300
+629 s  runs done; stack stopped
+runs invalid twice: L

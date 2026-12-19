@@ -1,0 +1,2495 @@
+[install 10:33:25] uas-c2-5g-testbed installer, repo cacc68a, log /home/souza/uas-c2-5g-testbed/results/install_20261219T103325Z.log
+[install 10:33:25] === stage 0-preflight
+[install 10:33:25] machine: Ubuntu 22.04.5 LTS, kernel 6.8.0-149-generic, virt=kvm, 4 vCPU, 7 GB RAM, 46 GB free on /var/lib
+[install 10:33:25] WARNING: 4 vCPU < 8 recommended; the stack runs, but timing results are not comparable
+[install 10:33:25] WARNING: 7 GB RAM < 16 GB recommended
+[install 10:33:25] sudo may ask for your password (only if something must be installed)
+[install 10:33:25] --- stage 0-preflight done in 0 s
+stage_s 0-preflight 0
+[install 10:33:25] === stage 1-kernel
+[install 10:33:25] kernel 6.8.0-149-generic: HWE 6.8, OK
+[install 10:33:25] --- stage 1-kernel done in 0 s
+stage_s 1-kernel 0
+[install 10:33:25] === stage 2-apt
+[install 10:33:25] all host packages present (git curl ca-certificates python3 linux-headers-6.8.0-149-generic): apt not needed
+[install 10:33:25] --- stage 2-apt done in 0 s
+stage_s 2-apt 0
+[install 10:33:25] === stage 3-docker
+[install 10:33:28] installing Docker Engine + Compose plugin from download.docker.com
+
+Selecting previously unselected package containerd.io.
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 113663 files and directories currently installed.)
+Preparing to unpack .../0-containerd.io_2.4.3-1~ubuntu.22.04~jammy_amd64.deb ...
+Unpacking containerd.io (2.4.3-1~ubuntu.22.04~jammy) ...
+Selecting previously unselected package docker-ce-cli.
+Preparing to unpack .../1-docker-ce-cli_5%3a29.10.2-1~ubuntu.22.04~jammy_amd64.deb ...
+Unpacking docker-ce-cli (5:29.10.2-1~ubuntu.22.04~jammy) ...
+Selecting previously unselected package docker-ce.
+Preparing to unpack .../2-docker-ce_5%3a29.10.2-1~ubuntu.22.04~jammy_amd64.deb ...
+Unpacking docker-ce (5:29.10.2-1~ubuntu.22.04~jammy) ...
+Selecting previously unselected package pigz.
+Preparing to unpack .../3-pigz_2.6-1_amd64.deb ...
+Unpacking pigz (2.6-1) ...
+Selecting previously unselected package docker-buildx-plugin.
+Preparing to unpack .../4-docker-buildx-plugin_0.39.1-1~ubuntu.22.04~jammy_amd64.deb ...
+Unpacking docker-buildx-plugin (0.39.1-1~ubuntu.22.04~jammy) ...
+Selecting previously unselected package docker-ce-rootless-extras.
+Preparing to unpack .../5-docker-ce-rootless-extras_5%3a29.10.2-1~ubuntu.22.04~jammy_amd64.deb ...
+Unpacking docker-ce-rootless-extras (5:29.10.2-1~ubuntu.22.04~jammy) ...
+Selecting previously unselected package docker-compose-plugin.
+Preparing to unpack .../6-docker-compose-plugin_5.8.1-1~ubuntu.22.04~jammy_amd64.deb ...
+Unpacking docker-compose-plugin (5.8.1-1~ubuntu.22.04~jammy) ...
+Setting up docker-buildx-plugin (0.39.1-1~ubuntu.22.04~jammy) ...
+Setting up containerd.io (2.4.3-1~ubuntu.22.04~jammy) ...
+Created symlink /etc/systemd/system/multi-user.target.wants/containerd.service → /lib/systemd/system/containerd.service.
+Setting up docker-compose-plugin (5.8.1-1~ubuntu.22.04~jammy) ...
+Setting up docker-ce-cli (5:29.10.2-1~ubuntu.22.04~jammy) ...
+Setting up pigz (2.6-1) ...
+Setting up docker-ce-rootless-extras (5:29.10.2-1~ubuntu.22.04~jammy) ...
+Setting up docker-ce (5:29.10.2-1~ubuntu.22.04~jammy) ...
+Created symlink /etc/systemd/system/multi-user.target.wants/docker.service → /lib/systemd/system/docker.service.
+Created symlink /etc/systemd/system/sockets.target.wants/docker.socket → /lib/systemd/system/docker.socket.
+Processing triggers for man-db (2.10.2-1) ...
+
+Running kernel seems to be up-to-date.
+
+No services need to be restarted.
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[install 10:33:49] added souza to group docker (equivalent to root on this host; see README)
+[install 10:33:49] --- stage 3-docker done in 24 s
+stage_s 3-docker 24
+[install 10:33:49] === stage 4-submodule
+[install 10:33:49] --- stage 4-submodule done in 0 s
+stage_s 4-submodule 0
+[install 10:33:49] === stage 5-gtp5g
+Building c2-host-tools:1 (once; needs network)...
+Cloning into '/tmp/gtp5g-dkms-2237/gtp5g-0.9.5'...
+Note: switching to '973d001b25832c5a8e8d34f6381eb0c705fb523d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+Creating symlink /var/lib/dkms/gtp5g/0.9.5/source -> /usr/src/gtp5g-0.9.5
+
+Kernel preparation unnecessary for this kernel. Skipping...
+
+Building module:
+cleaning build area...
+make -j4 KERNELRELEASE=6.8.0-149-generic KVER=6.8.0-149-generic KDIR=/lib/modules/6.8.0-149-generic/build CC=gcc-12....
+cleaning build area...
+
+gtp5g.ko:
+Running module version sanity check.
+ - Original module
+   - No original module exists within this kernel
+ - Installation
+   - Installing to /lib/modules/6.8.0-149-generic/updates/dkms/
+
+depmod...
+gtp5g/0.9.5, 6.8.0-149-generic, x86_64: installed
+gtp5g                 151552  0
+udp_tunnel             32768  1 gtp5g
+OK: gtp5g registered in DKMS and loaded for kernel 6.8.0-149-generic.
+[install 10:35:00] --- stage 5-gtp5g done in 71 s
+stage_s 5-gtp5g 71
+[install 10:35:00] === stage 6-modules
+sctp: sctp 495616
+ifb: loaded
+sch_htb: loaded
+sch_netem: loaded
+cls_u32: loaded
+act_mirred: loaded
+sch_ingress: loaded
+gtp5g: already loaded
+[install 10:35:03] --- stage 6-modules done in 3 s
+stage_s 6-modules 3
+[install 10:35:03] === stage 7-stack
+time="2026-12-19T10:35:03Z" level=warning msg="/home/souza/uas-c2-5g-testbed/third_party/free5gc-compose/docker-compose.yaml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Image free5gc/ausf:v4.3.0 Pulling 
+ Image free5gc/amf:v4.3.0 Pulling 
+ Image free5gc/nssf:v4.3.0 Pulling 
+ Image free5gc/pcf:v4.3.0 Pulling 
+ Image free5gc/chf:v4.3.0 Pulling 
+ Image free5gc/upf:v4.3.0 Pulling 
+ Image free5gc/nrf:v4.3.0 Pulling 
+ Image mongo:4.4 Pulling 
+ Image free5gc/smf:v4.3.0 Pulling 
+ Image free5gc/udr:v4.3.0 Pulling 
+ Image free5gc/webui:v4.3.0 Pulling 
+ Image free5gc/ueransim:v4.3.0 Pulling 
+ Image free5gc/udm:v4.3.0 Pulling 
+ 31e547cc85bd Pulling fs layer 0B
+ d078792c4f91 Pulling fs layer 0B
+ cf8bc5d3c420 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ f57f314e08dc Pulling fs layer 0B
+ e7992d57cc4b Pulling fs layer 0B
+ 590d0b65befb Pulling fs layer 0B
+ db730018c3d0 Pulling fs layer 0B
+ 9290384755c5 Pulling fs layer 0B
+ a033a90dd1fb Pulling fs layer 0B
+ b56c339a8cf0 Pulling fs layer 0B
+ 968bdd18d9d9 Pulling fs layer 0B
+ e3ab08ebedd0 Pulling fs layer 0B
+ 30a7ee760776 Pulling fs layer 0B
+ 1ef025c07024 Pulling fs layer 0B
+ 6b40c7540073 Pulling fs layer 0B
+ 0df94c3c1281 Pulling fs layer 0B
+ fdb29067a3e6 Pulling fs layer 0B
+ 9696f2a54190 Pulling fs layer 0B
+ bdde1dca7d99 Pulling fs layer 0B
+ d078792c4f91 Pulling fs layer 0B
+ fb092f52a190 Pulling fs layer 0B
+ 7cb8d1a33493 Pulling fs layer 0B
+ f2fb26f7eca2 Pulling fs layer 0B
+ abe2c43abfdb Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 942526c70a66 Pulling fs layer 0B
+ fa4d454ffa5b Pulling fs layer 0B
+ 0b6d18e98c34 Pulling fs layer 0B
+ 293f951ccb58 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ fdb29067a3e6 Pulling fs layer 0B
+ 78884ad4db92 Pulling fs layer 0B
+ dfc435b333da Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ d825bc10f362 Pulling fs layer 0B
+ cb680c6c8c3e Pulling fs layer 0B
+ e50ac2e604d8 Pulling fs layer 0B
+ d078792c4f91 Pulling fs layer 0B
+ b9bd50b27c74 Pulling fs layer 0B
+ 53587cdfa8fc Pulling fs layer 0B
+ 989162dab87d Pulling fs layer 0B
+ 31e547cc85bd Downloading 1.48kB
+ d634a182e87a Pulling fs layer 0B
+ 2fb9c49ea7ef Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 774cd1f9db79 Pulling fs layer 0B
+ d078792c4f91 Pulling fs layer 0B
+ b0d3c6096c15 Pulling fs layer 0B
+ 12c8a5910180 Pulling fs layer 0B
+ 0ec1dfb76e82 Pulling fs layer 0B
+ 31e547cc85bd Downloading 1.48kB
+ 31e547cc85bd Downloading 1.48kB
+ d078792c4f91 Downloading 1.049MB
+ d078792c4f91 Downloading 1.049MB
+ 31e547cc85bd Downloading 1.48kB
+ d078792c4f91 Downloading 1.049MB
+ d078792c4f91 Downloading 1.049MB
+ d078792c4f91 Downloading 2.826MB
+ 4f4fb700ef54 Downloading 32B
+ 4f4fb700ef54 Downloading 32B
+ d078792c4f91 Downloading 2.826MB
+ 4f4fb700ef54 Downloading 32B
+ 1e15041e72e9 Pulling fs layer 0B
+ 01888aa3b2a8 Pulling fs layer 0B
+ d078792c4f91 Pulling fs layer 0B
+ 4d8d53cf66ba Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 31e547cc85bd Downloading 1.48kB
+ d078792c4f91 Downloading 2.826MB
+ cf8bc5d3c420 Downloading 149B
+ 4f4fb700ef54 Downloading 32B
+ 4ee27b4f5eba Pulling fs layer 0B
+ 37e0b2c4fe61 Pulling fs layer 0B
+ a139141dd9ea Pulling fs layer 0B
+ 4f4fb700ef54 Downloading 32B
+ d078792c4f91 Downloading 2.826MB
+ d078792c4f91 Downloading 2.826MB
+ 4f4fb700ef54 Downloading 32B
+ d078792c4f91 Downloading 2.826MB
+ 4f4fb700ef54 Downloading 32B
+ d078792c4f91 Downloading 2.826MB
+ 4f4fb700ef54 Downloading 32B
+ 4f4fb700ef54 Downloading 32B
+ 31e547cc85bd Download complete 0B
+ d078792c4f91 Downloading 2.826MB
+ cf8bc5d3c420 Downloading 149B
+ 4f4fb700ef54 Downloading 32B
+ 4f4fb700ef54 Downloading 32B
+ d078792c4f91 Downloading 2.826MB
+ d078792c4f91 Downloading 2.826MB
+ 4f4fb700ef54 Downloading 32B
+ 4f4fb700ef54 Downloading 32B
+ d078792c4f91 Downloading 2.826MB
+ 4f4fb700ef54 Downloading 32B
+ d078792c4f91 Downloading 2.826MB
+ 4f4fb700ef54 Downloading 32B
+ db730018c3d0 Downloading 1.078kB
+ d078792c4f91 Downloading 2.826MB
+ cf8bc5d3c420 Downloading 149B
+ 4f4fb700ef54 Downloading 32B
+ 4f4fb700ef54 Downloading 32B
+ d078792c4f91 Downloading 2.826MB
+ 1b375995425b Pulling fs layer 0B
+ 87a715ad7d2f Pulling fs layer 0B
+ d078792c4f91 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 9777cd15453d Pulling fs layer 0B
+ de40455e221c Pulling fs layer 0B
+ 7080b5351ab3 Pulling fs layer 0B
+ 0bb694e29b5c Pulling fs layer 0B
+ c9dbc28d19d8 Pulling fs layer 0B
+ dded5b1314ff Pulling fs layer 0B
+ d078792c4f91 Pulling fs layer 0B
+ 6aee07329197 Pulling fs layer 0B
+ 5bc3a1579a0d Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 06aee1b596f7 Pulling fs layer 0B
+ f10e66caaf2c Pulling fs layer 0B
+ d078792c4f91 Download complete 0B
+ 4f4fb700ef54 Download complete 0B
+ d078792c4f91 Extracting 1B
+ 4f4fb700ef54 Download complete 0B
+ d078792c4f91 Download complete 0B
+ 4f4fb700ef54 Download complete 0B
+ d078792c4f91 Download complete 0B
+ 4f4fb700ef54 Download complete 0B
+ d078792c4f91 Download complete 0B
+ d078792c4f91 Download complete 0B
+ 4f4fb700ef54 Download complete 0B
+ 4f4fb700ef54 Download complete 0B
+ d078792c4f91 Download complete 0B
+ cf8bc5d3c420 Download complete 0B
+ 4f4fb700ef54 Download complete 0B
+ f57f314e08dc Downloading 2.097MB
+ e7992d57cc4b Downloading 97B
+ 590d0b65befb Downloading 9.834kB
+ db730018c3d0 Downloading 1.078kB
+ d078792c4f91 Extracting 1B
+ 4f4fb700ef54 Download complete 0B
+ d078792c4f91 Download complete 0B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Downloading 4.194MB
+ e7992d57cc4b Downloading 97B
+ 590d0b65befb Downloading 9.834kB
+ db730018c3d0 Downloading 1.078kB
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ 0c6c28df5719 Pulling fs layer 0B
+ acbd4efcbb3a Pulling fs layer 0B
+ e7732d6f5c68 Pulling fs layer 0B
+ d078792c4f91 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 0a3b7c4b5da5 Pulling fs layer 0B
+ 2cd0bb835aa7 Pulling fs layer 0B
+ 98828fe3f6d3 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 8be8e314c27e Pulling fs layer 0B
+ acfc53f9e368 Pulling fs layer 0B
+ 4475349ef9be Pulling fs layer 0B
+ fdb29067a3e6 Pulling fs layer 0B
+ 1f7d717248c6 Pulling fs layer 0B
+ 4a127f576382 Pulling fs layer 0B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Downloading 6.291MB
+ e7992d57cc4b Downloading 97B
+ 590d0b65befb Downloading 9.834kB
+ db730018c3d0 Download complete 0B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ 4f4fb700ef54 Download complete 0B
+ d078792c4f91 Download complete 0B
+ a033a90dd1fb Downloading 2.218kB
+ 4f4fb700ef54 Download complete 0B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Downloading 8.389MB
+ e7992d57cc4b Downloading 97B
+ 590d0b65befb Downloading 9.834kB
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ a033a90dd1fb Downloading 2.218kB
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Downloading 10.49MB
+ e7992d57cc4b Download complete 0B
+ 590d0b65befb Downloading 9.834kB
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ 9290384755c5 Downloading 135B
+ a033a90dd1fb Downloading 2.218kB
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Downloading 12.58MB
+ 590d0b65befb Downloading 9.834kB
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ 9290384755c5 Downloading 135B
+ a033a90dd1fb Downloading 2.218kB
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Downloading 14.68MB
+ 590d0b65befb Download complete 0B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ 9290384755c5 Downloading 135B
+ a033a90dd1fb Download complete 0B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Downloading 14.68MB
+ d078792c4f91 Extracting 1B
+ 9290384755c5 Download complete 0B
+ 968bdd18d9d9 Downloading 1.049MB
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Downloading 17.83MB
+ d078792c4f91 Pull complete 0B
+ d078792c4f91 Extracting 1B
+ 968bdd18d9d9 Downloading 1.308MB
+ b56c339a8cf0 Downloading 148B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Downloading 19.92MB
+ d078792c4f91 Extracting 1B
+ 968bdd18d9d9 Downloading 1.308MB
+ b56c339a8cf0 Downloading 148B
+ d078792c4f91 Extracting 2B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Downloading 21.28MB
+ d078792c4f91 Extracting 1B
+ 9696f2a54190 Downloading 98B
+ b56c339a8cf0 Downloading 148B
+ 968bdd18d9d9 Downloading 1.308MB
+ d078792c4f91 Extracting 2B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ 894f1f40fd16 Pulling fs layer 0B
+ 2855fddd38ff Pulling fs layer 0B
+ fce27686c628 Pulling fs layer 0B
+ 7d61cac2bde4 Pulling fs layer 0B
+ 716b2dc016aa Pulling fs layer 0B
+ e1a66c27d9af Pulling fs layer 0B
+ d078792c4f91 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Downloading 21.28MB
+ d078792c4f91 Extracting 2B
+ d078792c4f91 Download complete 0B
+ 4f4fb700ef54 Download complete 0B
+ 9696f2a54190 Downloading 98B
+ b56c339a8cf0 Downloading 148B
+ 968bdd18d9d9 Download complete 0B
+ e3ab08ebedd0 Downloading 1.534MB
+ d078792c4f91 Extracting 2B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ f57f314e08dc Download complete 0B
+ d078792c4f91 Extracting 2B
+ b56c339a8cf0 Download complete 0B
+ 1ef025c07024 Downloading 115B
+ e3ab08ebedd0 Download complete 0B
+ 30a7ee760776 Downloading 137.3kB
+ 9696f2a54190 Download complete 0B
+ d078792c4f91 Extracting 2B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 2B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 2B
+ 30a7ee760776 Downloading 137.3kB
+ 1ef025c07024 Downloading 115B
+ 6b40c7540073 Downloading 434B
+ d078792c4f91 Extracting 2B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 1B
+ d078792c4f91 Extracting 2B
+ 1ef025c07024 Downloading 115B
+ 6b40c7540073 Downloading 434B
+ 30a7ee760776 Download complete 0B
+ bdde1dca7d99 Downloading 149B
+ 4f4fb700ef54 Extracting 1B
+ 0df94c3c1281 Downloading 2.097MB
+ 1ef025c07024 Download complete 0B
+ 6b40c7540073 Download complete 0B
+ 4f4fb700ef54 Extracting 1B
+ bdde1dca7d99 Download complete 0B
+ 4f4fb700ef54 Pull complete 0B
+ 4f4fb700ef54 Extracting 1B
+ 0df94c3c1281 Downloading 2.097MB
+ 4f4fb700ef54 Extracting 1B
+ 4f4fb700ef54 Extracting 1B
+ 4f4fb700ef54 Extracting 1B
+ fdb29067a3e6 Downloading 1.049MB
+ 4f4fb700ef54 Extracting 1B
+ fb092f52a190 Download complete 0B
+ 4f4fb700ef54 Extracting 1B
+ 4f4fb700ef54 Extracting 1B
+ 0df94c3c1281 Downloading 3.146MB
+ fdb29067a3e6 Downloading 1.049MB
+ fdb29067a3e6 Downloading 1.049MB
+ 4f4fb700ef54 Extracting 1B
+ 4f4fb700ef54 Extracting 1B
+ fdb29067a3e6 Downloading 2.097MB
+ 4f4fb700ef54 Extracting 1B
+ 0df94c3c1281 Downloading 4.194MB
+ fdb29067a3e6 Downloading 2.097MB
+ fdb29067a3e6 Downloading 2.097MB
+ fdb29067a3e6 Downloading 3.146MB
+ e7992d57cc4b Pull complete 0B
+ 7cb8d1a33493 Download complete 0B
+ fb092f52a190 Extracting 1B
+ 0df94c3c1281 Downloading 5.243MB
+ fdb29067a3e6 Downloading 3.146MB
+ fdb29067a3e6 Downloading 3.146MB
+ fdb29067a3e6 Downloading 3.146MB
+ cf8bc5d3c420 Pull complete 0B
+ bdde1dca7d99 Pull complete 0B
+ fb092f52a190 Pull complete 0B
+ 0df94c3c1281 Downloading 6.291MB
+ fdb29067a3e6 Downloading 4.194MB
+ fdb29067a3e6 Downloading 4.194MB
+ fdb29067a3e6 Downloading 4.194MB
+ 590d0b65befb Pull complete 0B
+ f2fb26f7eca2 Download complete 0B
+ f2fb26f7eca2 Pull complete 0B
+ 0df94c3c1281 Downloading 8.389MB
+ fdb29067a3e6 Downloading 4.194MB
+ fdb29067a3e6 Downloading 4.194MB
+ fdb29067a3e6 Downloading 5.243MB
+ f57f314e08dc Extracting 1B
+ 0df94c3c1281 Downloading 9.437MB
+ fdb29067a3e6 Downloading 5.243MB
+ fdb29067a3e6 Downloading 5.243MB
+ fdb29067a3e6 Downloading 5.243MB
+ f57f314e08dc Pull complete 0B
+ 0df94c3c1281 Downloading 9.437MB
+ fdb29067a3e6 Downloading 5.243MB
+ fdb29067a3e6 Downloading 5.243MB
+ 31e547cc85bd Pull complete 0B
+ db730018c3d0 Pull complete 0B
+ Image free5gc/chf:v4.3.0 Pulled 
+ fdb29067a3e6 Downloading 6.291MB
+ 0df94c3c1281 Downloading 10.49MB
+ fdb29067a3e6 Downloading 6.291MB
+ fdb29067a3e6 Downloading 6.291MB
+ fdb29067a3e6 Downloading 6.291MB
+ abe2c43abfdb Downloading 1.049MB
+ 0df94c3c1281 Downloading 10.49MB
+ fdb29067a3e6 Downloading 6.291MB
+ fdb29067a3e6 Downloading 6.291MB
+ fdb29067a3e6 Downloading 7.34MB
+ abe2c43abfdb Downloading 2.097MB
+ 0df94c3c1281 Downloading 11.53MB
+ fdb29067a3e6 Downloading 7.34MB
+ fdb29067a3e6 Downloading 7.34MB
+ fdb29067a3e6 Downloading 7.34MB
+ abe2c43abfdb Downloading 3.146MB
+ 0df94c3c1281 Downloading 11.53MB
+ fdb29067a3e6 Downloading 8.389MB
+ fdb29067a3e6 Downloading 8.389MB
+ fdb29067a3e6 Downloading 8.389MB
+ abe2c43abfdb Downloading 4.194MB
+ 0df94c3c1281 Downloading 12.58MB
+ fdb29067a3e6 Downloading 8.389MB
+ fdb29067a3e6 Downloading 9.437MB
+ fdb29067a3e6 Downloading 9.437MB
+ abe2c43abfdb Downloading 5.243MB
+ 0df94c3c1281 Downloading 12.58MB
+ fdb29067a3e6 Downloading 9.437MB
+ fdb29067a3e6 Downloading 9.437MB
+ fdb29067a3e6 Downloading 10.49MB
+ abe2c43abfdb Downloading 6.291MB
+ 0df94c3c1281 Downloading 13.63MB
+ fdb29067a3e6 Downloading 10.49MB
+ fdb29067a3e6 Downloading 10.49MB
+ fdb29067a3e6 Downloading 11.53MB
+ abe2c43abfdb Downloading 7.34MB
+ 0df94c3c1281 Downloading 13.63MB
+ fdb29067a3e6 Downloading 11.53MB
+ fdb29067a3e6 Downloading 11.53MB
+ fdb29067a3e6 Downloading 12.58MB
+ abe2c43abfdb Downloading 8.389MB
+ 0df94c3c1281 Downloading 14.68MB
+ fdb29067a3e6 Downloading 12.58MB
+ fdb29067a3e6 Downloading 12.58MB
+ fdb29067a3e6 Downloading 13.63MB
+ abe2c43abfdb Downloading 9.437MB
+ 0df94c3c1281 Downloading 14.68MB
+ fdb29067a3e6 Downloading 13.63MB
+ fdb29067a3e6 Downloading 13.63MB
+ fdb29067a3e6 Downloading 14.68MB
+ abe2c43abfdb Downloading 10.49MB
+ 0df94c3c1281 Downloading 15.73MB
+ fdb29067a3e6 Downloading 14.68MB
+ fdb29067a3e6 Downloading 14.68MB
+ fdb29067a3e6 Downloading 15.73MB
+ abe2c43abfdb Downloading 11.53MB
+ 0df94c3c1281 Downloading 15.73MB
+ fdb29067a3e6 Downloading 15.73MB
+ fdb29067a3e6 Downloading 15.73MB
+ fdb29067a3e6 Downloading 16.78MB
+ abe2c43abfdb Downloading 12.58MB
+ 0df94c3c1281 Downloading 16.78MB
+ fdb29067a3e6 Downloading 16.78MB
+ fdb29067a3e6 Downloading 16.78MB
+ fdb29067a3e6 Downloading 17.83MB
+ abe2c43abfdb Downloading 13.63MB
+ 0df94c3c1281 Downloading 16.78MB
+ fdb29067a3e6 Downloading 17.83MB
+ fdb29067a3e6 Downloading 17.83MB
+ fdb29067a3e6 Downloading 18.87MB
+ abe2c43abfdb Downloading 14.68MB
+ 0df94c3c1281 Downloading 17.83MB
+ fdb29067a3e6 Downloading 18.87MB
+ fdb29067a3e6 Downloading 18.87MB
+ fdb29067a3e6 Downloading 19.92MB
+ abe2c43abfdb Downloading 15.85MB
+ 0df94c3c1281 Downloading 18.87MB
+ fdb29067a3e6 Downloading 19.92MB
+ fdb29067a3e6 Downloading 19.92MB
+ fdb29067a3e6 Downloading 20.97MB
+ abe2c43abfdb Download complete 0B
+ abe2c43abfdb Extracting 1B
+ 0df94c3c1281 Downloading 18.87MB
+ fdb29067a3e6 Downloading 20.97MB
+ fdb29067a3e6 Downloading 20.97MB
+ fdb29067a3e6 Downloading 22.02MB
+ 942526c70a66 Download complete 0B
+ abe2c43abfdb Pull complete 0B
+ 0df94c3c1281 Downloading 19.92MB
+ fdb29067a3e6 Downloading 23.07MB
+ fdb29067a3e6 Downloading 23.07MB
+ 7cb8d1a33493 Pull complete 0B
+ 942526c70a66 Pull complete 0B
+ Image free5gc/smf:v4.3.0 Pulled 
+ fdb29067a3e6 Downloading 24.12MB
+ 0df94c3c1281 Downloading 20.97MB
+ fdb29067a3e6 Downloading 24.12MB
+ fdb29067a3e6 Downloading 24.12MB
+ fdb29067a3e6 Downloading 24.12MB
+ 0df94c3c1281 Downloading 22.02MB
+ fdb29067a3e6 Downloading 25.17MB
+ fdb29067a3e6 Downloading 25.17MB
+ fdb29067a3e6 Downloading 25.17MB
+ 0df94c3c1281 Downloading 22.02MB
+ fdb29067a3e6 Downloading 25.17MB
+ fdb29067a3e6 Downloading 25.17MB
+ fdb29067a3e6 Downloading 26.21MB
+ 0b6d18e98c34 Downloading 1.049MB
+ 0df94c3c1281 Downloading 23.07MB
+ fdb29067a3e6 Downloading 26.21MB
+ fdb29067a3e6 Downloading 26.21MB
+ 0b6d18e98c34 Downloading 1.049MB
+ fdb29067a3e6 Downloading 26.21MB
+ 0df94c3c1281 Downloading 24.12MB
+ fdb29067a3e6 Downloading 27.26MB
+ fdb29067a3e6 Downloading 27.26MB
+ fdb29067a3e6 Downloading 27.26MB
+ 0b6d18e98c34 Downloading 2.097MB
+ 0df94c3c1281 Downloading 25.17MB
+ fdb29067a3e6 Downloading 27.26MB
+ fdb29067a3e6 Downloading 27.26MB
+ fdb29067a3e6 Downloading 28.31MB
+ 0b6d18e98c34 Downloading 3.146MB
+ 0df94c3c1281 Downloading 25.17MB
+ fdb29067a3e6 Downloading 28.31MB
+ fdb29067a3e6 Downloading 28.31MB
+ fdb29067a3e6 Downloading 29.36MB
+ 0b6d18e98c34 Downloading 4.194MB
+ 0df94c3c1281 Downloading 26.21MB
+ fdb29067a3e6 Downloading 29.36MB
+ fdb29067a3e6 Downloading 29.36MB
+ 0b6d18e98c34 Downloading 5.243MB
+ fdb29067a3e6 Downloading 29.36MB
+ 0df94c3c1281 Downloading 27.26MB
+ fdb29067a3e6 Downloading 29.36MB
+ fdb29067a3e6 Downloading 30.41MB
+ 0b6d18e98c34 Downloading 5.243MB
+ fdb29067a3e6 Downloading 30.41MB
+ 0df94c3c1281 Downloading 27.26MB
+ fdb29067a3e6 Downloading 30.41MB
+ fdb29067a3e6 Downloading 30.41MB
+ 0b6d18e98c34 Downloading 6.291MB
+ fdb29067a3e6 Downloading 31.46MB
+ 0df94c3c1281 Downloading 28.31MB
+ fdb29067a3e6 Downloading 31.46MB
+ fdb29067a3e6 Downloading 31.46MB
+ 0b6d18e98c34 Downloading 7.34MB
+ fdb29067a3e6 Downloading 31.46MB
+ 0df94c3c1281 Downloading 29.36MB
+ fdb29067a3e6 Downloading 32.51MB
+ fdb29067a3e6 Downloading 32.51MB
+ 0b6d18e98c34 Downloading 8.389MB
+ fdb29067a3e6 Downloading 32.51MB
+ fdb29067a3e6 Downloading 32.51MB
+ 0df94c3c1281 Downloading 30.41MB
+ fdb29067a3e6 Downloading 32.51MB
+ 0b6d18e98c34 Downloading 9.437MB
+ fdb29067a3e6 Downloading 33.55MB
+ 0df94c3c1281 Downloading 30.41MB
+ fdb29067a3e6 Downloading 33.55MB
+ fdb29067a3e6 Downloading 33.55MB
+ 0b6d18e98c34 Downloading 10.49MB
+ fdb29067a3e6 Downloading 34.6MB
+ 0df94c3c1281 Downloading 31.46MB
+ fdb29067a3e6 Downloading 34.6MB
+ fdb29067a3e6 Downloading 34.6MB
+ 0b6d18e98c34 Downloading 11.53MB
+ fdb29067a3e6 Downloading 34.6MB
+ 0df94c3c1281 Downloading 32.51MB
+ fdb29067a3e6 Downloading 34.6MB
+ fdb29067a3e6 Downloading 34.6MB
+ 0b6d18e98c34 Downloading 12.58MB
+ fdb29067a3e6 Downloading 35.65MB
+ fdb29067a3e6 Downloading 35.65MB
+ 0df94c3c1281 Downloading 33.55MB
+ fdb29067a3e6 Downloading 36.7MB
+ 0b6d18e98c34 Downloading 13.63MB
+ fdb29067a3e6 Downloading 36.7MB
+ 0df94c3c1281 Downloading 34.41MB
+ fdb29067a3e6 Downloading 36.7MB
+ fdb29067a3e6 Downloading 37.75MB
+ 0b6d18e98c34 Downloading 14.68MB
+ fdb29067a3e6 Downloading 37.75MB
+ 0df94c3c1281 Download complete 0B
+ fdb29067a3e6 Downloading 38.8MB
+ fdb29067a3e6 Downloading 38.8MB
+ 0b6d18e98c34 Downloading 15.73MB
+ fdb29067a3e6 Downloading 39.85MB
+ fdb29067a3e6 Downloading 39.85MB
+ fdb29067a3e6 Downloading 39.85MB
+ fdb29067a3e6 Downloading 39.85MB
+ 0b6d18e98c34 Downloading 15.73MB
+ fdb29067a3e6 Downloading 39.85MB
+ fdb29067a3e6 Downloading 39.85MB
+ 0b6d18e98c34 Downloading 16.78MB
+ fdb29067a3e6 Downloading 40.89MB
+ fdb29067a3e6 Downloading 40.89MB
+ fdb29067a3e6 Downloading 40.89MB
+ fdb29067a3e6 Downloading 41.94MB
+ fa4d454ffa5b Downloading 1.049MB
+ 0b6d18e98c34 Downloading 17.83MB
+ fdb29067a3e6 Downloading 41.94MB
+ fdb29067a3e6 Downloading 42.09MB
+ fa4d454ffa5b Downloading 1.049MB
+ 0b6d18e98c34 Downloading 18.87MB
+ fdb29067a3e6 Downloading 42.99MB
+ fdb29067a3e6 Downloading 44.04MB
+ fdb29067a3e6 Downloading 44.04MB
+ fa4d454ffa5b Download complete 0B
+ 0b6d18e98c34 Downloading 19.92MB
+ fdb29067a3e6 Downloading 45.09MB
+ fdb29067a3e6 Downloading 45.09MB
+ fdb29067a3e6 Downloading 45.09MB
+ fdb29067a3e6 Downloading 45.09MB
+ 0b6d18e98c34 Downloading 20.97MB
+ 293f951ccb58 Downloading 97B
+ fdb29067a3e6 Downloading 46.14MB
+ fdb29067a3e6 Downloading 46.14MB
+ 0b6d18e98c34 Downloading 22.02MB
+ 293f951ccb58 Download complete 0B
+ fdb29067a3e6 Downloading 47.19MB
+ fdb29067a3e6 Downloading 47.19MB
+ fdb29067a3e6 Downloading 47.19MB
+ fdb29067a3e6 Downloading 49.28MB
+ dfc435b333da Download complete 0B
+ 0b6d18e98c34 Download complete 0B
+ fdb29067a3e6 Downloading 49.28MB
+ fdb29067a3e6 Downloading 49.28MB
+ fdb29067a3e6 Downloading 51.38MB
+ fdb29067a3e6 Downloading 51.38MB
+ fdb29067a3e6 Downloading 51.38MB
+ d825bc10f362 Download complete 0B
+ d825bc10f362 Pull complete 0B
+ fdb29067a3e6 Downloading 51.38MB
+ fdb29067a3e6 Downloading 51.38MB
+ fdb29067a3e6 Downloading 51.38MB
+ fdb29067a3e6 Downloading 52.43MB
+ 78884ad4db92 Downloading 1.049MB
+ fdb29067a3e6 Downloading 53.48MB
+ fdb29067a3e6 Downloading 53.48MB
+ 989162dab87d Download complete 0B
+ fdb29067a3e6 Downloading 53.77MB
+ 78884ad4db92 Downloading 2.097MB
+ fdb29067a3e6 Downloading 54.53MB
+ fdb29067a3e6 Downloading 54.53MB
+ fdb29067a3e6 Downloading 55.57MB
+ 78884ad4db92 Downloading 3.146MB
+ fdb29067a3e6 Downloading 55.57MB
+ fdb29067a3e6 Downloading 55.57MB
+ 78884ad4db92 Downloading 4.194MB
+ fdb29067a3e6 Downloading 55.57MB
+ fdb29067a3e6 Downloading 56.62MB
+ fdb29067a3e6 Downloading 56.62MB
+ 78884ad4db92 Downloading 5.243MB
+ fdb29067a3e6 Downloading 57.67MB
+ fdb29067a3e6 Downloading 57.67MB
+ fdb29067a3e6 Downloading 57.67MB
+ cb680c6c8c3e Downloading 1.049MB
+ 78884ad4db92 Downloading 6.291MB
+ fdb29067a3e6 Downloading 58.72MB
+ fdb29067a3e6 Downloading 58.72MB
+ fdb29067a3e6 Downloading 58.72MB
+ cb680c6c8c3e Downloading 2.097MB
+ 78884ad4db92 Downloading 6.291MB
+ fdb29067a3e6 Downloading 58.72MB
+ fdb29067a3e6 Downloading 58.72MB
+ fdb29067a3e6 Downloading 58.72MB
+ cb680c6c8c3e Downloading 2.097MB
+ fdb29067a3e6 Downloading 59.77MB
+ fdb29067a3e6 Downloading 60.82MB
+ fdb29067a3e6 Downloading 60.82MB
+ cb680c6c8c3e Downloading 3.146MB
+ fdb29067a3e6 Downloading 60.82MB
+ 78884ad4db92 Download complete 0B
+ fdb29067a3e6 Downloading 61.87MB
+ fdb29067a3e6 Downloading 61.87MB
+ cb680c6c8c3e Downloading 4.194MB
+ fdb29067a3e6 Downloading 62.91MB
+ fdb29067a3e6 Downloading 62.91MB
+ fdb29067a3e6 Downloading 62.91MB
+ cb680c6c8c3e Downloading 6.291MB
+ b9bd50b27c74 Download complete 0B
+ fdb29067a3e6 Downloading 63.96MB
+ fdb29067a3e6 Downloading 63.96MB
+ fdb29067a3e6 Downloading 63.96MB
+ cb680c6c8c3e Downloading 7.34MB
+ e50ac2e604d8 Download complete 0B
+ e50ac2e604d8 Pull complete 0B
+ fdb29067a3e6 Downloading 63.96MB
+ fdb29067a3e6 Downloading 65.01MB
+ fdb29067a3e6 Downloading 65.01MB
+ cb680c6c8c3e Downloading 8.389MB
+ b9bd50b27c74 Pull complete 0B
+ fdb29067a3e6 Downloading 66.06MB
+ fdb29067a3e6 Downloading 66.06MB
+ fdb29067a3e6 Downloading 66.06MB
+ cb680c6c8c3e Downloading 9.437MB
+ 53587cdfa8fc Download complete 0B
+ fdb29067a3e6 Downloading 67.11MB
+ fdb29067a3e6 Downloading 67.11MB
+ fdb29067a3e6 Downloading 67.11MB
+ cb680c6c8c3e Downloading 11.53MB
+ d103ead1acfe Pulling fs layer 0B
+ 98279e2678fe Pulling fs layer 0B
+ c67f7c95021c Pulling fs layer 0B
+ 8fd00fb17365 Pulling fs layer 0B
+ 130589ade9bb Pulling fs layer 0B
+ 6a696631c981 Pulling fs layer 0B
+ 1f21fe582607 Pulling fs layer 0B
+ 13b7e930469f Pulling fs layer 0B
+ fdb29067a3e6 Downloading 68.16MB
+ fdb29067a3e6 Downloading 68.16MB
+ fdb29067a3e6 Downloading 68.16MB
+ cb680c6c8c3e Downloading 11.53MB
+ fdb29067a3e6 Downloading 70.25MB
+ fdb29067a3e6 Downloading 70.25MB
+ fdb29067a3e6 Downloading 70.25MB
+ cb680c6c8c3e Downloading 11.53MB
+ d634a182e87a Download complete 0B
+ fdb29067a3e6 Downloading 72.35MB
+ fdb29067a3e6 Downloading 72.35MB
+ fdb29067a3e6 Downloading 72.35MB
+ cb680c6c8c3e Downloading 11.53MB
+ fdb29067a3e6 Downloading 73.4MB
+ fdb29067a3e6 Downloading 73.4MB
+ fdb29067a3e6 Downloading 73.4MB
+ cb680c6c8c3e Downloading 12.58MB
+ 2fb9c49ea7ef Download complete 0B
+ fdb29067a3e6 Downloading 73.4MB
+ fdb29067a3e6 Downloading 73.4MB
+ fdb29067a3e6 Downloading 73.4MB
+ cb680c6c8c3e Download complete 0B
+ cb680c6c8c3e Extracting 1B
+ fdb29067a3e6 Downloading 75.5MB
+ fdb29067a3e6 Downloading 76.55MB
+ fdb29067a3e6 Downloading 76.55MB
+ fdb29067a3e6 Downloading 77.59MB
+ fdb29067a3e6 Downloading 77.59MB
+ fdb29067a3e6 Downloading 77.59MB
+ 989162dab87d Pull complete 0B
+ 53587cdfa8fc Pull complete 0B
+ cb680c6c8c3e Pull complete 0B
+ Image free5gc/ausf:v4.3.0 Pulled 
+ fdb29067a3e6 Downloading 78.64MB
+ fdb29067a3e6 Downloading 78.64MB
+ fdb29067a3e6 Downloading 78.64MB
+ b0d3c6096c15 Downloading 1.049MB
+ 774cd1f9db79 Download complete 0B
+ fdb29067a3e6 Downloading 79.69MB
+ fdb29067a3e6 Downloading 79.69MB
+ fdb29067a3e6 Downloading 79.69MB
+ b0d3c6096c15 Downloading 3.146MB
+ fdb29067a3e6 Downloading 81.79MB
+ fdb29067a3e6 Downloading 81.79MB
+ fdb29067a3e6 Downloading 81.79MB
+ b0d3c6096c15 Downloading 4.194MB
+ 12c8a5910180 Download complete 0B
+ fdb29067a3e6 Downloading 82.84MB
+ fdb29067a3e6 Downloading 82.84MB
+ fdb29067a3e6 Downloading 82.84MB
+ 0ec1dfb76e82 Download complete 0B
+ b0d3c6096c15 Downloading 5.243MB
+ 0ec1dfb76e82 Extracting 1B
+ fdb29067a3e6 Downloading 83.89MB
+ fdb29067a3e6 Downloading 84.93MB
+ fdb29067a3e6 Downloading 84.93MB
+ b0d3c6096c15 Downloading 6.291MB
+ 774cd1f9db79 Pull complete 0B
+ 12c8a5910180 Extracting 1B
+ 0ec1dfb76e82 Pull complete 0B
+ fdb29067a3e6 Downloading 84.93MB
+ fdb29067a3e6 Downloading 85.98MB
+ fdb29067a3e6 Downloading 85.98MB
+ 1e15041e72e9 Download complete 0B
+ b0d3c6096c15 Downloading 7.34MB
+ 12c8a5910180 Pull complete 0B
+ fdb29067a3e6 Downloading 87.03MB
+ fdb29067a3e6 Downloading 87.03MB
+ fdb29067a3e6 Downloading 87.03MB
+ b0d3c6096c15 Downloading 9.437MB
+ fdb29067a3e6 Downloading 88.08MB
+ fdb29067a3e6 Downloading 88.08MB
+ fdb29067a3e6 Downloading 88.08MB
+ 01888aa3b2a8 Download complete 0B
+ b0d3c6096c15 Downloading 10.49MB
+ fdb29067a3e6 Downloading 89.13MB
+ fdb29067a3e6 Downloading 89.13MB
+ fdb29067a3e6 Downloading 89.13MB
+ b0d3c6096c15 Downloading 11.53MB
+ fdb29067a3e6 Downloading 90.18MB
+ fdb29067a3e6 Downloading 91.23MB
+ fdb29067a3e6 Downloading 91.23MB
+ b0d3c6096c15 Downloading 12.58MB
+ fdb29067a3e6 Downloading 91.23MB
+ fdb29067a3e6 Downloading 92.27MB
+ fdb29067a3e6 Downloading 92.27MB
+ b0d3c6096c15 Downloading 13.63MB
+ fdb29067a3e6 Downloading 92.27MB
+ fdb29067a3e6 Downloading 92.27MB
+ fdb29067a3e6 Downloading 92.27MB
+ b0d3c6096c15 Downloading 14.68MB
+ fdb29067a3e6 Downloading 93.32MB
+ fdb29067a3e6 Downloading 93.32MB
+ fdb29067a3e6 Downloading 93.32MB
+ 4d8d53cf66ba Downloading 1.049MB
+ b0d3c6096c15 Downloading 15.73MB
+ fdb29067a3e6 Downloading 93.32MB
+ fdb29067a3e6 Downloading 94.37MB
+ fdb29067a3e6 Downloading 94.37MB
+ 4d8d53cf66ba Downloading 1.049MB
+ b0d3c6096c15 Download complete 0B
+ b0d3c6096c15 Extracting 1B
+ fdb29067a3e6 Downloading 94.37MB
+ fdb29067a3e6 Downloading 95.42MB
+ fdb29067a3e6 Downloading 95.42MB
+ 4d8d53cf66ba Downloading 2.097MB
+ b0d3c6096c15 Extracting 1B
+ fdb29067a3e6 Downloading 95.42MB
+ fdb29067a3e6 Downloading 96.47MB
+ fdb29067a3e6 Downloading 96.47MB
+ 4ee27b4f5eba Download complete 0B
+ 4d8d53cf66ba Downloading 3.146MB
+ 4ee27b4f5eba Extracting 1B
+ 2fb9c49ea7ef Pull complete 0B
+ b0d3c6096c15 Pull complete 0B
+ fdb29067a3e6 Downloading 96.47MB
+ fdb29067a3e6 Downloading 97.52MB
+ fdb29067a3e6 Downloading 97.52MB
+ d634a182e87a Pull complete 0B
+ Image free5gc/pcf:v4.3.0 Pulled 
+ 4d8d53cf66ba Downloading 4.194MB
+ 01888aa3b2a8 Pull complete 0B
+ 4ee27b4f5eba Pull complete 0B
+ fdb29067a3e6 Downloading 97.52MB
+ fdb29067a3e6 Downloading 97.52MB
+ fdb29067a3e6 Downloading 97.52MB
+ a139141dd9ea Download complete 0B
+ 4d8d53cf66ba Downloading 5.243MB
+ fdb29067a3e6 Downloading 98.57MB
+ fdb29067a3e6 Downloading 98.57MB
+ fdb29067a3e6 Downloading 98.57MB
+ 4d8d53cf66ba Downloading 6.291MB
+ fdb29067a3e6 Downloading 98.57MB
+ fdb29067a3e6 Downloading 98.57MB
+ fdb29067a3e6 Downloading 98.57MB
+ 37e0b2c4fe61 Download complete 0B
+ 4d8d53cf66ba Downloading 7.34MB
+ 37e0b2c4fe61 Pull complete 0B
+ fdb29067a3e6 Downloading 98.57MB
+ fdb29067a3e6 Downloading 98.57MB
+ fdb29067a3e6 Downloading 98.57MB
+ 4d8d53cf66ba Downloading 8.389MB
+ fdb29067a3e6 Downloading 98.57MB
+ fdb29067a3e6 Downloading 99.61MB
+ fdb29067a3e6 Downloading 99.61MB
+ 4d8d53cf66ba Downloading 9.437MB
+ 1b375995425b Download complete 0B
+ fdb29067a3e6 Downloading 99.61MB
+ fdb29067a3e6 Downloading 99.61MB
+ fdb29067a3e6 Downloading 99.61MB
+ 4d8d53cf66ba Downloading 9.437MB
+ 87a715ad7d2f Downloading 97B
+ fdb29067a3e6 Downloading 100.7MB
+ fdb29067a3e6 Downloading 100.7MB
+ fdb29067a3e6 Downloading 100.7MB
+ 4d8d53cf66ba Downloading 10.49MB
+ 87a715ad7d2f Download complete 0B
+ 87a715ad7d2f Pull complete 0B
+ fdb29067a3e6 Downloading 101.7MB
+ fdb29067a3e6 Downloading 101.7MB
+ fdb29067a3e6 Downloading 101.7MB
+ 4d8d53cf66ba Downloading 11.53MB
+ 0bb694e29b5c Downloading 1.045kB
+ fdb29067a3e6 Downloading 102.8MB
+ fdb29067a3e6 Downloading 102.8MB
+ fdb29067a3e6 Downloading 102.8MB
+ 4d8d53cf66ba Downloading 13.05MB
+ 0bb694e29b5c Download complete 0B
+ fdb29067a3e6 Downloading 103.8MB
+ fdb29067a3e6 Downloading 103.8MB
+ fdb29067a3e6 Downloading 103.8MB
+ 4d8d53cf66ba Download complete 0B
+ 4d8d53cf66ba Extracting 1B
+ 9777cd15453d Download complete 0B
+ fdb29067a3e6 Downloading 104.9MB
+ fdb29067a3e6 Downloading 105.9MB
+ fdb29067a3e6 Downloading 105.9MB
+ 1e15041e72e9 Pull complete 0B
+ a139141dd9ea Pull complete 0B
+ 4d8d53cf66ba Pull complete 0B
+ fdb29067a3e6 Downloading 107MB
+ Image free5gc/nssf:v4.3.0 Pulled 
+ fdb29067a3e6 Downloading 107MB
+ fdb29067a3e6 Downloading 107MB
+ de40455e221c Download complete 0B
+ fdb29067a3e6 Downloading 108MB
+ 9777cd15453d Pull complete 0B
+ de40455e221c Pull complete 0B
+ fdb29067a3e6 Downloading 109.1MB
+ fdb29067a3e6 Downloading 109.1MB
+ fdb29067a3e6 Downloading 110.1MB
+ fdb29067a3e6 Downloading 111.1MB
+ fdb29067a3e6 Downloading 111.1MB
+ 6aee07329197 Download complete 0B
+ fdb29067a3e6 Downloading 111.1MB
+ fdb29067a3e6 Downloading 111.1MB
+ fdb29067a3e6 Downloading 111.1MB
+ c9dbc28d19d8 Downloading 1.458kB
+ 7080b5351ab3 Downloading 1.049MB
+ fdb29067a3e6 Downloading 112.2MB
+ fdb29067a3e6 Downloading 113.2MB
+ fdb29067a3e6 Downloading 113.2MB
+ c9dbc28d19d8 Download complete 0B
+ 7080b5351ab3 Downloading 1.049MB
+ fdb29067a3e6 Downloading 113.2MB
+ fdb29067a3e6 Downloading 114.3MB
+ fdb29067a3e6 Downloading 114.3MB
+ dded5b1314ff Downloading 97B
+ 7080b5351ab3 Downloading 2.097MB
+ fdb29067a3e6 Downloading 115.3MB
+ fdb29067a3e6 Downloading 115.3MB
+ fdb29067a3e6 Downloading 115.3MB
+ dded5b1314ff Download complete 0B
+ 6aee07329197 Pull complete 0B
+ dded5b1314ff Pull complete 0B
+ 7080b5351ab3 Downloading 3.146MB
+ fdb29067a3e6 Downloading 116.4MB
+ fdb29067a3e6 Downloading 116.4MB
+ fdb29067a3e6 Downloading 116.4MB
+ 5bc3a1579a0d Download complete 0B
+ 7080b5351ab3 Downloading 4.194MB
+ fdb29067a3e6 Downloading 118.5MB
+ fdb29067a3e6 Downloading 118.5MB
+ fdb29067a3e6 Downloading 118.5MB
+ 7080b5351ab3 Downloading 5.243MB
+ fdb29067a3e6 Downloading 119.5MB
+ fdb29067a3e6 Downloading 119.5MB
+ fdb29067a3e6 Downloading 119.5MB
+ 7080b5351ab3 Downloading 6.291MB
+ fdb29067a3e6 Downloading 120.6MB
+ fdb29067a3e6 Downloading 120.6MB
+ fdb29067a3e6 Downloading 120.6MB
+ 7080b5351ab3 Downloading 7.34MB
+ fdb29067a3e6 Downloading 120.6MB
+ fdb29067a3e6 Downloading 120.6MB
+ fdb29067a3e6 Downloading 120.6MB
+ 7080b5351ab3 Downloading 7.34MB
+ fdb29067a3e6 Downloading 121.6MB
+ fdb29067a3e6 Downloading 121.6MB
+ fdb29067a3e6 Downloading 122.7MB
+ 06aee1b596f7 Downloading 1.049MB
+ 7080b5351ab3 Downloading 9.437MB
+ fdb29067a3e6 Downloading 122.7MB
+ fdb29067a3e6 Downloading 122.7MB
+ fdb29067a3e6 Downloading 122.7MB
+ 06aee1b596f7 Downloading 2.097MB
+ 7080b5351ab3 Downloading 10.49MB
+ fdb29067a3e6 Downloading 123.7MB
+ fdb29067a3e6 Downloading 124.8MB
+ fdb29067a3e6 Downloading 124.8MB
+ 06aee1b596f7 Downloading 3.146MB
+ 7080b5351ab3 Downloading 11.53MB
+ fdb29067a3e6 Downloading 124.8MB
+ fdb29067a3e6 Downloading 124.8MB
+ fdb29067a3e6 Downloading 124.8MB
+ 06aee1b596f7 Downloading 3.146MB
+ 7080b5351ab3 Downloading 12.58MB
+ fdb29067a3e6 Downloading 125.8MB
+ fdb29067a3e6 Downloading 125.8MB
+ fdb29067a3e6 Downloading 125.8MB
+ 06aee1b596f7 Downloading 4.194MB
+ 7080b5351ab3 Downloading 12.58MB
+ fdb29067a3e6 Downloading 126.9MB
+ fdb29067a3e6 Downloading 126.9MB
+ fdb29067a3e6 Downloading 126.9MB
+ 06aee1b596f7 Downloading 5.243MB
+ 7080b5351ab3 Downloading 13.63MB
+ fdb29067a3e6 Downloading 126.9MB
+ fdb29067a3e6 Downloading 126.9MB
+ fdb29067a3e6 Downloading 126.9MB
+ 06aee1b596f7 Downloading 5.243MB
+ 7080b5351ab3 Downloading 15.31MB
+ fdb29067a3e6 Downloading 127.9MB
+ fdb29067a3e6 Downloading 127.9MB
+ fdb29067a3e6 Downloading 127.9MB
+ 06aee1b596f7 Downloading 6.291MB
+ 7080b5351ab3 Download complete 0B
+ 7080b5351ab3 Extracting 1B
+ fdb29067a3e6 Downloading 129MB
+ fdb29067a3e6 Downloading 130MB
+ fdb29067a3e6 Downloading 130MB
+ 06aee1b596f7 Downloading 7.34MB
+ 0bb694e29b5c Extracting 1B
+ 7080b5351ab3 Pull complete 0B
+ fdb29067a3e6 Downloading 130MB
+ fdb29067a3e6 Downloading 131.1MB
+ fdb29067a3e6 Downloading 131.1MB
+ 06aee1b596f7 Downloading 7.34MB
+ f10e66caaf2c Download complete 0B
+ f10e66caaf2c Pull complete 0B
+ 1b375995425b Pull complete 0B
+ 0bb694e29b5c Pull complete 0B
+ fdb29067a3e6 Downloading 132.1MB
+ Image free5gc/nrf:v4.3.0 Pulled 
+ fdb29067a3e6 Downloading 132.1MB
+ fdb29067a3e6 Downloading 132.1MB
+ 06aee1b596f7 Downloading 8.389MB
+ fdb29067a3e6 Downloading 133.2MB
+ fdb29067a3e6 Downloading 133.2MB
+ fdb29067a3e6 Downloading 133.2MB
+ 06aee1b596f7 Downloading 8.389MB
+ fdb29067a3e6 Download complete 0B
+ fdb29067a3e6 Extracting 1B
+ fdb29067a3e6 Download complete 0B
+ 4475349ef9be Downloading 1.049MB
+ fdb29067a3e6 Download complete 0B
+ fdb29067a3e6 Extracting 1B
+ fdb29067a3e6 Extracting 1B
+ 06aee1b596f7 Downloading 9.437MB
+ fdb29067a3e6 Extracting 1B
+ 4475349ef9be Downloading 2.097MB
+ 1f7d717248c6 Download complete 0B
+ fdb29067a3e6 Extracting 1B
+ fdb29067a3e6 Extracting 1B
+ 06aee1b596f7 Downloading 10.49MB
+ fdb29067a3e6 Extracting 1B
+ 4475349ef9be Downloading 4.194MB
+ fdb29067a3e6 Extracting 1B
+ fdb29067a3e6 Extracting 1B
+ 06aee1b596f7 Downloading 10.49MB
+ fdb29067a3e6 Extracting 1B
+ 4475349ef9be Downloading 5.243MB
+ fdb29067a3e6 Extracting 1B
+ fdb29067a3e6 Extracting 1B
+ 06aee1b596f7 Downloading 11.53MB
+ fdb29067a3e6 Extracting 1B
+ 4475349ef9be Downloading 5.243MB
+ fdb29067a3e6 Extracting 1B
+ fdb29067a3e6 Extracting 1B
+ 06aee1b596f7 Downloading 11.53MB
+ fdb29067a3e6 Extracting 1B
+ 2cd0bb835aa7 Downloading 1.049MB
+ 4475349ef9be Downloading 6.291MB
+ fdb29067a3e6 Extracting 1B
+ fdb29067a3e6 Extracting 1B
+ 06aee1b596f7 Downloading 12.58MB
+ fdb29067a3e6 Extracting 1B
+ 2cd0bb835aa7 Downloading 2.097MB
+ 4475349ef9be Downloading 7.34MB
+ fdb29067a3e6 Extracting 1B
+ fdb29067a3e6 Extracting 1B
+ 06aee1b596f7 Downloading 13.63MB
+ fdb29067a3e6 Extracting 1B
+ 2cd0bb835aa7 Downloading 3.146MB
+ 4475349ef9be Downloading 8.389MB
+ fdb29067a3e6 Extracting 1B
+ fdb29067a3e6 Pull complete 0B
+ 06aee1b596f7 Downloading 14.68MB
+ fdb29067a3e6 Extracting 1B
+ 2cd0bb835aa7 Downloading 3.146MB
+ 4475349ef9be Downloading 8.389MB
+ fdb29067a3e6 Extracting 1B
+ 0df94c3c1281 Extracting 1B
+ 06aee1b596f7 Downloading 14.68MB
+ fdb29067a3e6 Extracting 1B
+ 2cd0bb835aa7 Downloading 4.194MB
+ 4475349ef9be Downloading 9.437MB
+ fdb29067a3e6 Extracting 1B
+ 0df94c3c1281 Extracting 1B
+ 06aee1b596f7 Downloading 15.73MB
+ fdb29067a3e6 Extracting 2B
+ 2cd0bb835aa7 Downloading 5.243MB
+ 4475349ef9be Downloading 10.49MB
+ fdb29067a3e6 Extracting 2B
+ 0df94c3c1281 Extracting 1B
+ 06aee1b596f7 Downloading 16.78MB
+ fdb29067a3e6 Extracting 2B
+ 2cd0bb835aa7 Downloading 6.291MB
+ 4475349ef9be Downloading 11.53MB
+ fdb29067a3e6 Extracting 2B
+ 0df94c3c1281 Extracting 1B
+ 06aee1b596f7 Download complete 0B
+ 06aee1b596f7 Extracting 1B
+ fdb29067a3e6 Extracting 2B
+ 2cd0bb835aa7 Downloading 7.34MB
+ 4475349ef9be Downloading 12.58MB
+ 0df94c3c1281 Extracting 1B
+ 06aee1b596f7 Extracting 1B
+ 2cd0bb835aa7 Downloading 8.389MB
+ fdb29067a3e6 Extracting 2B
+ 4475349ef9be Downloading 13.63MB
+ 4f4fb700ef54 Pull complete 0B
+ 0df94c3c1281 Extracting 1B
+ 06aee1b596f7 Extracting 1B
+ 0a3b7c4b5da5 Download complete 0B
+ 2cd0bb835aa7 Downloading 9.437MB
+ fdb29067a3e6 Extracting 2B
+ 0a3b7c4b5da5 Pull complete 0B
+ 4475349ef9be Downloading 15.73MB
+ 0df94c3c1281 Extracting 1B
+ fdb29067a3e6 Extracting 2B
+ 2cd0bb835aa7 Downloading 11.53MB
+ 4475349ef9be Downloading 16.78MB
+ 0df94c3c1281 Extracting 1B
+ 5bc3a1579a0d Pull complete 0B
+ 06aee1b596f7 Pull complete 0B
+ fdb29067a3e6 Extracting 2B
+ 2cd0bb835aa7 Downloading 12.58MB
+ 4475349ef9be Downloading 17.15MB
+ 0df94c3c1281 Extracting 1B
+ 98828fe3f6d3 Download complete 0B
+ 0c6c28df5719 Downloading 1.453kB
+ 4475349ef9be Download complete 0B
+ 4a127f576382 Downloading 137B
+ 4475349ef9be Extracting 1B
+ 0df94c3c1281 Extracting 1B
+ c9dbc28d19d8 Extracting 1B
+ 2cd0bb835aa7 Download complete 0B
+ 0c6c28df5719 Download complete 0B
+ 0b6d18e98c34 Extracting 1B
+ 4a127f576382 Download complete 0B
+ 4475349ef9be Extracting 1B
+ 0df94c3c1281 Extracting 2B
+ c9dbc28d19d8 Pull complete 0B
+ 0b6d18e98c34 Extracting 1B
+ acbd4efcbb3a Download complete 0B
+ acbd4efcbb3a Extracting 1B
+ 8be8e314c27e Download complete 0B
+ 0df94c3c1281 Pull complete 0B
+ 4475349ef9be Extracting 1B
+ 0b6d18e98c34 Extracting 1B
+ Image free5gc/amf:v4.3.0 Pulled 
+ acbd4efcbb3a Pull complete 0B
+ 9696f2a54190 Pull complete 0B
+ 4475349ef9be Pull complete 0B
+ 0b6d18e98c34 Extracting 1B
+ e7732d6f5c68 Download complete 0B
+ 98828fe3f6d3 Extracting 1B
+ 894f1f40fd16 Download complete 0B
+ 9290384755c5 Extracting 1B
+ acfc53f9e368 Downloading 2.097MB
+ 1f7d717248c6 Pull complete 0B
+ 0b6d18e98c34 Pull complete 0B
+ 98828fe3f6d3 Pull complete 0B
+ e1a66c27d9af Downloading 149B
+ 9290384755c5 Pull complete 0B
+ acfc53f9e368 Downloading 4.194MB
+ 4a127f576382 Extracting 1B
+ 293f951ccb58 Pull complete 0B
+ 2cd0bb835aa7 Extracting 1B
+ e1a66c27d9af Download complete 0B
+ acfc53f9e368 Downloading 6.291MB
+ 4a127f576382 Pull complete 0B
+ dfc435b333da Pull complete 0B
+ 2cd0bb835aa7 Pull complete 0B
+ b56c339a8cf0 Extracting 1B
+ 1ef025c07024 Pull complete 0B
+ acfc53f9e368 Downloading 8.389MB
+ 716b2dc016aa Downloading 1.073kB
+ 2855fddd38ff Download complete 0B
+ 2855fddd38ff Pull complete 0B
+ b56c339a8cf0 Pull complete 0B
+ acfc53f9e368 Downloading 11.53MB
+ 78884ad4db92 Extracting 1B
+ 0c6c28df5719 Extracting 1B
+ e7732d6f5c68 Pull complete 0B
+ 716b2dc016aa Download complete 0B
+ e1a66c27d9af Pull complete 0B
+ e3ab08ebedd0 Pull complete 0B
+ acfc53f9e368 Downloading 12.58MB
+ 78884ad4db92 Pull complete 0B
+ 0c6c28df5719 Pull complete 0B
+ fce27686c628 Downloading 9.835kB
+ 968bdd18d9d9 Extracting 1B
+ acfc53f9e368 Downloading 14.68MB
+ Image free5gc/udm:v4.3.0 Pulled 
+ fa4d454ffa5b Pull complete 0B
+ 7d61cac2bde4 Downloading 1.049MB
+ fce27686c628 Download complete 0B
+ fce27686c628 Pull complete 0B
+ 968bdd18d9d9 Pull complete 0B
+ 30a7ee760776 Extracting 1B
+ acfc53f9e368 Downloading 15.73MB
+ Image free5gc/upf:v4.3.0 Pulled 
+ 7d61cac2bde4 Downloading 2.097MB
+ d103ead1acfe Download complete 0B
+ 30a7ee760776 Pull complete 0B
+ 6b40c7540073 Pull complete 0B
+ acfc53f9e368 Downloading 16.78MB
+ a033a90dd1fb Pull complete 0B
+ Image free5gc/ueransim:v4.3.0 Pulled 
+ 7d61cac2bde4 Downloading 3.146MB
+ acfc53f9e368 Downloading 18.87MB
+ 7d61cac2bde4 Downloading 4.194MB
+ 98279e2678fe Download complete 0B
+ acfc53f9e368 Downloading 19.92MB
+ 7d61cac2bde4 Downloading 5.243MB
+ acfc53f9e368 Download complete 0B
+ acfc53f9e368 Extracting 1B
+ 7d61cac2bde4 Downloading 6.291MB
+ acfc53f9e368 Extracting 1B
+ 7d61cac2bde4 Downloading 7.34MB
+ 8be8e314c27e Pull complete 0B
+ acfc53f9e368 Pull complete 0B
+ Image free5gc/webui:v4.3.0 Pulled 
+ 7d61cac2bde4 Downloading 8.389MB
+ c67f7c95021c Downloading 1.049MB
+ 7d61cac2bde4 Downloading 9.437MB
+ c67f7c95021c Downloading 2.097MB
+ 8fd00fb17365 Download complete 0B
+ 7d61cac2bde4 Downloading 10.49MB
+ c67f7c95021c Download complete 0B
+ 7d61cac2bde4 Downloading 11.53MB
+ 6a696631c981 Downloading 260B
+ 130589ade9bb Download complete 0B
+ 7d61cac2bde4 Downloading 13.23MB
+ 6a696631c981 Download complete 0B
+ 7d61cac2bde4 Downloading 13.63MB
+ 7d61cac2bde4 Downloading 13.63MB
+ 7d61cac2bde4 Downloading 14.68MB
+ 13b7e930469f Downloading 1.049MB
+ 7d61cac2bde4 Download complete 0B
+ 1f21fe582607 Downloading 1.049MB
+ 13b7e930469f Downloading 2.097MB
+ 7d61cac2bde4 Extracting 1B
+ 1f21fe582607 Downloading 2.097MB
+ 13b7e930469f Downloading 4.194MB
+ 7d61cac2bde4 Extracting 1B
+ 894f1f40fd16 Extracting 1B
+ 90e23540f057 Download complete 0B
+ 13b7e930469f Downloading 5.243MB
+ 1f21fe582607 Downloading 2.097MB
+ 716b2dc016aa Pull complete 0B
+ 7d61cac2bde4 Pull complete 0B
+ 894f1f40fd16 Pull complete 0B
+ Image free5gc/udr:v4.3.0 Pulled 
+ 13b7e930469f Downloading 6.291MB
+ 1f21fe582607 Downloading 3.146MB
+ 13b7e930469f Downloading 7.34MB
+ 1f21fe582607 Downloading 4.194MB
+ 13b7e930469f Downloading 9.437MB
+ 1f21fe582607 Downloading 5.243MB
+ 1f21fe582607 Downloading 6.291MB
+ 13b7e930469f Downloading 10.49MB
+ 13b7e930469f Downloading 10.49MB
+ 1f21fe582607 Downloading 6.291MB
+ 13b7e930469f Downloading 10.49MB
+ 4e6a45bd2725 Downloading 1.049MB
+ 1f21fe582607 Downloading 6.291MB
+ 1f21fe582607 Downloading 7.34MB
+ 13b7e930469f Downloading 11.53MB
+ 4e6a45bd2725 Downloading 2.097MB
+ 13b7e930469f Downloading 12.58MB
+ 4e6a45bd2725 Downloading 2.097MB
+ 1f21fe582607 Downloading 8.389MB
+ 13b7e930469f Downloading 12.58MB
+ 4e6a45bd2725 Downloading 3.187MB
+ 1f21fe582607 Downloading 8.389MB
+ 1f21fe582607 Downloading 9.437MB
+ 13b7e930469f Downloading 13.63MB
+ 4e6a45bd2725 Download complete 0B
+ 1f21fe582607 Downloading 9.437MB
+ 13b7e930469f Downloading 13.63MB
+ 1f21fe582607 Downloading 10.49MB
+ 13b7e930469f Downloading 14.68MB
+ 13b7e930469f Downloading 14.68MB
+ 1f21fe582607 Downloading 11.53MB
+ 1f21fe582607 Downloading 12.58MB
+ 13b7e930469f Downloading 15.73MB
+ 13b7e930469f Downloading 15.73MB
+ 1f21fe582607 Downloading 13.63MB
+ 13b7e930469f Downloading 16.78MB
+ 1f21fe582607 Downloading 15.73MB
+ 13b7e930469f Downloading 16.78MB
+ 1f21fe582607 Downloading 17.83MB
+ 13b7e930469f Downloading 17.83MB
+ 1f21fe582607 Downloading 18.87MB
+ 1f21fe582607 Downloading 19.92MB
+ 13b7e930469f Downloading 17.83MB
+ 13b7e930469f Downloading 18.87MB
+ 1f21fe582607 Downloading 22.02MB
+ 1f21fe582607 Downloading 23.07MB
+ 13b7e930469f Downloading 19.92MB
+ 1f21fe582607 Downloading 24.12MB
+ 13b7e930469f Downloading 20.97MB
+ 13b7e930469f Downloading 20.97MB
+ 1f21fe582607 Downloading 25.17MB
+ 1f21fe582607 Downloading 26.08MB
+ 13b7e930469f Downloading 22.02MB
+ 13b7e930469f Downloading 23.07MB
+ 1f21fe582607 Downloading 27.26MB
+ 1f21fe582607 Downloading 27.26MB
+ 13b7e930469f Downloading 24.12MB
+ 1f21fe582607 Downloading 28.31MB
+ 13b7e930469f Downloading 25.17MB
+ 13b7e930469f Downloading 26.21MB
+ 1f21fe582607 Downloading 29.36MB
+ 1f21fe582607 Downloading 30.41MB
+ 13b7e930469f Download complete 0B
+ 13b7e930469f Extracting 1B
+ 1f21fe582607 Downloading 31.46MB
+ 13b7e930469f Extracting 1B
+ 1f21fe582607 Downloading 32.51MB
+ 13b7e930469f Extracting 1B
+ 1f21fe582607 Downloading 33.55MB
+ 13b7e930469f Extracting 1B
+ 1f21fe582607 Downloading 34.6MB
+ 13b7e930469f Extracting 1B
+ 1f21fe582607 Downloading 35.65MB
+ 13b7e930469f Extracting 1B
+ 1f21fe582607 Downloading 35.65MB
+ d103ead1acfe Pull complete 0B
+ c67f7c95021c Extracting 1B
+ 13b7e930469f Pull complete 0B
+ 1f21fe582607 Downloading 37.75MB
+ 8fd00fb17365 Extracting 1B
+ c67f7c95021c Pull complete 0B
+ 1f21fe582607 Downloading 38.8MB
+ 8fd00fb17365 Pull complete 0B
+ 130589ade9bb Pull complete 0B
+ 6a696631c981 Extracting 1B
+ 1f21fe582607 Downloading 40.89MB
+ 6a696631c981 Pull complete 0B
+ 1f21fe582607 Downloading 42.99MB
+ 1f21fe582607 Downloading 45.09MB
+ 1f21fe582607 Downloading 48.23MB
+ 1f21fe582607 Downloading 50.33MB
+ 1f21fe582607 Downloading 52.43MB
+ 1f21fe582607 Downloading 54.53MB
+ 1f21fe582607 Downloading 57.67MB
+ 1f21fe582607 Downloading 59.77MB
+ 1f21fe582607 Downloading 61.87MB
+ 1f21fe582607 Downloading 63.96MB
+ 1f21fe582607 Downloading 67.11MB
+ 1f21fe582607 Downloading 69.21MB
+ 1f21fe582607 Downloading 71.3MB
+ 1f21fe582607 Downloading 74.45MB
+ 1f21fe582607 Downloading 76.55MB
+ 1f21fe582607 Downloading 78.64MB
+ 1f21fe582607 Downloading 79.69MB
+ 1f21fe582607 Downloading 82.84MB
+ 1f21fe582607 Downloading 83.89MB
+ 1f21fe582607 Downloading 87.03MB
+ 1f21fe582607 Downloading 89.13MB
+ 1f21fe582607 Downloading 91.23MB
+ 1f21fe582607 Downloading 93.32MB
+ 1f21fe582607 Downloading 95.42MB
+ 1f21fe582607 Downloading 97.52MB
+ 1f21fe582607 Downloading 99.61MB
+ 1f21fe582607 Downloading 102.8MB
+ 1f21fe582607 Downloading 104.9MB
+ 1f21fe582607 Downloading 107MB
+ 1f21fe582607 Downloading 109.1MB
+ 1f21fe582607 Downloading 112.2MB
+ 1f21fe582607 Downloading 114.3MB
+ 1f21fe582607 Downloading 116.4MB
+ 1f21fe582607 Downloading 117.4MB
+ 1f21fe582607 Downloading 119.5MB
+ 1f21fe582607 Downloading 121.6MB
+ 1f21fe582607 Downloading 123.7MB
+ 1f21fe582607 Downloading 125.8MB
+ 1f21fe582607 Downloading 126.9MB
+ 1f21fe582607 Downloading 129MB
+ 1f21fe582607 Downloading 131.1MB
+ 1f21fe582607 Downloading 133.2MB
+ 1f21fe582607 Downloading 134.4MB
+ 1f21fe582607 Download complete 0B
+ 1f21fe582607 Extracting 1B
+ 1f21fe582607 Extracting 1B
+ 1f21fe582607 Extracting 1B
+ 1f21fe582607 Extracting 1B
+ 1f21fe582607 Extracting 1B
+ 1f21fe582607 Extracting 1B
+ 1f21fe582607 Extracting 1B
+ 1f21fe582607 Extracting 1B
+ 1f21fe582607 Extracting 1B
+ 1f21fe582607 Extracting 1B
+ 1f21fe582607 Extracting 1B
+ 1f21fe582607 Extracting 2B
+ 1f21fe582607 Extracting 2B
+ 1f21fe582607 Extracting 2B
+ 1f21fe582607 Extracting 2B
+ 1f21fe582607 Extracting 2B
+ 1f21fe582607 Extracting 2B
+ 1f21fe582607 Extracting 2B
+ 1f21fe582607 Extracting 2B
+ 1f21fe582607 Extracting 2B
+ 1f21fe582607 Extracting 2B
+ 1f21fe582607 Extracting 3B
+ 1f21fe582607 Pull complete 0B
+ 98279e2678fe Pull complete 0B
+ Image mongo:4.4 Pulled 
+ Network free5gc-compose_dn Creating 
+ Network free5gc-compose_privnet Creating 
+ Network free5gc-compose_ran Creating 
+ Volume free5gc-compose_dbdata Creating 
+ Volume free5gc-compose_dbdata Created 
+ Network free5gc-compose_privnet Created 
+ Container mongodb Creating 
+ Network free5gc-compose_ran Created 
+ Network free5gc-compose_dn Created 
+ Container upf Creating 
+ Container upf Created 
+ Container mongodb Created 
+ Container nrf Creating 
+ Container nrf Created 
+ Container smf Creating 
+ Container amf Creating 
+ Container ausf Creating 
+ Container pcf Creating 
+ Container webui Creating 
+ Container nssf Creating 
+ Container udm Creating 
+ Container udr Creating 
+ Container webui Created 
+ Container chf Creating 
+ Container smf Created 
+ Container pcf Created 
+ Container nssf Created 
+ Container amf Created 
+ Container ueransim Creating 
+ Container udr Created 
+ Container udm Created 
+ Container ausf Created 
+ Container chf Created 
+ Container ueransim Created 
+ Container mongodb Starting 
+ Container upf Starting 
+ Container mongodb Started 
+ Container nrf Starting 
+ Container upf Started 
+ Container nrf Started 
+ Container amf Starting 
+ Container udm Starting 
+ Container udr Starting 
+ Container webui Starting 
+ Container nssf Starting 
+ Container pcf Starting 
+ Container ausf Starting 
+ Container smf Starting 
+ Container amf Started 
+ Container ueransim Starting 
+ Container udm Started 
+ Container webui Started 
+ Container chf Starting 
+ Container chf Started 
+ Container udr Started 
+ Container pcf Started 
+ Container nssf Started 
+ Container ausf Started 
+ Container smf Started 
+ Container ueransim Started 
+Provisioning subscribers...
+Waiting for WebConsole at http://localhost:5000 (timeout 120s)...
+WebConsole OK (0s)
+JWT token obtained.
+OK  POST  imsi-208930000000001  (/home/souza/uas-c2-5g-testbed/compose/subscribers/drone-001.json)  HTTP 201
+OK  POST  imsi-208930000000002  (/home/souza/uas-c2-5g-testbed/compose/subscribers/ue2-001.json)  HTTP 201
+
+Provisioning finished: 2 OK, 0 failures.
+time="2026-12-19T10:35:43Z" level=warning msg="/home/souza/uas-c2-5g-testbed/third_party/free5gc-compose/docker-compose.yaml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Image free5gc-compose-gcs Building 
+ Image free5gc-compose-drone Building 
+ Image free5gc-compose-cell Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.45kB done
+#1 DONE 0.0s
+
+#2 [drone internal] load build definition from Dockerfile
+#2 transferring dockerfile:
+#2 transferring dockerfile: 1.14kB done
+#2 DONE 0.2s
+
+#3 [drone internal] load metadata for docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#3 ...
+
+#4 [gcs internal] load build definition from Dockerfile
+#4 transferring dockerfile: 727B done
+#4 DONE 0.2s
+
+#5 [cell internal] load build definition from Dockerfile
+#5 transferring dockerfile: 548B done
+#5 DONE 0.2s
+
+#6 [cell internal] load metadata for docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 DONE 1.8s
+
+#3 [drone internal] load metadata for docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#3 DONE 1.9s
+
+#7 [drone internal] load .dockerignore
+#7 transferring context: 2B done
+#7 DONE 0.2s
+
+#8 [gcs internal] load .dockerignore
+#8 transferring context: 2B done
+#8 DONE 0.2s
+
+#9 [cell internal] load .dockerignore
+#9 transferring context: 2B done
+#9 DONE 0.2s
+
+#10 [gcs internal] load build context
+#10 ...
+
+#11 [drone internal] load build context
+#11 DONE 0.0s
+
+#10 [gcs internal] load build context
+#10 transferring context: 7.27kB done
+#10 DONE 0.3s
+
+#12 [gcs 1/5] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#12 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#12 ...
+
+#11 [drone internal] load build context
+#11 transferring context: 3.73kB done
+#11 DONE 0.3s
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 resolve docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52 0.1s done
+#13 DONE 0.9s
+
+#12 [gcs 1/5] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#12 sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 248B / 248B 0.2s done
+#12 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0B / 12.12MB 0.2s
+#12 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0B / 1.29MB 0.2s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0B / 29.84MB 0.2s
+#12 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 1.05MB / 12.12MB 0.5s
+#12 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 3.15MB / 12.12MB 0.6s
+#12 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 6.29MB / 12.12MB 0.9s
+#12 sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 1.29MB / 1.29MB 0.8s done
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 2.10MB / 29.84MB 0.9s
+#12 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 7.34MB / 12.12MB 1.1s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 4.19MB / 29.84MB 1.1s
+#12 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 9.44MB / 12.12MB 1.2s
+#12 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 10.49MB / 12.12MB 1.4s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 6.29MB / 29.84MB 1.4s
+#12 sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 12.12MB / 12.12MB 1.6s done
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 9.44MB / 29.84MB 1.7s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 11.53MB / 29.84MB 2.0s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 13.63MB / 29.84MB 2.4s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 15.73MB / 29.84MB 2.9s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 17.83MB / 29.84MB 3.2s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 19.92MB / 29.84MB 3.8s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 22.02MB / 29.84MB 4.4s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 24.12MB / 29.84MB 5.1s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 26.21MB / 29.84MB 5.9s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 28.31MB / 29.84MB 6.3s
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 6.6s done
+#12 sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 29.84MB / 29.84MB 6.6s done
+#12 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861
+#12 extracting sha256:40748add9f4f6f944f334cbfc286590d6e93f60fb06f6ee7ffa1b894080ad861 0.7s done
+#12 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6
+#12 extracting sha256:30cf67d7101c07c55eef20970bc403fbde5f8600c2c4c38b4881a2da4fffb0b6 0.1s done
+#12 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712
+#12 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.4s done
+#12 extracting sha256:e3e428093f5e80791498526d73a46eabf0e69575dc10897cf47aa99120e41712 0.4s done
+#12 extracting sha256:286d8c291daa64125703b22c3d009462bcae0b630eaa16ad5b934502c4917233 0.0s done
+#12 DONE 8.6s
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 sha256:8823b7567133a79527afc737ef831d2d91f4ee257dcc139fa41a57bf65d71f6d 858B / 858B 0.2s done
+#13 sha256:24b277979a1f1254a75940638028cefd60fa7c4ac41bb573bbff40951c95969f 863B / 863B 0.2s done
+#13 sha256:ffad0a1a2d7c2b1772af3f076272a84883421552028605cc903fa99b32c5ae81 251B / 251B 0.2s done
+#13 sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 38.80MB / 615.07MB 7.2s
+#13 sha256:d9e260b46d4ceb10908e96d445d4d9e6a58aa16bdc341d535e8eb3e3293cf2b9 31.29MB / 31.29MB 6.7s done
+#13 sha256:0dd49c57f8eb4aeb3b6759e0cb4896df73397ea31a6eee6c068733c287dc5c98 4.93MB / 4.93MB 1.4s done
+#13 sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 15.73MB / 29.79MB 4.8s
+#13 sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 17.83MB / 29.79MB 5.1s
+#13 sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 19.92MB / 29.79MB 5.3s
+#13 sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 22.02MB / 29.79MB 5.7s
+#13 sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 24.12MB / 29.79MB 6.0s
+#13 sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 26.21MB / 29.79MB 6.3s
+#13 sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 28.31MB / 29.79MB 6.8s
+#13 sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 29.79MB / 29.79MB 7.0s done
+#13 extracting sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050
+#13 extracting sha256:8e8df94085bf9af8de500d2042195f1819a4c381b7f3be2a6b920cab65039050 0.7s done
+#13 extracting sha256:0dd49c57f8eb4aeb3b6759e0cb4896df73397ea31a6eee6c068733c287dc5c98 0.1s done
+#13 extracting sha256:d9e260b46d4ceb10908e96d445d4d9e6a58aa16bdc341d535e8eb3e3293cf2b9 0.2s done
+#13 sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 71.30MB / 615.07MB 11.0s
+#13 sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 103.81MB / 615.07MB 12.6s
+#13 sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 135.27MB / 615.07MB 14.9s
+#13 sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 166.72MB / 615.07MB 16.7s
+#13 ...
+
+#14 [cell 2/2] RUN apt-get update -qq && apt-get install -y --no-install-recommends         iproute2     && rm -rf /var/lib/apt/lists/*
+#14 4.761 Reading package lists...
+#14 5.296 Building dependency tree...
+#14 5.449 Reading state information...
+#14 5.642 The following additional packages will be installed:
+#14 5.642   libbpf1 libcap2-bin libcom-err2 libelf1t64 libgssapi-krb5-2 libk5crypto3
+#14 5.643   libkeyutils1 libkrb5-3 libkrb5support0 libmnl0 libtirpc-common libtirpc3t64
+#14 5.643   libxtables12
+#14 5.644 Suggested packages:
+#14 5.644   python3:any krb5-doc krb5-user
+#14 5.644 Recommended packages:
+#14 5.644   libpam-cap krb5-locales
+#14 5.691 The following NEW packages will be installed:
+#14 5.691   iproute2 libbpf1 libcap2-bin libcom-err2 libelf1t64 libgssapi-krb5-2
+#14 5.691   libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 libmnl0 libtirpc-common
+#14 5.692   libtirpc3t64 libxtables12
+#14 5.754 0 upgraded, 14 newly installed, 0 to remove and 8 not upgraded.
+#14 5.754 Need to get 2240 kB of archives.
+#14 5.754 After this operation, 8208 kB of additional disk space will be used.
+#14 5.754 Get:1 http://deb.debian.org/debian trixie/main amd64 libelf1t64 amd64 0.192-4 [189 kB]
+#14 5.825 Get:2 http://deb.debian.org/debian trixie/main amd64 libbpf1 amd64 1:1.5.0-3 [169 kB]
+#14 5.860 Get:3 http://deb.debian.org/debian trixie/main amd64 libmnl0 amd64 1.0.5-3 [11.9 kB]
+#14 5.860 Get:4 http://deb.debian.org/debian-security trixie-security/main amd64 libkrb5support0 amd64 1.21.3-5+deb13u2 [34.0 kB]
+#14 5.861 Get:5 http://deb.debian.org/debian trixie/main amd64 libcom-err2 amd64 1.47.2-3+b12 [25.0 kB]
+#14 5.861 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 libk5crypto3 amd64 1.21.3-5+deb13u2 [82.0 kB]
+#14 5.869 Get:7 http://deb.debian.org/debian trixie/main amd64 libkeyutils1 amd64 1.6.3-6 [9456 B]
+#14 5.895 Get:8 http://deb.debian.org/debian-security trixie-security/main amd64 libkrb5-3 amd64 1.21.3-5+deb13u2 [328 kB]
+#14 5.960 Get:9 http://deb.debian.org/debian-security trixie-security/main amd64 libgssapi-krb5-2 amd64 1.21.3-5+deb13u2 [139 kB]
+#14 5.993 Get:10 http://deb.debian.org/debian trixie/main amd64 libtirpc-common all 1.3.6+ds-1 [11.0 kB]
+#14 5.999 Get:11 http://deb.debian.org/debian trixie/main amd64 libtirpc3t64 amd64 1.3.6+ds-1 [83.3 kB]
+#14 6.021 Get:12 http://deb.debian.org/debian trixie/main amd64 libxtables12 amd64 1.8.11-2 [31.9 kB]
+#14 6.032 Get:13 http://deb.debian.org/debian trixie/main amd64 libcap2-bin amd64 1:2.75-10+deb13u1+b3 [36.5 kB]
+#14 6.055 Get:14 http://deb.debian.org/debian trixie/main amd64 iproute2 amd64 6.15.0-1 [1089 kB]
+#14 6.415 debconf: unable to initialize frontend: Dialog
+#14 6.415 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#14 6.415 debconf: falling back to frontend: Readline
+#14 6.415 debconf: unable to initialize frontend: Readline
+#14 6.416 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 14.)
+#14 6.416 debconf: falling back to frontend: Teletype
+#14 6.419 debconf: unable to initialize frontend: Teletype
+#14 6.419 debconf: (This frontend requires a controlling tty.)
+#14 6.419 debconf: falling back to frontend: Noninteractive
+#14 6.903 Preconfiguring packages ...
+#14 6.974 Fetched 2240 kB in 1s (3875 kB/s)
+#14 7.022 Selecting previously unselected package libelf1t64:amd64.
+#14 7.022 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 5657 files and directories currently installed.)
+#14 7.026 Preparing to unpack .../00-libelf1t64_0.192-4_amd64.deb ...
+#14 7.048 Unpacking libelf1t64:amd64 (0.192-4) ...
+#14 7.151 Selecting previously unselected package libbpf1:amd64.
+#14 7.152 Preparing to unpack .../01-libbpf1_1%3a1.5.0-3_amd64.deb ...
+#14 7.160 Unpacking libbpf1:amd64 (1:1.5.0-3) ...
+#14 7.238 Selecting previously unselected package libmnl0:amd64.
+#14 7.239 Preparing to unpack .../02-libmnl0_1.0.5-3_amd64.deb ...
+#14 7.251 Unpacking libmnl0:amd64 (1.0.5-3) ...
+#14 7.337 Selecting previously unselected package libkrb5support0:amd64.
+#14 7.338 Preparing to unpack .../03-libkrb5support0_1.21.3-5+deb13u2_amd64.deb ...
+#14 7.351 Unpacking libkrb5support0:amd64 (1.21.3-5+deb13u2) ...
+#14 7.449 Selecting previously unselected package libcom-err2:amd64.
+#14 7.450 Preparing to unpack .../04-libcom-err2_1.47.2-3+b12_amd64.deb ...
+#14 7.462 Unpacking libcom-err2:amd64 (1.47.2-3+b12) ...
+#14 7.542 Selecting previously unselected package libk5crypto3:amd64.
+#14 7.543 Preparing to unpack .../05-libk5crypto3_1.21.3-5+deb13u2_amd64.deb ...
+#14 7.551 Unpacking libk5crypto3:amd64 (1.21.3-5+deb13u2) ...
+#14 7.666 Selecting previously unselected package libkeyutils1:amd64.
+#14 7.667 Preparing to unpack .../06-libkeyutils1_1.6.3-6_amd64.deb ...
+#14 7.677 Unpacking libkeyutils1:amd64 (1.6.3-6) ...
+#14 7.800 Selecting previously unselected package libkrb5-3:amd64.
+#14 7.801 Preparing to unpack .../07-libkrb5-3_1.21.3-5+deb13u2_amd64.deb ...
+#14 7.809 Unpacking libkrb5-3:amd64 (1.21.3-5+deb13u2) ...
+#14 7.921 Selecting previously unselected package libgssapi-krb5-2:amd64.
+#14 7.922 Preparing to unpack .../08-libgssapi-krb5-2_1.21.3-5+deb13u2_amd64.deb ...
+#14 7.931 Unpacking libgssapi-krb5-2:amd64 (1.21.3-5+deb13u2) ...
+#14 8.013 Selecting previously unselected package libtirpc-common.
+#14 8.014 Preparing to unpack .../09-libtirpc-common_1.3.6+ds-1_all.deb ...
+#14 8.027 Unpacking libtirpc-common (1.3.6+ds-1) ...
+#14 8.119 Selecting previously unselected package libtirpc3t64:amd64.
+#14 8.120 Preparing to unpack .../10-libtirpc3t64_1.3.6+ds-1_amd64.deb ...
+#14 8.131 Adding 'diversion of /lib/x86_64-linux-gnu/libtirpc.so.3 to /lib/x86_64-linux-gnu/libtirpc.so.3.usr-is-merged by libtirpc3t64'
+#14 8.142 Adding 'diversion of /lib/x86_64-linux-gnu/libtirpc.so.3.0.0 to /lib/x86_64-linux-gnu/libtirpc.so.3.0.0.usr-is-merged by libtirpc3t64'
+#14 8.147 Unpacking libtirpc3t64:amd64 (1.3.6+ds-1) ...
+#14 8.239 Selecting previously unselected package libxtables12:amd64.
+#14 8.240 Preparing to unpack .../11-libxtables12_1.8.11-2_amd64.deb ...
+#14 8.252 Unpacking libxtables12:amd64 (1.8.11-2) ...
+#14 8.318 Selecting previously unselected package libcap2-bin.
+#14 8.319 Preparing to unpack .../12-libcap2-bin_1%3a2.75-10+deb13u1+b3_amd64.deb ...
+#14 8.332 Unpacking libcap2-bin (1:2.75-10+deb13u1+b3) ...
+#14 8.421 Selecting previously unselected package iproute2.
+#14 8.422 Preparing to unpack .../13-iproute2_6.15.0-1_amd64.deb ...
+#14 8.460 Unpacking iproute2 (6.15.0-1) ...
+#14 8.572 Setting up libkeyutils1:amd64 (1.6.3-6) ...
+#14 8.607 Setting up libtirpc-common (1.3.6+ds-1) ...
+#14 8.659 Setting up libcom-err2:amd64 (1.47.2-3+b12) ...
+#14 8.692 Setting up libelf1t64:amd64 (0.192-4) ...
+#14 8.730 Setting up libkrb5support0:amd64 (1.21.3-5+deb13u2) ...
+#14 8.769 Setting up libcap2-bin (1:2.75-10+deb13u1+b3) ...
+#14 8.793 Setting up libmnl0:amd64 (1.0.5-3) ...
+#14 8.818 Setting up libk5crypto3:amd64 (1.21.3-5+deb13u2) ...
+#14 8.855 Setting up libxtables12:amd64 (1.8.11-2) ...
+#14 8.894 Setting up libkrb5-3:amd64 (1.21.3-5+deb13u2) ...
+#14 8.927 Setting up libbpf1:amd64 (1:1.5.0-3) ...
+#14 8.966 Setting up libgssapi-krb5-2:amd64 (1.21.3-5+deb13u2) ...
+#14 9.005 Setting up libtirpc3t64:amd64 (1.3.6+ds-1) ...
+#14 9.042 Setting up iproute2 (6.15.0-1) ...
+#14 9.120 debconf: unable to initialize frontend: Dialog
+#14 9.120 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#14 9.120 debconf: falling back to frontend: Readline
+#14 9.120 debconf: unable to initialize frontend: Readline
+#14 9.120 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8.)
+#14 9.120 debconf: falling back to frontend: Teletype
+#14 9.123 debconf: unable to initialize frontend: Teletype
+#14 9.123 debconf: (This frontend requires a controlling tty.)
+#14 9.123 debconf: falling back to frontend: Noninteractive
+#14 9.187 Processing triggers for libc-bin (2.41-12+deb13u5) ...
+#14 DONE 9.7s
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 ...
+
+#15 [cell] exporting to image
+#15 exporting layers
+#15 ...
+
+#16 [gcs 2/5] RUN apt-get update -qq && apt-get install -y --no-install-recommends         iproute2         tcpdump         tshark         iputils-ping     && rm -rf /var/lib/apt/lists/*
+#16 4.561 Reading package lists...
+#16 5.072 Building dependency tree...
+#16 5.196 Reading state information...
+#16 5.404 The following additional packages will be installed:
+#16 5.404   libatomic1 libbcg729-0 libbpf1 libbrotli1 libcap2-bin libcares2 libcom-err2
+#16 5.404   libdbus-1-3 libdeflate0 libelf1t64 libgcrypt20 libglib2.0-0t64
+#16 5.404   libgnutls30t64 libgpg-error0 libgssapi-krb5-2 libidn2-0 libjbig0
+#16 5.404   libjpeg62-turbo libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0 liblerc4
+#16 5.404   liblua5.4-0 libmaxminddb0 libmnl0 libnghttp2-14 libnghttp3-9 libnl-3-200
+#16 5.404   libnl-genl-3-200 libnl-route-3-200 libopencore-amrnb0 libopus0 libp11-kit0
+#16 5.405   libpcap0.8t64 libsbc1 libsharpyuv0 libsmi2t64 libsnappy1v5 libspandsp2t64
+#16 5.405   libspeexdsp1 libssh-4 libtasn1-6 libtiff6 libtirpc-common libtirpc3t64
+#16 5.405   libunistring5 libwebp7 libwireshark-data libwireshark18 libwiretap15
+#16 5.406   libwsutil16 libxml2 libxtables12 wireshark-common
+#16 5.407 Suggested packages:
+#16 5.407   python3:any rng-tools low-memory-monitor gnutls-bin krb5-doc krb5-user
+#16 5.407   mmdb-bin opus-tools snmp-mibs-downloader geoipupdate geoip-database
+#16 5.407   geoip-database-extra libjs-leaflet libjs-leaflet.markercluster wireshark-doc
+#16 5.407   apparmor
+#16 5.407 Recommended packages:
+#16 5.407   linux-sysctl-defaults libpam-cap dbus libglib2.0-data shared-mime-info
+#16 5.407   xdg-user-dirs libgpg-error-l10n krb5-locales
+#16 5.690 The following NEW packages will be installed:
+#16 5.690   iproute2 iputils-ping libatomic1 libbcg729-0 libbpf1 libbrotli1 libcap2-bin
+#16 5.690   libcares2 libcom-err2 libdbus-1-3 libdeflate0 libelf1t64 libgcrypt20
+#16 5.690   libglib2.0-0t64 libgnutls30t64 libgpg-error0 libgssapi-krb5-2 libidn2-0
+#16 5.690   libjbig0 libjpeg62-turbo libk5crypto3 libkeyutils1 libkrb5-3 libkrb5support0
+#16 5.690   liblerc4 liblua5.4-0 libmaxminddb0 libmnl0 libnghttp2-14 libnghttp3-9
+#16 5.690   libnl-3-200 libnl-genl-3-200 libnl-route-3-200 libopencore-amrnb0 libopus0
+#16 5.691   libp11-kit0 libpcap0.8t64 libsbc1 libsharpyuv0 libsmi2t64 libsnappy1v5
+#16 5.691   libspandsp2t64 libspeexdsp1 libssh-4 libtasn1-6 libtiff6 libtirpc-common
+#16 5.691   libtirpc3t64 libunistring5 libwebp7 libwireshark-data libwireshark18
+#16 5.691   libwiretap15 libwsutil16 libxml2 libxtables12 tcpdump tshark
+#16 5.691   wireshark-common
+#16 5.753 0 upgraded, 59 newly installed, 0 to remove and 8 not upgraded.
+#16 5.753 Need to get 37.6 MB of archives.
+#16 5.753 After this operation, 180 MB of additional disk space will be used.
+#16 5.753 Get:1 http://deb.debian.org/debian trixie/main amd64 libelf1t64 amd64 0.192-4 [189 kB]
+#16 5.949 Get:2 http://deb.debian.org/debian trixie/main amd64 libbpf1 amd64 1:1.5.0-3 [169 kB]
+#16 5.966 Get:3 http://deb.debian.org/debian trixie/main amd64 libmnl0 amd64 1.0.5-3 [11.9 kB]
+#16 5.969 Get:4 http://deb.debian.org/debian-security trixie-security/main amd64 libkrb5support0 amd64 1.21.3-5+deb13u2 [34.0 kB]
+#16 5.969 Get:5 http://deb.debian.org/debian trixie/main amd64 libcom-err2 amd64 1.47.2-3+b12 [25.0 kB]
+#16 5.975 Get:6 http://deb.debian.org/debian-security trixie-security/main amd64 libk5crypto3 amd64 1.21.3-5+deb13u2 [82.0 kB]
+#16 5.986 Get:7 http://deb.debian.org/debian trixie/main amd64 libkeyutils1 amd64 1.6.3-6 [9456 B]
+#16 5.998 Get:8 http://deb.debian.org/debian-security trixie-security/main amd64 libkrb5-3 amd64 1.21.3-5+deb13u2 [328 kB]
+#16 6.037 Get:9 http://deb.debian.org/debian-security trixie-security/main amd64 libgssapi-krb5-2 amd64 1.21.3-5+deb13u2 [139 kB]
+#16 6.059 Get:10 http://deb.debian.org/debian trixie/main amd64 libtirpc-common all 1.3.6+ds-1 [11.0 kB]
+#16 6.059 Get:11 http://deb.debian.org/debian trixie/main amd64 libtirpc3t64 amd64 1.3.6+ds-1 [83.3 kB]
+#16 6.069 Get:12 http://deb.debian.org/debian trixie/main amd64 libxtables12 amd64 1.8.11-2 [31.9 kB]
+#16 6.075 Get:13 http://deb.debian.org/debian trixie/main amd64 libcap2-bin amd64 1:2.75-10+deb13u1+b3 [36.5 kB]
+#16 6.091 Get:14 http://deb.debian.org/debian trixie/main amd64 iproute2 amd64 6.15.0-1 [1089 kB]
+#16 6.237 Get:15 http://deb.debian.org/debian trixie/main amd64 libunistring5 amd64 1.3-2 [477 kB]
+#16 6.296 Get:16 http://deb.debian.org/debian trixie/main amd64 libidn2-0 amd64 2.3.8-2 [109 kB]
+#16 6.307 Get:17 http://deb.debian.org/debian trixie/main amd64 iputils-ping amd64 3:20240905-3 [51.2 kB]
+#16 6.310 Get:18 http://deb.debian.org/debian trixie/main amd64 libatomic1 amd64 14.2.0-19 [9308 B]
+#16 6.470 Get:19 http://deb.debian.org/debian trixie/main amd64 libbcg729-0 amd64 1.1.1-3+deb13u1 [35.6 kB]
+#16 6.473 Get:20 http://deb.debian.org/debian trixie/main amd64 libbrotli1 amd64 1.1.0-2+deb13u1 [304 kB]
+#16 6.504 Get:21 http://deb.debian.org/debian trixie/main amd64 libcares2 amd64 1.34.9-1~deb13u1 [103 kB]
+#16 6.515 Get:22 http://deb.debian.org/debian-security trixie-security/main amd64 libdbus-1-3 amd64 1.16.6-0+deb13u1 [181 kB]
+#16 6.535 Get:23 http://deb.debian.org/debian trixie/main amd64 libdeflate0 amd64 1.23-2 [47.3 kB]
+#16 6.539 Get:24 http://deb.debian.org/debian trixie/main amd64 libgpg-error0 amd64 1.51-4 [82.1 kB]
+#16 6.547 Get:25 http://deb.debian.org/debian trixie/main amd64 libgcrypt20 amd64 1.11.0-7+deb13u1 [843 kB]
+#16 6.654 Get:26 http://deb.debian.org/debian trixie/main amd64 libglib2.0-0t64 amd64 2.84.4-3~deb13u5 [1521 kB]
+#16 6.821 Get:27 http://deb.debian.org/debian trixie/main amd64 libp11-kit0 amd64 0.25.5-3 [425 kB]
+#16 6.865 Get:28 http://deb.debian.org/debian trixie/main amd64 libtasn1-6 amd64 4.20.0-2+deb13u1 [50.1 kB]
+#16 6.880 Get:29 http://deb.debian.org/debian trixie/main amd64 libgnutls30t64 amd64 3.8.9-3+deb13u4 [1469 kB]
+#16 7.023 Get:30 http://deb.debian.org/debian trixie/main amd64 libjbig0 amd64 2.1-6.1+b2 [32.1 kB]
+#16 7.033 Get:31 http://deb.debian.org/debian trixie/main amd64 libjpeg62-turbo amd64 1:2.1.5-4 [168 kB]
+#16 7.054 Get:32 http://deb.debian.org/debian trixie/main amd64 liblerc4 amd64 4.0.0+ds-5 [183 kB]
+#16 7.078 Get:33 http://deb.debian.org/debian trixie/main amd64 liblua5.4-0 amd64 5.4.7-1+b2 [147 kB]
+#16 7.100 Get:34 http://deb.debian.org/debian trixie/main amd64 libmaxminddb0 amd64 1.12.2-1 [25.8 kB]
+#16 7.102 Get:35 http://deb.debian.org/debian trixie/main amd64 libnghttp2-14 amd64 1.64.0-1.1+deb13u2 [75.4 kB]
+#16 7.109 Get:36 http://deb.debian.org/debian trixie/main amd64 libnghttp3-9 amd64 1.8.0-1 [67.7 kB]
+#16 7.116 Get:37 http://deb.debian.org/debian trixie/main amd64 libnl-3-200 amd64 3.7.0-2 [59.4 kB]
+#16 7.131 Get:38 http://deb.debian.org/debian trixie/main amd64 libnl-genl-3-200 amd64 3.7.0-2 [18.1 kB]
+#16 7.147 Get:39 http://deb.debian.org/debian trixie/main amd64 libnl-route-3-200 amd64 3.7.0-2 [182 kB]
+#16 7.165 Get:40 http://deb.debian.org/debian trixie/main amd64 libopencore-amrnb0 amd64 0.1.6-1+b2 [97.5 kB]
+#16 7.176 Get:41 http://deb.debian.org/debian trixie/main amd64 libopus0 amd64 1.5.2-2 [2852 kB]
+#16 7.550 Get:42 http://deb.debian.org/debian trixie/main amd64 libpcap0.8t64 amd64 1.10.5-2 [169 kB]
+#16 7.575 Get:43 http://deb.debian.org/debian trixie/main amd64 libsbc1 amd64 2.1-1 [32.0 kB]
+#16 7.595 Get:44 http://deb.debian.org/debian trixie/main amd64 libsharpyuv0 amd64 1.5.0-0.1 [116 kB]
+#16 7.619 Get:45 http://deb.debian.org/debian trixie/main amd64 libsmi2t64 amd64 0.4.8+dfsg2-17+b1 [121 kB]
+#16 7.636 Get:46 http://deb.debian.org/debian trixie/main amd64 libsnappy1v5 amd64 1.2.2-1 [29.3 kB]
+#16 7.637 Get:47 http://deb.debian.org/debian trixie/main amd64 libwebp7 amd64 1.5.0-0.1 [318 kB]
+#16 7.700 Get:48 http://deb.debian.org/debian trixie/main amd64 libtiff6 amd64 4.7.0-3+deb13u3 [345 kB]
+#16 7.757 Get:49 http://deb.debian.org/debian trixie/main amd64 libspandsp2t64 amd64 0.0.6+dfsg-2.2 [282 kB]
+#16 7.782 Get:50 http://deb.debian.org/debian trixie/main amd64 libspeexdsp1 amd64 1.2.1-3 [42.9 kB]
+#16 7.789 Get:51 http://deb.debian.org/debian trixie/main amd64 libssh-4 amd64 0.11.5-0+deb13u1 [212 kB]
+#16 7.824 Get:52 http://deb.debian.org/debian trixie/main amd64 libwireshark-data all 4.4.19-0+deb13u1 [465 kB]
+#16 7.897 Get:53 http://deb.debian.org/debian trixie/main amd64 libwsutil16 amd64 4.4.19-0+deb13u1 [135 kB]
+#16 7.921 Get:54 http://deb.debian.org/debian trixie/main amd64 libwiretap15 amd64 4.4.19-0+deb13u1 [277 kB]
+#16 7.959 Get:55 http://deb.debian.org/debian trixie/main amd64 libxml2 amd64 2.12.7+dfsg+really2.9.14-2.1+deb13u3 [700 kB]
+#16 8.061 Get:56 http://deb.debian.org/debian trixie/main amd64 libwireshark18 amd64 4.4.19-0+deb13u1 [21.2 MB]
+#16 ...
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 ...
+
+#15 [cell] exporting to image
+#15 exporting layers 0.5s done
+#15 exporting manifest sha256:34dbb4d9d8e233cf4123f5f1130855ad3d95a8cfcc8175279859c79f4f72c668 0.0s done
+#15 exporting config sha256:de10db64cc3769c6f51c27e276f9e8f243903b987872265ecc850484b8ed77b2 0.0s done
+#15 exporting attestation manifest sha256:c5f20aa1e593abc0a5ab59df3a8106ae2b0deb501b918df04485640f055f1388 0.1s done
+#15 exporting manifest list sha256:2a5f7f3ca35d27886dd67a74775e5fe7eaec11505f5f19edbecae2cbea98114b 0.0s done
+#15 naming to docker.io/library/free5gc-compose-cell:latest done
+#15 unpacking to docker.io/library/free5gc-compose-cell:latest 0.1s done
+#15 DONE 0.9s
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 ...
+
+#17 [cell] resolving provenance for metadata file
+#17 DONE 0.0s
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 198.18MB / 615.07MB 18.5s
+#13 sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 229.64MB / 615.07MB 20.0s
+#13 sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 261.10MB / 615.07MB 21.8s
+#13 sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 294.65MB / 615.07MB 23.4s
+#13 ...
+
+#16 [gcs 2/5] RUN apt-get update -qq && apt-get install -y --no-install-recommends         iproute2         tcpdump         tshark         iputils-ping     && rm -rf /var/lib/apt/lists/*
+#16 10.55 Get:57 http://deb.debian.org/debian trixie/main amd64 tcpdump amd64 4.99.5-2 [471 kB]
+#16 10.60 Get:58 http://deb.debian.org/debian trixie/main amd64 wireshark-common amd64 4.4.19-0+deb13u1 [608 kB]
+#16 10.67 Get:59 http://deb.debian.org/debian trixie/main amd64 tshark amd64 4.4.19-0+deb13u1 [184 kB]
+#16 10.82 debconf: unable to initialize frontend: Dialog
+#16 10.82 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#16 10.82 debconf: falling back to frontend: Readline
+#16 10.82 debconf: unable to initialize frontend: Readline
+#16 10.82 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 59.)
+#16 10.82 debconf: falling back to frontend: Teletype
+#16 10.83 debconf: unable to initialize frontend: Teletype
+#16 10.83 debconf: (This frontend requires a controlling tty.)
+#16 10.83 debconf: falling back to frontend: Noninteractive
+#16 11.81 Preconfiguring packages ...
+#16 11.89 Fetched 37.6 MB in 5s (7564 kB/s)
+#16 11.96 Selecting previously unselected package libelf1t64:amd64.
+#16 11.96 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 5657 files and directories currently installed.)
+#16 11.97 Preparing to unpack .../00-libelf1t64_0.192-4_amd64.deb ...
+#16 11.99 Unpacking libelf1t64:amd64 (0.192-4) ...
+#16 12.10 Selecting previously unselected package libbpf1:amd64.
+#16 12.10 Preparing to unpack .../01-libbpf1_1%3a1.5.0-3_amd64.deb ...
+#16 12.11 Unpacking libbpf1:amd64 (1:1.5.0-3) ...
+#16 12.21 Selecting previously unselected package libmnl0:amd64.
+#16 12.21 Preparing to unpack .../02-libmnl0_1.0.5-3_amd64.deb ...
+#16 12.23 Unpacking libmnl0:amd64 (1.0.5-3) ...
+#16 12.32 Selecting previously unselected package libkrb5support0:amd64.
+#16 12.32 Preparing to unpack .../03-libkrb5support0_1.21.3-5+deb13u2_amd64.deb ...
+#16 12.34 Unpacking libkrb5support0:amd64 (1.21.3-5+deb13u2) ...
+#16 12.44 Selecting previously unselected package libcom-err2:amd64.
+#16 12.44 Preparing to unpack .../04-libcom-err2_1.47.2-3+b12_amd64.deb ...
+#16 12.45 Unpacking libcom-err2:amd64 (1.47.2-3+b12) ...
+#16 12.55 Selecting previously unselected package libk5crypto3:amd64.
+#16 12.55 Preparing to unpack .../05-libk5crypto3_1.21.3-5+deb13u2_amd64.deb ...
+#16 12.56 Unpacking libk5crypto3:amd64 (1.21.3-5+deb13u2) ...
+#16 12.66 Selecting previously unselected package libkeyutils1:amd64.
+#16 12.66 Preparing to unpack .../06-libkeyutils1_1.6.3-6_amd64.deb ...
+#16 12.67 Unpacking libkeyutils1:amd64 (1.6.3-6) ...
+#16 12.77 Selecting previously unselected package libkrb5-3:amd64.
+#16 12.77 Preparing to unpack .../07-libkrb5-3_1.21.3-5+deb13u2_amd64.deb ...
+#16 12.78 Unpacking libkrb5-3:amd64 (1.21.3-5+deb13u2) ...
+#16 12.91 Selecting previously unselected package libgssapi-krb5-2:amd64.
+#16 12.91 Preparing to unpack .../08-libgssapi-krb5-2_1.21.3-5+deb13u2_amd64.deb ...
+#16 12.92 Unpacking libgssapi-krb5-2:amd64 (1.21.3-5+deb13u2) ...
+#16 13.00 Selecting previously unselected package libtirpc-common.
+#16 13.01 Preparing to unpack .../09-libtirpc-common_1.3.6+ds-1_all.deb ...
+#16 13.02 Unpacking libtirpc-common (1.3.6+ds-1) ...
+#16 13.13 Selecting previously unselected package libtirpc3t64:amd64.
+#16 13.13 Preparing to unpack .../10-libtirpc3t64_1.3.6+ds-1_amd64.deb ...
+#16 13.15 Adding 'diversion of /lib/x86_64-linux-gnu/libtirpc.so.3 to /lib/x86_64-linux-gnu/libtirpc.so.3.usr-is-merged by libtirpc3t64'
+#16 13.17 Adding 'diversion of /lib/x86_64-linux-gnu/libtirpc.so.3.0.0 to /lib/x86_64-linux-gnu/libtirpc.so.3.0.0.usr-is-merged by libtirpc3t64'
+#16 13.18 Unpacking libtirpc3t64:amd64 (1.3.6+ds-1) ...
+#16 13.27 Selecting previously unselected package libxtables12:amd64.
+#16 13.27 Preparing to unpack .../11-libxtables12_1.8.11-2_amd64.deb ...
+#16 13.29 Unpacking libxtables12:amd64 (1.8.11-2) ...
+#16 13.35 Selecting previously unselected package libcap2-bin.
+#16 13.36 Preparing to unpack .../12-libcap2-bin_1%3a2.75-10+deb13u1+b3_amd64.deb ...
+#16 13.37 Unpacking libcap2-bin (1:2.75-10+deb13u1+b3) ...
+#16 13.49 Selecting previously unselected package iproute2.
+#16 13.49 Preparing to unpack .../13-iproute2_6.15.0-1_amd64.deb ...
+#16 13.54 Unpacking iproute2 (6.15.0-1) ...
+#16 13.67 Selecting previously unselected package libunistring5:amd64.
+#16 13.67 Preparing to unpack .../14-libunistring5_1.3-2_amd64.deb ...
+#16 13.69 Unpacking libunistring5:amd64 (1.3-2) ...
+#16 13.82 Selecting previously unselected package libidn2-0:amd64.
+#16 13.82 Preparing to unpack .../15-libidn2-0_2.3.8-2_amd64.deb ...
+#16 13.83 Unpacking libidn2-0:amd64 (2.3.8-2) ...
+#16 13.97 Selecting previously unselected package iputils-ping.
+#16 13.97 Preparing to unpack .../16-iputils-ping_3%3a20240905-3_amd64.deb ...
+#16 13.99 Unpacking iputils-ping (3:20240905-3) ...
+#16 14.10 Selecting previously unselected package libatomic1:amd64.
+#16 14.11 Preparing to unpack .../17-libatomic1_14.2.0-19_amd64.deb ...
+#16 14.12 Unpacking libatomic1:amd64 (14.2.0-19) ...
+#16 14.22 Selecting previously unselected package libbcg729-0:amd64.
+#16 14.22 Preparing to unpack .../18-libbcg729-0_1.1.1-3+deb13u1_amd64.deb ...
+#16 14.23 Unpacking libbcg729-0:amd64 (1.1.1-3+deb13u1) ...
+#16 14.33 Selecting previously unselected package libbrotli1:amd64.
+#16 14.33 Preparing to unpack .../19-libbrotli1_1.1.0-2+deb13u1_amd64.deb ...
+#16 14.34 Unpacking libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#16 14.45 Selecting previously unselected package libcares2:amd64.
+#16 14.45 Preparing to unpack .../20-libcares2_1.34.9-1~deb13u1_amd64.deb ...
+#16 14.46 Unpacking libcares2:amd64 (1.34.9-1~deb13u1) ...
+#16 14.57 Selecting previously unselected package libdbus-1-3:amd64.
+#16 14.57 Preparing to unpack .../21-libdbus-1-3_1.16.6-0+deb13u1_amd64.deb ...
+#16 14.58 Unpacking libdbus-1-3:amd64 (1.16.6-0+deb13u1) ...
+#16 14.69 Selecting previously unselected package libdeflate0:amd64.
+#16 14.69 Preparing to unpack .../22-libdeflate0_1.23-2_amd64.deb ...
+#16 14.71 Unpacking libdeflate0:amd64 (1.23-2) ...
+#16 14.81 Selecting previously unselected package libgpg-error0:amd64.
+#16 14.81 Preparing to unpack .../23-libgpg-error0_1.51-4_amd64.deb ...
+#16 14.82 Unpacking libgpg-error0:amd64 (1.51-4) ...
+#16 14.93 Selecting previously unselected package libgcrypt20:amd64.
+#16 14.93 Preparing to unpack .../24-libgcrypt20_1.11.0-7+deb13u1_amd64.deb ...
+#16 14.94 Unpacking libgcrypt20:amd64 (1.11.0-7+deb13u1) ...
+#16 15.09 Selecting previously unselected package libglib2.0-0t64:amd64.
+#16 15.09 Preparing to unpack .../25-libglib2.0-0t64_2.84.4-3~deb13u5_amd64.deb ...
+#16 15.11 Unpacking libglib2.0-0t64:amd64 (2.84.4-3~deb13u5) ...
+#16 15.26 Selecting previously unselected package libp11-kit0:amd64.
+#16 15.26 Preparing to unpack .../26-libp11-kit0_0.25.5-3_amd64.deb ...
+#16 15.27 Unpacking libp11-kit0:amd64 (0.25.5-3) ...
+#16 15.38 Selecting previously unselected package libtasn1-6:amd64.
+#16 15.38 Preparing to unpack .../27-libtasn1-6_4.20.0-2+deb13u1_amd64.deb ...
+#16 15.39 Unpacking libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+#16 15.50 Selecting previously unselected package libgnutls30t64:amd64.
+#16 15.50 Preparing to unpack .../28-libgnutls30t64_3.8.9-3+deb13u4_amd64.deb ...
+#16 15.51 Unpacking libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#16 15.64 Selecting previously unselected package libjbig0:amd64.
+#16 15.64 Preparing to unpack .../29-libjbig0_2.1-6.1+b2_amd64.deb ...
+#16 15.66 Unpacking libjbig0:amd64 (2.1-6.1+b2) ...
+#16 15.76 Selecting previously unselected package libjpeg62-turbo:amd64.
+#16 15.76 Preparing to unpack .../30-libjpeg62-turbo_1%3a2.1.5-4_amd64.deb ...
+#16 15.77 Unpacking libjpeg62-turbo:amd64 (1:2.1.5-4) ...
+#16 15.87 Selecting previously unselected package liblerc4:amd64.
+#16 15.87 Preparing to unpack .../31-liblerc4_4.0.0+ds-5_amd64.deb ...
+#16 15.89 Unpacking liblerc4:amd64 (4.0.0+ds-5) ...
+#16 15.99 Selecting previously unselected package liblua5.4-0:amd64.
+#16 15.99 Preparing to unpack .../32-liblua5.4-0_5.4.7-1+b2_amd64.deb ...
+#16 16.00 Unpacking liblua5.4-0:amd64 (5.4.7-1+b2) ...
+#16 16.10 Selecting previously unselected package libmaxminddb0:amd64.
+#16 16.10 Preparing to unpack .../33-libmaxminddb0_1.12.2-1_amd64.deb ...
+#16 16.11 Unpacking libmaxminddb0:amd64 (1.12.2-1) ...
+#16 16.21 Selecting previously unselected package libnghttp2-14:amd64.
+#16 16.21 Preparing to unpack .../34-libnghttp2-14_1.64.0-1.1+deb13u2_amd64.deb ...
+#16 16.23 Unpacking libnghttp2-14:amd64 (1.64.0-1.1+deb13u2) ...
+#16 16.32 Selecting previously unselected package libnghttp3-9:amd64.
+#16 16.32 Preparing to unpack .../35-libnghttp3-9_1.8.0-1_amd64.deb ...
+#16 16.34 Unpacking libnghttp3-9:amd64 (1.8.0-1) ...
+#16 16.45 Selecting previously unselected package libnl-3-200:amd64.
+#16 16.45 Preparing to unpack .../36-libnl-3-200_3.7.0-2_amd64.deb ...
+#16 16.46 Unpacking libnl-3-200:amd64 (3.7.0-2) ...
+#16 16.56 Selecting previously unselected package libnl-genl-3-200:amd64.
+#16 16.56 Preparing to unpack .../37-libnl-genl-3-200_3.7.0-2_amd64.deb ...
+#16 16.57 Unpacking libnl-genl-3-200:amd64 (3.7.0-2) ...
+#16 16.67 Selecting previously unselected package libnl-route-3-200:amd64.
+#16 16.67 Preparing to unpack .../38-libnl-route-3-200_3.7.0-2_amd64.deb ...
+#16 16.69 Unpacking libnl-route-3-200:amd64 (3.7.0-2) ...
+#16 16.78 Selecting previously unselected package libopencore-amrnb0:amd64.
+#16 16.78 Preparing to unpack .../39-libopencore-amrnb0_0.1.6-1+b2_amd64.deb ...
+#16 16.79 Unpacking libopencore-amrnb0:amd64 (0.1.6-1+b2) ...
+#16 16.89 Selecting previously unselected package libopus0:amd64.
+#16 16.89 Preparing to unpack .../40-libopus0_1.5.2-2_amd64.deb ...
+#16 16.91 Unpacking libopus0:amd64 (1.5.2-2) ...
+#16 17.09 Selecting previously unselected package libpcap0.8t64:amd64.
+#16 17.09 Preparing to unpack .../41-libpcap0.8t64_1.10.5-2_amd64.deb ...
+#16 17.11 Unpacking libpcap0.8t64:amd64 (1.10.5-2) ...
+#16 17.20 Selecting previously unselected package libsbc1:amd64.
+#16 17.20 Preparing to unpack .../42-libsbc1_2.1-1_amd64.deb ...
+#16 17.22 Unpacking libsbc1:amd64 (2.1-1) ...
+#16 17.31 Selecting previously unselected package libsharpyuv0:amd64.
+#16 17.31 Preparing to unpack .../43-libsharpyuv0_1.5.0-0.1_amd64.deb ...
+#16 17.32 Unpacking libsharpyuv0:amd64 (1.5.0-0.1) ...
+#16 17.42 Selecting previously unselected package libsmi2t64:amd64.
+#16 17.42 Preparing to unpack .../44-libsmi2t64_0.4.8+dfsg2-17+b1_amd64.deb ...
+#16 17.44 Unpacking libsmi2t64:amd64 (0.4.8+dfsg2-17+b1) ...
+#16 17.53 Selecting previously unselected package libsnappy1v5:amd64.
+#16 17.53 Preparing to unpack .../45-libsnappy1v5_1.2.2-1_amd64.deb ...
+#16 17.54 Unpacking libsnappy1v5:amd64 (1.2.2-1) ...
+#16 17.62 Selecting previously unselected package libwebp7:amd64.
+#16 17.62 Preparing to unpack .../46-libwebp7_1.5.0-0.1_amd64.deb ...
+#16 17.64 Unpacking libwebp7:amd64 (1.5.0-0.1) ...
+#16 17.74 Selecting previously unselected package libtiff6:amd64.
+#16 17.74 Preparing to unpack .../47-libtiff6_4.7.0-3+deb13u3_amd64.deb ...
+#16 17.75 Unpacking libtiff6:amd64 (4.7.0-3+deb13u3) ...
+#16 17.86 Selecting previously unselected package libspandsp2t64:amd64.
+#16 17.86 Preparing to unpack .../48-libspandsp2t64_0.0.6+dfsg-2.2_amd64.deb ...
+#16 17.87 Unpacking libspandsp2t64:amd64 (0.0.6+dfsg-2.2) ...
+#16 17.98 Selecting previously unselected package libspeexdsp1:amd64.
+#16 17.98 Preparing to unpack .../49-libspeexdsp1_1.2.1-3_amd64.deb ...
+#16 17.99 Unpacking libspeexdsp1:amd64 (1.2.1-3) ...
+#16 18.08 Selecting previously unselected package libssh-4:amd64.
+#16 18.08 Preparing to unpack .../50-libssh-4_0.11.5-0+deb13u1_amd64.deb ...
+#16 18.10 Unpacking libssh-4:amd64 (0.11.5-0+deb13u1) ...
+#16 18.21 Selecting previously unselected package libwireshark-data.
+#16 18.21 Preparing to unpack .../51-libwireshark-data_4.4.19-0+deb13u1_all.deb ...
+#16 18.22 Unpacking libwireshark-data (4.4.19-0+deb13u1) ...
+#16 18.36 Selecting previously unselected package libwsutil16:amd64.
+#16 18.36 Preparing to unpack .../52-libwsutil16_4.4.19-0+deb13u1_amd64.deb ...
+#16 18.37 Unpacking libwsutil16:amd64 (4.4.19-0+deb13u1) ...
+#16 18.48 Selecting previously unselected package libwiretap15:amd64.
+#16 18.48 Preparing to unpack .../53-libwiretap15_4.4.19-0+deb13u1_amd64.deb ...
+#16 18.49 Unpacking libwiretap15:amd64 (4.4.19-0+deb13u1) ...
+#16 18.60 Selecting previously unselected package libxml2:amd64.
+#16 18.60 Preparing to unpack .../54-libxml2_2.12.7+dfsg+really2.9.14-2.1+deb13u3_amd64.deb ...
+#16 18.61 Unpacking libxml2:amd64 (2.12.7+dfsg+really2.9.14-2.1+deb13u3) ...
+#16 18.74 Selecting previously unselected package libwireshark18:amd64.
+#16 18.74 Preparing to unpack .../55-libwireshark18_4.4.19-0+deb13u1_amd64.deb ...
+#16 18.75 Unpacking libwireshark18:amd64 (4.4.19-0+deb13u1) ...
+#16 19.70 Selecting previously unselected package tcpdump.
+#16 19.71 Preparing to unpack .../56-tcpdump_4.99.5-2_amd64.deb ...
+#16 19.72 Unpacking tcpdump (4.99.5-2) ...
+#16 20.11 Selecting previously unselected package wireshark-common.
+#16 20.11 Preparing to unpack .../57-wireshark-common_4.4.19-0+deb13u1_amd64.deb ...
+#16 20.12 Unpacking wireshark-common (4.4.19-0+deb13u1) ...
+#16 20.21 Selecting previously unselected package tshark.
+#16 20.21 Preparing to unpack .../58-tshark_4.4.19-0+deb13u1_amd64.deb ...
+#16 20.23 Unpacking tshark (4.4.19-0+deb13u1) ...
+#16 20.32 Setting up libsharpyuv0:amd64 (1.5.0-0.1) ...
+#16 20.36 Setting up libkeyutils1:amd64 (1.6.3-6) ...
+#16 20.40 Setting up libsbc1:amd64 (2.1-1) ...
+#16 20.43 Setting up libsmi2t64:amd64 (0.4.8+dfsg2-17+b1) ...
+#16 20.49 Setting up libbcg729-0:amd64 (1.1.1-3+deb13u1) ...
+#16 20.53 Setting up liblerc4:amd64 (4.0.0+ds-5) ...
+#16 20.57 Setting up libgpg-error0:amd64 (1.51-4) ...
+#16 20.61 Setting up libtirpc-common (1.3.6+ds-1) ...
+#16 20.66 Setting up libmaxminddb0:amd64 (1.12.2-1) ...
+#16 20.70 Setting up libbrotli1:amd64 (1.1.0-2+deb13u1) ...
+#16 20.74 Setting up libnghttp2-14:amd64 (1.64.0-1.1+deb13u2) ...
+#16 20.78 Setting up libdeflate0:amd64 (1.23-2) ...
+#16 20.82 Setting up libgcrypt20:amd64 (1.11.0-7+deb13u1) ...
+#16 20.86 Setting up libcom-err2:amd64 (1.47.2-3+b12) ...
+#16 20.90 Setting up libjbig0:amd64 (2.1-6.1+b2) ...
+#16 20.94 Setting up libelf1t64:amd64 (0.192-4) ...
+#16 20.97 Setting up libsnappy1v5:amd64 (1.2.2-1) ...
+#16 21.01 Setting up libkrb5support0:amd64 (1.21.3-5+deb13u2) ...
+#16 21.05 Setting up libcap2-bin (1:2.75-10+deb13u1+b3) ...
+#16 21.09 Setting up libjpeg62-turbo:amd64 (1:2.1.5-4) ...
+#16 21.13 Setting up libdbus-1-3:amd64 (1.16.6-0+deb13u1) ...
+#16 21.17 Setting up libopus0:amd64 (1.5.2-2) ...
+#16 21.21 Setting up libp11-kit0:amd64 (0.25.5-3) ...
+#16 21.24 Setting up libunistring5:amd64 (1.3-2) ...
+#16 21.28 Setting up libcares2:amd64 (1.34.9-1~deb13u1) ...
+#16 21.32 Setting up libmnl0:amd64 (1.0.5-3) ...
+#16 21.36 Setting up libatomic1:amd64 (14.2.0-19) ...
+#16 21.40 Setting up libk5crypto3:amd64 (1.21.3-5+deb13u2) ...
+#16 21.44 Setting up libxtables12:amd64 (1.8.11-2) ...
+#16 21.48 Setting up libnghttp3-9:amd64 (1.8.0-1) ...
+#16 21.52 Setting up libwebp7:amd64 (1.5.0-0.1) ...
+#16 21.56 Setting up libwireshark-data (4.4.19-0+deb13u1) ...
+#16 21.60 Setting up libtiff6:amd64 (4.7.0-3+deb13u3) ...
+#16 21.64 Setting up libspeexdsp1:amd64 (1.2.1-3) ...
+#16 21.68 Setting up libnl-3-200:amd64 (3.7.0-2) ...
+#16 21.75 Setting up libopencore-amrnb0:amd64 (0.1.6-1+b2) ...
+#16 21.79 Setting up libtasn1-6:amd64 (4.20.0-2+deb13u1) ...
+#16 21.83 Setting up liblua5.4-0:amd64 (5.4.7-1+b2) ...
+#16 21.87 Setting up libpcap0.8t64:amd64 (1.10.5-2) ...
+#16 21.91 Setting up libkrb5-3:amd64 (1.21.3-5+deb13u2) ...
+#16 21.95 Setting up libxml2:amd64 (2.12.7+dfsg+really2.9.14-2.1+deb13u3) ...
+#16 21.99 Setting up libbpf1:amd64 (1:1.5.0-3) ...
+#16 22.03 Setting up tcpdump (4.99.5-2) ...
+#16 22.33 Setting up libidn2-0:amd64 (2.3.8-2) ...
+#16 22.36 Setting up libnl-route-3-200:amd64 (3.7.0-2) ...
+#16 22.40 Setting up libglib2.0-0t64:amd64 (2.84.4-3~deb13u5) ...
+#16 22.43 No schema files found: doing nothing.
+#16 22.45 Setting up libgssapi-krb5-2:amd64 (1.21.3-5+deb13u2) ...
+#16 22.49 Setting up libssh-4:amd64 (0.11.5-0+deb13u1) ...
+#16 22.53 Setting up libspandsp2t64:amd64 (0.0.6+dfsg-2.2) ...
+#16 22.57 Setting up libnl-genl-3-200:amd64 (3.7.0-2) ...
+#16 22.61 Setting up iputils-ping (3:20240905-3) ...
+#16 22.64 Setting up libgnutls30t64:amd64 (3.8.9-3+deb13u4) ...
+#16 22.68 Setting up libtirpc3t64:amd64 (1.3.6+ds-1) ...
+#16 22.72 Setting up iproute2 (6.15.0-1) ...
+#16 22.80 debconf: unable to initialize frontend: Dialog
+#16 22.80 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#16 22.80 debconf: falling back to frontend: Readline
+#16 22.80 debconf: unable to initialize frontend: Readline
+#16 22.80 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8.)
+#16 22.80 debconf: falling back to frontend: Teletype
+#16 22.80 debconf: unable to initialize frontend: Teletype
+#16 22.80 debconf: (This frontend requires a controlling tty.)
+#16 22.80 debconf: falling back to frontend: Noninteractive
+#16 22.87 Setting up libwsutil16:amd64 (4.4.19-0+deb13u1) ...
+#16 22.91 Setting up libwiretap15:amd64 (4.4.19-0+deb13u1) ...
+#16 22.95 Setting up libwireshark18:amd64 (4.4.19-0+deb13u1) ...
+#16 22.99 Setting up wireshark-common (4.4.19-0+deb13u1) ...
+#16 23.08 debconf: unable to initialize frontend: Dialog
+#16 23.08 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#16 23.08 debconf: falling back to frontend: Readline
+#16 23.08 debconf: unable to initialize frontend: Readline
+#16 23.08 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/x86_64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/x86_64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/x86_64-linux-gnu/perl-base /usr/lib/x86_64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8.)
+#16 23.08 debconf: falling back to frontend: Teletype
+#16 23.08 debconf: unable to initialize frontend: Teletype
+#16 23.08 debconf: (This frontend requires a controlling tty.)
+#16 23.08 debconf: falling back to frontend: Noninteractive
+#16 23.13 Setting up tshark (4.4.19-0+deb13u1) ...
+#16 23.17 Processing triggers for libc-bin (2.41-12+deb13u5) ...
+#16 DONE 24.3s
+
+#18 [gcs 3/5] RUN pip install --no-cache-dir mavsdk==3.17.4 pymavlink==2.4.50 pyulog==1.4.0  # mavsdk v4 changed the API; pymavlink: TIMESYNC cross-check
+#18 1.612 Collecting mavsdk==3.17.4
+#18 1.698   Downloading mavsdk-3.17.4-py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl.metadata (9.5 kB)
+#18 1.848 Collecting pymavlink==2.4.50
+#18 1.862   Downloading pymavlink-2.4.50-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (7.6 kB)
+#18 1.999 Collecting pyulog==1.4.0
+#18 2.018   Downloading pyulog-1.4.0-py3-none-any.whl.metadata (1.6 kB)
+#18 2.216 Collecting protobuf>=6.32.1 (from mavsdk==3.17.4)
+#18 2.233   Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+#18 2.891 Collecting grpcio>=1.64.1 (from mavsdk==3.17.4)
+#18 2.903   Downloading grpcio-1.86.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.8 kB)
+#18 3.205 Collecting lxml (from pymavlink==2.4.50)
+#18 3.228   Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+#18 ...
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 541.07MB / 615.07MB 34.8s
+#13 ...
+
+#18 [gcs 3/5] RUN pip install --no-cache-dir mavsdk==3.17.4 pymavlink==2.4.50 pyulog==1.4.0  # mavsdk v4 changed the API; pymavlink: TIMESYNC cross-check
+#18 3.433 Collecting fastcrc (from pymavlink==2.4.50)
+#18 3.447   Downloading fastcrc-0.5.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+#18 3.671 Collecting numpy>=1.25 (from pyulog==1.4.0)
+#18 3.689   Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+#18 3.726 Collecting typing-extensions~=4.12 (from grpcio>=1.64.1->mavsdk==3.17.4)
+#18 3.738   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#18 3.767 Downloading mavsdk-3.17.4-py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl (15.2 MB)
+#18 5.710    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.2/15.2 MB 8.0 MB/s eta 0:00:00
+#18 5.853 Downloading pymavlink-2.4.50-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (7.2 MB)
+#18 6.664    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.2/7.2 MB 8.8 MB/s eta 0:00:00
+#18 6.676 Downloading pyulog-1.4.0-py3-none-any.whl (54 kB)
+#18 6.693 Downloading grpcio-1.86.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (7.4 MB)
+#18 7.627    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.4/7.4 MB 7.9 MB/s eta 0:00:00
+#18 7.638 Downloading numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+#18 9.223    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 15.7/15.7 MB 10.0 MB/s eta 0:00:00
+#18 9.236 Downloading protobuf-7.37.1-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+#18 9.266 Downloading fastcrc-0.5.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.0 MB)
+#18 9.330    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.0/1.0 MB 17.7 MB/s eta 0:00:00
+#18 9.342 Downloading lxml-6.2.1-cp312-cp312-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+#18 9.654    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 17.0 MB/s eta 0:00:00
+#18 9.667 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#18 9.812 Installing collected packages: typing-extensions, protobuf, numpy, lxml, fastcrc, pyulog, pymavlink, grpcio, mavsdk
+#18 ...
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 615.07MB / 615.07MB 40.2s done
+#13 extracting sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d
+#13 ...
+
+#18 [gcs 3/5] RUN pip install --no-cache-dir mavsdk==3.17.4 pymavlink==2.4.50 pyulog==1.4.0  # mavsdk v4 changed the API; pymavlink: TIMESYNC cross-check
+#18 18.54 Successfully installed fastcrc-0.5.0 grpcio-1.86.1 lxml-6.2.1 mavsdk-3.17.4 numpy-2.5.5 protobuf-7.37.1 pymavlink-2.4.50 pyulog-1.4.0 typing-extensions-4.16.0
+#18 18.54 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#18 18.63 
+#18 18.63 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#18 18.63 [notice] To update, run: pip install --upgrade pip
+#18 DONE 23.1s
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 ...
+
+#19 [gcs 4/5] WORKDIR /gcs
+#19 ...
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 extracting sha256:44d301e7ed9fc52db4f209497d3fc67f40a1af10b657450ce4b0b7a8001f248d 16.5s done
+#13 DONE 58.2s
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 extracting sha256:ffad0a1a2d7c2b1772af3f076272a84883421552028605cc903fa99b32c5ae81
+#13 extracting sha256:ffad0a1a2d7c2b1772af3f076272a84883421552028605cc903fa99b32c5ae81 0.3s done
+#13 DONE 58.4s
+
+#19 [gcs 4/5] WORKDIR /gcs
+#19 ...
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 extracting sha256:24b277979a1f1254a75940638028cefd60fa7c4ac41bb573bbff40951c95969f 0.3s done
+#13 DONE 58.7s
+
+#19 [gcs 4/5] WORKDIR /gcs
+#19 DONE 2.8s
+
+#13 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#13 extracting sha256:8823b7567133a79527afc737ef831d2d91f4ee257dcc139fa41a57bf65d71f6d 0.1s done
+#13 extracting sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1 0.1s done
+#13 DONE 58.9s
+
+#20 [gcs 5/5] COPY smoke_test.py /gcs/smoke_test.py
+#20 DONE 0.2s
+
+#21 [gcs] exporting to image
+#21 exporting layers
+#21 exporting layers 8.2s done
+#21 exporting manifest sha256:0e3e783a210129fb7d1c90f06f8aab42c90bc21f0e670dfb8d4bfb05295c2aab 0.0s done
+#21 exporting config sha256:02f1d493e914a8a596e691bf580f009a6a4c8b8b9cc53d3a957bf1a7df46dbd8 0.0s done
+#21 exporting attestation manifest sha256:308514d649ecffecd33329673a397ba729a9de36a5073d2d988c4a5e918cad04
+#21 exporting attestation manifest sha256:308514d649ecffecd33329673a397ba729a9de36a5073d2d988c4a5e918cad04 0.1s done
+#21 exporting manifest list sha256:eb6f94a05696ce444f12aa942ee7afa2dbc0f6e296ad729becfdbc6ec379ade6 0.0s done
+#21 naming to docker.io/library/free5gc-compose-gcs:latest
+#21 naming to docker.io/library/free5gc-compose-gcs:latest done
+#21 unpacking to docker.io/library/free5gc-compose-gcs:latest
+#21 ...
+
+#22 [drone 2/5] RUN apt-get update -qq && apt-get install -y --no-install-recommends         iproute2         jq     && rm -rf /var/lib/apt/lists/*
+#22 7.957 Reading package lists...
+#22 8.755 Building dependency tree...
+#22 8.927 Reading state information...
+#22 9.148 The following additional packages will be installed:
+#22 9.149   libbpf1 libjq1 libmnl0 libonig5 libxtables12
+#22 9.150 Suggested packages:
+#22 9.150   iproute2-doc
+#22 9.150 Recommended packages:
+#22 9.150   libatm1t64
+#22 9.175 The following NEW packages will be installed:
+#22 9.176   iproute2 jq libbpf1 libjq1 libmnl0 libonig5 libxtables12
+#22 9.693 0 upgraded, 7 newly installed, 0 to remove and 207 not upgraded.
+#22 9.693 Need to get 1715 kB of archives.
+#22 9.693 After this operation, 4816 kB of additional disk space will be used.
+#22 9.693 Get:1 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libbpf1 amd64 1:1.3.0-2ubuntu0.1 [166 kB]
+#22 ...
+
+#21 [gcs] exporting to image
+#21 unpacking to docker.io/library/free5gc-compose-gcs:latest 1.9s done
+#21 DONE 10.3s
+
+#22 [drone 2/5] RUN apt-get update -qq && apt-get install -y --no-install-recommends         iproute2         jq     && rm -rf /var/lib/apt/lists/*
+#22 ...
+
+#23 [gcs] resolving provenance for metadata file
+#23 DONE 0.0s
+
+#22 [drone 2/5] RUN apt-get update -qq && apt-get install -y --no-install-recommends         iproute2         jq     && rm -rf /var/lib/apt/lists/*
+#22 10.93 Get:2 http://archive.ubuntu.com/ubuntu noble/main amd64 libmnl0 amd64 1.0.5-2build1 [12.3 kB]
+#22 10.93 Get:3 http://archive.ubuntu.com/ubuntu noble/main amd64 libxtables12 amd64 1.8.10-3ubuntu2 [35.7 kB]
+#22 10.93 Get:4 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 iproute2 amd64 6.1.0-1ubuntu6.4 [1120 kB]
+#22 11.79 Get:5 http://archive.ubuntu.com/ubuntu noble/main amd64 libonig5 amd64 6.9.9-1build1 [172 kB]
+#22 11.84 Get:6 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 libjq1 amd64 1.7.1-3ubuntu0.24.04.3 [143 kB]
+#22 11.87 Get:7 http://archive.ubuntu.com/ubuntu noble-updates/main amd64 jq amd64 1.7.1-3ubuntu0.24.04.3 [65.8 kB]
+#22 12.07 debconf: delaying package configuration, since apt-utils is not installed
+#22 12.11 Fetched 1715 kB in 3s (635 kB/s)
+#22 12.19 Selecting previously unselected package libbpf1:amd64.
+#22 12.19 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 76492 files and directories currently installed.)
+#22 12.22 Preparing to unpack .../0-libbpf1_1%3a1.3.0-2ubuntu0.1_amd64.deb ...
+#22 12.25 Unpacking libbpf1:amd64 (1:1.3.0-2ubuntu0.1) ...
+#22 12.35 Selecting previously unselected package libmnl0:amd64.
+#22 12.36 Preparing to unpack .../1-libmnl0_1.0.5-2build1_amd64.deb ...
+#22 12.37 Unpacking libmnl0:amd64 (1.0.5-2build1) ...
+#22 12.48 Selecting previously unselected package libxtables12:amd64.
+#22 12.48 Preparing to unpack .../2-libxtables12_1.8.10-3ubuntu2_amd64.deb ...
+#22 12.50 Unpacking libxtables12:amd64 (1.8.10-3ubuntu2) ...
+#22 12.63 Selecting previously unselected package iproute2.
+#22 12.64 Preparing to unpack .../3-iproute2_6.1.0-1ubuntu6.4_amd64.deb ...
+#22 12.65 Unpacking iproute2 (6.1.0-1ubuntu6.4) ...
+#22 12.78 Selecting previously unselected package libonig5:amd64.
+#22 12.78 Preparing to unpack .../4-libonig5_6.9.9-1build1_amd64.deb ...
+#22 12.79 Unpacking libonig5:amd64 (6.9.9-1build1) ...
+#22 12.91 Selecting previously unselected package libjq1:amd64.
+#22 12.91 Preparing to unpack .../5-libjq1_1.7.1-3ubuntu0.24.04.3_amd64.deb ...
+#22 12.93 Unpacking libjq1:amd64 (1.7.1-3ubuntu0.24.04.3) ...
+#22 13.01 Selecting previously unselected package jq.
+#22 13.01 Preparing to unpack .../6-jq_1.7.1-3ubuntu0.24.04.3_amd64.deb ...
+#22 13.02 Unpacking jq (1.7.1-3ubuntu0.24.04.3) ...
+#22 13.12 Setting up libmnl0:amd64 (1.0.5-2build1) ...
+#22 13.16 Setting up libxtables12:amd64 (1.8.10-3ubuntu2) ...
+#22 13.20 Setting up libonig5:amd64 (6.9.9-1build1) ...
+#22 13.25 Setting up libbpf1:amd64 (1:1.3.0-2ubuntu0.1) ...
+#22 13.29 Setting up libjq1:amd64 (1.7.1-3ubuntu0.24.04.3) ...
+#22 13.33 Setting up iproute2 (6.1.0-1ubuntu6.4) ...
+#22 13.59 Setting up jq (1.7.1-3ubuntu0.24.04.3) ...
+#22 13.66 Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+#22 DONE 14.3s
+
+#24 [drone 3/5] RUN sed -i 's|^mavlink start -x -u \$udp_gcs_port_local -r 4000000 -f|mavlink start -x -u $udp_gcs_port_local -r 4000000 -f -t ${PX4_GCS_IP:-127.0.0.1}|' /opt/px4-gazebo/etc/init.d-posix/px4-rc.mavlink  && grep -q 'PX4_GCS_IP' /opt/px4-gazebo/etc/init.d-posix/px4-rc.mavlink
+#24 DONE 0.3s
+
+#25 [drone 4/5] COPY entrypoint.sh /entrypoint.sh
+#25 DONE 0.1s
+
+#26 [drone 5/5] RUN chmod +x /entrypoint.sh
+#26 DONE 0.3s
+
+#27 [drone] exporting to image
+#27 exporting layers
+#27 exporting layers 0.7s done
+#27 exporting manifest sha256:39fe761094bf79110ab11e65dd19dc2d3232ce55a35e6d76e99b154c920a1e26 0.0s done
+#27 exporting config sha256:bcf50c12415f21f1cd52023d32f267115e8592cf199d38d3d279537ca0ebcb2a 0.0s done
+#27 exporting attestation manifest sha256:d176f5e563e3b51b2b440f6e4c71cbcbd884d7c46cb0bd3fa108c2c32931be17
+#27 exporting attestation manifest sha256:d176f5e563e3b51b2b440f6e4c71cbcbd884d7c46cb0bd3fa108c2c32931be17 0.1s done
+#27 exporting manifest list sha256:6ea08f71a71bfa5e03732700833d4b5a7b5b6509d38f27ae563171ab42b2742b 0.0s done
+#27 naming to docker.io/library/free5gc-compose-drone:latest
+#27 naming to docker.io/library/free5gc-compose-drone:latest done
+#27 unpacking to docker.io/library/free5gc-compose-drone:latest
+#27 unpacking to docker.io/library/free5gc-compose-drone:latest 0.2s done
+#27 DONE 1.1s
+
+#28 [drone] resolving provenance for metadata file
+#28 DONE 0.0s
+ Image free5gc-compose-drone Built 
+ Image free5gc-compose-cell Built 
+ Image free5gc-compose-gcs Built 
+ Container ueransim Running 
+ Container amf Running 
+ Container nrf Running 
+ Container mongodb Running 
+ Container upf Running 
+ Container cell Creating 
+ Container ue Creating 
+ Container cell Created 
+ Container ue Created 
+ Container drone Creating 
+ Container drone Created 
+ Container gcs Creating 
+ Container gcs Created 
+ Container cell Starting 
+ Container ue Starting 
+ Container cell Started 
+ Container ue Started 
+ Container drone Starting 
+ Container drone Started 
+ Container gcs Starting 
+ Container gcs Started 
+time="2026-12-19T10:37:02Z" level=warning msg="/home/souza/uas-c2-5g-testbed/third_party/free5gc-compose/docker-compose.yaml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+NAME       IMAGE                     COMMAND                  SERVICE         CREATED              STATUS                  PORTS
+amf        free5gc/amf:v4.3.0        "./amf -c ./config/a…"   free5gc-amf     About a minute ago   Up About a minute       8000/tcp
+ausf       free5gc/ausf:v4.3.0       "./ausf -c ./config/…"   free5gc-ausf    About a minute ago   Up About a minute       8000/tcp
+cell       free5gc-compose-cell      "sleep infinity"         cell            1 second ago         Up Less than a second   
+chf        free5gc/chf:v4.3.0        "./chf -c ./config/c…"   free5gc-chf     About a minute ago   Up About a minute       2122/tcp, 8000/tcp
+drone      free5gc-compose-drone     "/entrypoint.sh"         drone           1 second ago         Up Less than a second   
+gcs        free5gc-compose-gcs       "sh -c 'ip route rep…"   gcs             1 second ago         Up Less than a second   
+mongodb    mongo:4.4                 "docker-entrypoint.s…"   db              About a minute ago   Up About a minute       27017/tcp
+nrf        free5gc/nrf:v4.3.0        "./nrf -c ./config/n…"   free5gc-nrf     About a minute ago   Up About a minute       8000/tcp
+nssf       free5gc/nssf:v4.3.0       "./nssf -c ./config/…"   free5gc-nssf    About a minute ago   Up About a minute       8000/tcp
+pcf        free5gc/pcf:v4.3.0        "./pcf -c ./config/p…"   free5gc-pcf     About a minute ago   Up About a minute       8000/tcp
+smf        free5gc/smf:v4.3.0        "./smf -c ./config/s…"   free5gc-smf     About a minute ago   Up About a minute       8000/tcp
+udm        free5gc/udm:v4.3.0        "./udm -c ./config/u…"   free5gc-udm     About a minute ago   Up About a minute       8000/tcp
+udr        free5gc/udr:v4.3.0        "./udr -c ./config/u…"   free5gc-udr     About a minute ago   Up About a minute       8000/tcp
+ue         free5gc/ueransim:v4.3.0   "./nr-ue -c ./config…"   ue              1 second ago         Up Less than a second   
+ueransim   free5gc/ueransim:v4.3.0   "./nr-gnb -c ./confi…"   ueransim        About a minute ago   Up About a minute       
+upf        free5gc/upf:v4.3.0        "bash -c './upf-ipta…"   free5gc-upf     About a minute ago   Up About a minute       
+webui      free5gc/webui:v4.3.0      "./webui -c ./config…"   free5gc-webui   About a minute ago   Up About a minute       127.0.0.1:2121-2122->2121-2122/tcp, 127.0.0.1:5000->5000/tcp
+[install 10:37:02] waiting for PX4 (up to 180 s)...
+[install 10:37:26] --- stage 7-stack done in 143 s
+stage_s 7-stack 143
+[install 10:37:26] === stage 8-check
+=== M1: core ===
+  [ok]   all 17 expected containers exist, are running and have not restarted
+  [ok]   NG Setup (gNB received the AMF response)
+  [ok]   the UE 2 PDU sessions (PSI 1 and PSI 2)
+=== M2: topology ===
+  [ok]   ue (free5gc-compose_ran ) and gcs (free5gc-compose_dn ) share no network
+  [ok]   ping forced through eth0 does not reach the GCS
+  [ok]   gcs only on the dn
+=== M2: C2 on the right session (pool 10.61.x) ===
+  [ok]   C2 session on uesimtun1
+  [ok]   route ue -> GCS via uesimtun1
+  [ok]   UPF without NAT pool->dn
+=== M2: MAVLink only inside GTP-U (8 s capture) ===
+  [ok]   0 clear-text MAVLink packets on the ue eth0
+  [ok]   MAVLink on uesimtun1: 35 packets
+  [ok]   GTP-U (2152) on the host: 86 packets
+=== M3: abstract radio only on the ran link ===
+  [ok]   tc on the gNB only on eth1 (ran) and ifb0: [none]
+  [ok]   N3 (eth0, privnet) without tc
+  [ok]   UPF without tc
+  [ok]   ran link only with RLS (0 non-RLS IP packets in 4 s)
+=== Run configuration: CPU sets and telemetry profile ===
+  [ok]   cpusets as requested (net='none', sim='none')
+  [ok]   telemetry profile 'waypoints'
+=== CPU power mode ===
+  [ok]   performance governor and deep C-states disabled
+
+ALL OK
+[install 10:37:43] --- stage 8-check done in 17 s
+stage_s 8-check 17
+[install 10:37:43] === stage 9-smoke
+[gcs] Connecting to udpin://0.0.0.0:14550; waiting for heartbeat...
+[gcs] Heartbeat received: drone connected.
+[gcs] Position: lat=47.397971 lon=8.546164 alt_rel=-0.0 m
+[gcs] Arming (retried while PX4 preflight checks are not yet passing)...
+[gcs] Arm accepted by PX4.
+[gcs] Taking off to 5.0 m...
+[gcs] Airborne: relative altitude 4.3 m.
+[gcs] Hovered 5 s: relative altitude 5.0 m (max so far 5.0 m).
+[gcs] Landing...
+[gcs] On the ground: relative altitude 0.4 m. Waiting for PX4 auto-disarm...
+[gcs] Disarmed.
+[gcs] SMOKE TEST PASSED: heartbeat, position, arm, takeoff to 5.0 m, hover, land, disarm in 28 s.
+[install 10:38:11] --- stage 9-smoke done in 28 s
+stage_s 9-smoke 28
+versions: kernel=6.8.0-149-generic docker=29.10.2 compose=5.8.1
+versions: gtp5g=0.9.5 submodule=887b9a139643715190cc481df0654e84256ecbe7
+versions: repo=cacc68a213bd28f0dbf4b2b63b71ba882ce17917
+[install 10:38:11] RESULT: PASS — ALL OK and SMOKE TEST PASSED; total 4 min 46 s in this invocation
+[install 10:38:11] the stack is running. This shell is not yet in group docker: log out and back in (or run: newgrp docker),
+[install 10:38:11] then stop it with ./compose/down.sh

@@ -1,0 +1,11 @@
+(I) T_HO   0 ms: PASS  D 6.02-8.62 ms  violations T_s0:0/8 T_s100:0/8 T_s300:0/8  [artifact_20261219T103937Z_I_t0]
+  paper band (info): every D within the paper's +10 ms band
+(I) T_HO 100 ms: PASS  D 104.13-110.47 ms  violations T_s0:8/8 T_s100:0/8 T_s300:0/8  [artifact_20261219T103937Z_I_t100]
+  paper band (info): every D within the paper's +10 ms band
+(I) T_HO 300 ms: PASS  D 304.12-305.48 ms  violations T_s0:8/8 T_s100:8/8 T_s300:0/8  [artifact_20261219T103937Z_I_t300]
+  paper band (info): every D within the paper's +10 ms band
+failures:
+  (L) no run listed
+time: 10.5 min (limit 30 min): OK
+ARTIFACT TEST: FAIL
+figure: /home/souza/uas-c2-5g-testbed/results/artifact_20261219T103937Z/fig_artifact.svg

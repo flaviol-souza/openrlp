@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" font-family="sans-serif" font-size="12">
+<rect width="640" height="420" fill="white"/>
+<text x="260.0" y="18" font-size="14">C2 interruption D per switch (stick, R = 40 ms)</text>
+<line x1="70" x2="490" y1="370.0" y2="370.0" stroke="#eee"/><text x="62" y="374.0" text-anchor="end">0</text>
+<line x1="70" x2="490" y1="322.77777777777777" y2="322.77777777777777" stroke="#eee"/><text x="62" y="326.77777777777777" text-anchor="end">50</text>
+<line x1="70" x2="490" y1="275.55555555555554" y2="275.55555555555554" stroke="#eee"/><text x="62" y="279.55555555555554" text-anchor="end">100</text>
+<line x1="70" x2="490" y1="228.33333333333331" y2="228.33333333333331" stroke="#eee"/><text x="62" y="232.33333333333331" text-anchor="end">150</text>
+<line x1="70" x2="490" y1="181.11111111111111" y2="181.11111111111111" stroke="#eee"/><text x="62" y="185.11111111111111" text-anchor="end">200</text>
+<line x1="70" x2="490" y1="133.88888888888889" y2="133.88888888888889" stroke="#eee"/><text x="62" y="137.88888888888889" text-anchor="end">250</text>
+<line x1="70" x2="490" y1="86.66666666666663" y2="86.66666666666663" stroke="#eee"/><text x="62" y="90.66666666666663" text-anchor="end">300</text>
+<line x1="70" x2="490" y1="39.44444444444446" y2="39.44444444444446" stroke="#eee"/><text x="62" y="43.44444444444446" text-anchor="end">350</text>
+<line x1="70" x2="490" y1="332.22222222222223" y2="332.22222222222223" stroke="#c0392b" stroke-dasharray="5,4"/><text x="496" y="336.22222222222223" fill="#c0392b">R + T_s 0 ms</text>
+<line x1="70" x2="490" y1="237.77777777777777" y2="237.77777777777777" stroke="#d68910" stroke-dasharray="5,4"/><text x="496" y="241.77777777777777" fill="#d68910">R + T_s 100 ms</text>
+<line x1="70" x2="490" y1="48.888888888888914" y2="48.888888888888914" stroke="#7d3c98" stroke-dasharray="5,4"/><text x="496" y="52.888888888888914" fill="#7d3c98">R + T_s 300 ms</text>
+<rect x="100.0" width="80" y="351.1111111111111" height="18.888888888888914" fill="#2e86c1" fill-opacity="0.15"/>
+<text x="140.0" y="388" text-anchor="middle">T_HO 0 ms</text>
+<rect x="240.0" width="80" y="254.18610505555557" height="19.07605133333334" fill="#2e86c1" fill-opacity="0.15"/>
+<text x="280.0" y="388" text-anchor="middle">T_HO 100 ms</text>
+<rect x="380.0" width="80" y="65.30586633333331" height="19.067495611111156" fill="#2e86c1" fill-opacity="0.15"/>
+<text x="420.0" y="388" text-anchor="middle">T_HO 300 ms</text>
+<circle cx="121.0" cy="363.5345647222222" r="3" fill="#1f618d"><title>GCS->drone switch 1: 6.85 ms</title></circle>
+<circle cx="145.0" cy="364.239159" r="3" fill="#117a65"><title>drone->GCS switch 1: 6.10 ms</title></circle>
+<circle cx="123.0" cy="362.65163194444443" r="3" fill="#1f618d"><title>GCS->drone switch 2: 7.78 ms</title></circle>
+<circle cx="147.0" cy="364.3122608888889" r="3" fill="#117a65"><title>drone->GCS switch 2: 6.02 ms</title></circle>
+<circle cx="125.0" cy="361.8591183888889" r="3" fill="#1f618d"><title>GCS->drone switch 3: 8.62 ms</title></circle>
+<circle cx="149.0" cy="361.9386897222222" r="3" fill="#117a65"><title>drone->GCS switch 3: 8.54 ms</title></circle>
+<circle cx="127.0" cy="363.18751444444445" r="3" fill="#1f618d"><title>GCS->drone switch 4: 7.21 ms</title></circle>
+<circle cx="151.0" cy="363.52226616666667" r="3" fill="#117a65"><title>drone->GCS switch 4: 6.86 ms</title></circle>
+<circle cx="129.0" cy="363.8632701111111" r="3" fill="#1f618d"><title>GCS->drone switch 5: 6.50 ms</title></circle>
+<circle cx="153.0" cy="363.48546022222223" r="3" fill="#117a65"><title>drone->GCS switch 5: 6.90 ms</title></circle>
+<circle cx="131.0" cy="362.02584966666666" r="3" fill="#1f618d"><title>GCS->drone switch 6: 8.44 ms</title></circle>
+<circle cx="155.0" cy="363.8187452222222" r="3" fill="#117a65"><title>drone->GCS switch 6: 6.54 ms</title></circle>
+<circle cx="133.0" cy="363.7363452777778" r="3" fill="#1f618d"><title>GCS->drone switch 7: 6.63 ms</title></circle>
+<circle cx="157.0" cy="363.5388213333333" r="3" fill="#117a65"><title>drone->GCS switch 7: 6.84 ms</title></circle>
+<circle cx="135.0" cy="362.31203616666664" r="3" fill="#1f618d"><title>GCS->drone switch 8: 8.14 ms</title></circle>
+<circle cx="159.0" cy="364.0595700555556" r="3" fill="#117a65"><title>drone->GCS switch 8: 6.29 ms</title></circle>
+<circle cx="261.0" cy="265.67061277777776" r="3" fill="#1f618d"><title>GCS->drone switch 1: 110.47 ms</title></circle>
+<circle cx="285.0" cy="270.34166594444446" r="3" fill="#117a65"><title>drone->GCS switch 1: 105.52 ms</title></circle>
+<circle cx="263.0" cy="266.1418820555555" r="3" fill="#1f618d"><title>GCS->drone switch 2: 109.97 ms</title></circle>
+<circle cx="287.0" cy="271.65878155555555" r="3" fill="#117a65"><title>drone->GCS switch 2: 104.13 ms</title></circle>
+<circle cx="265.0" cy="270.4221751111111" r="3" fill="#1f618d"><title>GCS->drone switch 3: 105.44 ms</title></circle>
+<circle cx="289.0" cy="270.40608366666663" r="3" fill="#117a65"><title>drone->GCS switch 3: 105.45 ms</title></circle>
+<circle cx="267.0" cy="271.22652255555556" r="3" fill="#1f618d"><title>GCS->drone switch 4: 104.58 ms</title></circle>
+<circle cx="291.0" cy="271.33092144444447" r="3" fill="#117a65"><title>drone->GCS switch 4: 104.47 ms</title></circle>
+<circle cx="269.0" cy="270.4169532777778" r="3" fill="#1f618d"><title>GCS->drone switch 5: 105.44 ms</title></circle>
+<circle cx="293.0" cy="270.33166616666665" r="3" fill="#117a65"><title>drone->GCS switch 5: 105.53 ms</title></circle>
+<circle cx="271.0" cy="266.37803283333335" r="3" fill="#1f618d"><title>GCS->drone switch 6: 109.72 ms</title></circle>
+<circle cx="295.0" cy="271.53118616666666" r="3" fill="#117a65"><title>drone->GCS switch 6: 104.26 ms</title></circle>
+<circle cx="273.0" cy="270.3923967777778" r="3" fill="#1f618d"><title>GCS->drone switch 7: 105.47 ms</title></circle>
+<circle cx="297.0" cy="270.4477072222222" r="3" fill="#117a65"><title>drone->GCS switch 7: 105.41 ms</title></circle>
+<circle cx="275.0" cy="271.19488366666667" r="3" fill="#1f618d"><title>GCS->drone switch 8: 104.62 ms</title></circle>
+<circle cx="299.0" cy="271.3511646666667" r="3" fill="#117a65"><title>drone->GCS switch 8: 104.45 ms</title></circle>
+<circle cx="401.0" cy="81.9653705" r="3" fill="#1f618d"><title>GCS->drone switch 1: 304.98 ms</title></circle>
+<circle cx="425.0" cy="81.85202016666665" r="3" fill="#117a65"><title>drone->GCS switch 1: 305.10 ms</title></circle>
+<circle cx="403.0" cy="82.36357755555554" r="3" fill="#1f618d"><title>GCS->drone switch 2: 304.56 ms</title></circle>
+<circle cx="427.0" cy="82.53415933333338" r="3" fill="#117a65"><title>drone->GCS switch 2: 304.38 ms</title></circle>
+<circle cx="405.0" cy="81.65071561111108" r="3" fill="#1f618d"><title>GCS->drone switch 3: 305.31 ms</title></circle>
+<circle cx="429.0" cy="81.95149944444444" r="3" fill="#117a65"><title>drone->GCS switch 3: 304.99 ms</title></circle>
+<circle cx="407.0" cy="82.32349155555556" r="3" fill="#1f618d"><title>GCS->drone switch 4: 304.60 ms</title></circle>
+<circle cx="431.0" cy="82.59746166666667" r="3" fill="#117a65"><title>drone->GCS switch 4: 304.31 ms</title></circle>
+<circle cx="409.0" cy="81.79941366666662" r="3" fill="#1f618d"><title>GCS->drone switch 5: 305.15 ms</title></circle>
+<circle cx="433.0" cy="81.66722922222226" r="3" fill="#117a65"><title>drone->GCS switch 5: 305.29 ms</title></circle>
+<circle cx="411.0" cy="82.56675683333333" r="3" fill="#1f618d"><title>GCS->drone switch 6: 304.34 ms</title></circle>
+<circle cx="435.0" cy="82.77155677777779" r="3" fill="#117a65"><title>drone->GCS switch 6: 304.12 ms</title></circle>
+<circle cx="413.0" cy="81.54345505555557" r="3" fill="#1f618d"><title>GCS->drone switch 7: 305.42 ms</title></circle>
+<circle cx="437.0" cy="81.49205461111114" r="3" fill="#117a65"><title>drone->GCS switch 7: 305.48 ms</title></circle>
+<circle cx="415.0" cy="82.43987449999997" r="3" fill="#1f618d"><title>GCS->drone switch 8: 304.48 ms</title></circle>
+<circle cx="439.0" cy="82.55943266666668" r="3" fill="#117a65"><title>drone->GCS switch 8: 304.35 ms</title></circle>
+<text x="16" y="200.0" transform="rotate(-90 16 200.0)" text-anchor="middle">D (ms)</text>
+<text x="496" y="127.33333333333334" fill="#1f618d">● GCS→drone</text><text x="496" y="143.33333333333334" fill="#117a65">● drone→GCS</text><text x="496" y="159.33333333333334" fill="#2e86c1">▮ band (window+20 ms)</text>
+</svg>

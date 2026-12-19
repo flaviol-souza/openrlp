@@ -19,6 +19,7 @@ OUT="$ROOT/results/$RUN"
 GRES="/results/$RUN"
 CAP_IMG="${CAP_IMG:-free5gc-compose-gcs}"
 mkdir -p "$OUT"
+trap 'echo "m3-step: stopped by an error at line $LINENO" >&2' ERR
 
 "$ROOT/tools/run-meta.sh" --check-ac
 { "$ROOT/tools/run-meta.sh"; echo "queue_limit_pkts=$QLIM"; echo "trace=$TRACE dt=0.1s"; echo "rls_control=$CONTROL"; echo "drone_started_at=$(docker inspect -f '{{.State.StartedAt}}' drone)"; } > "$OUT/meta.txt"

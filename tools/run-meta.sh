@@ -69,5 +69,6 @@ done
 echo "--- power / thermal (start)"
 thermal
 echo "--- cpu power"
-"$ROOT/host/perf-mode.sh" status
-if "$ROOT/host/perf-mode.sh" verify >/dev/null 2>&1; then echo "perf_mode=applied"; else echo "perf_mode=not_applied"; fi
+"$ROOT/host/perf-mode.sh" status || echo "perf_mode_status=error (host/perf-mode.sh status failed)"
+if [ ! -f /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ]; then echo "perf_mode=n/a (no cpufreq in sysfs: VM or container)"
+elif "$ROOT/host/perf-mode.sh" verify >/dev/null 2>&1; then echo "perf_mode=applied"; else echo "perf_mode=not_applied"; fi

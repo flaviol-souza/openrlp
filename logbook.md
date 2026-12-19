@@ -1522,3 +1522,79 @@ All four runs were instrument-valid at the first attempt; none was discarded.
 - The stack was stopped by the test.
 
 **Next, closing run 2 of 2:** the tested minimum, a clean 4 vCPU / 8 GB VM recreated from the ISO, with the install (item 4) and then this test. Item 5 is closed only after that run.
+
+## 2026-12-19 — Item 5, closing run 2 of 2 (clean VM, tested minimum): ARTIFACT TEST **FAIL** — a tool defect, not the sizing
+**Machine.** A clean QEMU/KVM VM recreated from the ISO: 4 vCPU, 8 GB (7 GB visible), Ubuntu 22.04.5 server, `lvextend` done before the snapshot. The repo was cloned at `cacc68a`.
+
+**Install (item 4 repeated): PASS.**
+- First call: 67 s, then REBOOT NEEDED for the HWE kernel 5.15 → 6.8.0-149.
+- Second call: PASS in 4 min 46 s.
+
+  | Stage | Time |
+  |---|---|
+  | Docker | 24 s |
+  | gtp5g | 71 s |
+  | stack | 143 s |
+  | check | 17 s |
+  | smoke | 28 s |
+
+**Artifact test:** `results/artifact_20261219T103937Z/` on the VM, with summary.txt SHA-256 `16527ea57d371d3ad108eacb2891f1312289683466ef70886662a470cb34900e`. Time 10.5 min.
+- **(I) PASS:** all three runs were instrument-valid at the first attempt, and the violation table is exactly as expected.
+
+  | T_HO | D, VM | D, lab run 1 | Violations at T_s 0 / 100 / 300 |
+  |---|---|---|---|
+  | 0 ms | 6.02–8.62 ms | 5.19–8.27 ms | 0/8, 0/8, 0/8 |
+  | 100 ms | 104.13–110.47 ms | 104.50–110.71 ms | 8/8, 0/8, 0/8 |
+  | 300 ms | 304.12–305.48 ms | 304.50–310.55 ms | 8/8, 8/8, 0/8 |
+
+  Every D was also within the paper's +10 ms band (information only).
+- **(L) FAIL:** both runs were instrument-invalid and kept as `DESCARTADA_artifact_20261219T103937Z_L` and `..._Lb`, after 1 s and 10 s, with empty logs.
+- **Verdict: FAIL**, by the accepted rule. It stands as recorded; the gate is not changed after the result.
+
+**Cause (diagnosed on the lab host, reproduced).**
+- `m3-step.sh` runs under `set -euo pipefail` and records `tools/run-meta.sh`, which calls `host/perf-mode.sh status`.
+- In a VM there is no `cpufreq` in sysfs. `cat .../cpufreq/scaling_governor 2>/dev/null | sort | ...` then fails under `pipefail`, and `perf-mode.sh` exits 1 without a message.
+- `run-meta.sh` and then `m3-step.sh` stop at once, before the step that prints anything.
+- Evidence:
+  - The artifact's own `meta.txt` (written by `artifact-test.sh`, which has no `set -e`) ends at `--- cpu power` with no `perf_mode=` line.
+  - The same pipeline under `set -euo pipefail` with a missing path exits 1 silently.
+  - `tools/perf-mode-selftest.sh` (below) fails on the old code in exactly the no-cpufreq cases.
+- The (I) scripts do not stop on this error, so they ran.
+- **Reading:** this is a portability defect of the tools: they assumed a physical host with cpufreq. It is **not** a limitation of the minimum sizing, because (L) never measured anything. It is also a defect of the test itself: its preflight should have stopped before running.
+
+**Fix (branch `fix/vm-no-cpufreq`). No gate, band or prediction is changed.**
+- `host/perf-mode.sh status`: a missing cpufreq or cpuidle, or a missing `model name`, reads `n/a` and never errors. The sysfs root can be overridden by `C2_SYSFS_CPU`, for the self-test only.
+- `tools/run-meta.sh`:
+  - `perf-mode.sh status` failing no longer stops it; it writes `perf_mode_status=error`.
+  - Without cpufreq it writes `perf_mode=n/a (no cpufreq in sysfs: VM or container)`. Before, `verify` passed vacuously and would have written `perf_mode=applied`.
+- `tools/artifact-test.sh` preflight: `tools/run-meta.sh` must exit 0, or nothing is run and the end of its output is shown.
+- `tools/m3-step.sh`: an ERR trap prints the failing line, so an early stop no longer leaves an empty log.
+- New `tools/perf-mode-selftest.sh` with 3 cases (VM, empty, cpufreq present): PASS. On the old `perf-mode.sh` it fails both no-cpufreq cases.
+- Checks on the lab host: shellcheck is clean for the new file, and the existing info notes are unchanged. `run-meta.sh` output on the lab host is unchanged; it still has cpufreq.
+
+**Evidence archived:** `data/manifests/artifact/artifact_20261219T103937Z_vm/`.
+- What it holds:
+  - summary, runs, timeline, meta, discarded, check_before and the figure, with the artifact's own `SHA256SUMS` (verifies);
+  - the two install logs, with `SHA256SUMS.extra`.
+- This is evidence of the artifact test, like `data/manifests/install/`. It is not paper data.
+- **Lost:** the `DESCARTADA_artifact_20261219T103937Z_L` and `..._Lb` directories. They were not in the first `scp` (the pattern `artifact_*` does not match them), and the VM disk was later reverted to the `clean-os` snapshot: on the next login the repo was gone and "Last login" showed 10:28, before the install. They held only the partial `meta.txt` of a script that stopped in 1 s. The cause above does not rest on them: it is shown by the artifact `meta.txt` and by the self-test. Lesson for run 3: copy `results/` whole before any `stop`, `restore` or `destroy`.
+
+## 2026-12-19 — Item 5, closing run 3 (same VM, after the fix): pre-registration
+**Why a run 3.** Run 2 stays FAIL. Item 5 can close only on a full PASS at the tested minimum with the unchanged gate.
+
+**Protocol.** The VM is back at `clean-os` (see "Lost" above), so run 3 is a full run from a clean OS: install (item 4) and then the artifact test, both on one pushed commit.
+1. Merge `fix/vm-no-cpufreq` into main and push. The VM must use the pushed `main`.
+2. Host: `host/qemu-test-vm.sh restore && host/qemu-test-vm.sh start`.
+3. VM: clone, `./host/install-ubuntu2204.sh`, `sudo reboot`, `./host/install-ubuntu2204.sh` again, until RESULT: PASS. Log out and back in for the docker group.
+4. VM: `tools/perf-mode-selftest.sh` must PASS; `tools/run-meta.sh | grep perf_mode` must show `n/a`.
+5. VM: `tools/artifact-test.sh --dry-run`, then `tools/artifact-test.sh`.
+6. Host: copy **all** of the VM's `results/` before any `stop`, `restore` or `destroy`.
+
+**Gate:** unchanged, as accepted on 2026-12-18. (L) within ±10 % per step; (I) the violation table and window + 20 ms; the 30 min limit is reported apart from the verdict.
+
+**Outcomes:**
+- PASS: item 5 is closed, and the record keeps run 2 as FAIL with its cause.
+- (L) fails with a real step error: it is recorded as a limitation of the minimum sizing, not retried.
+- Any new tool defect: a new FAIL entry; the gate is not changed.
+
+**Correction to the item 4 evidence entry (2026-12-18).** The commit `31826ef` held only `data/manifests/install/SHA256SUMS`: `.gitignore` has `*.log`, so the two attempt-3 logs were not committed. They are added now with `git add -f` and verify against that `SHA256SUMS`. The VM run 2 install logs are added in the same way.
