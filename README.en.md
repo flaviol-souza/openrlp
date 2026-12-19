@@ -1,6 +1,6 @@
 # uas-c2-5g-testbed
 
-> This is the full English reference. The artifact README for the SBRC Tools Showcase committee, in Portuguese and in the committee's template, is [`README.md`](README.md).
+> This is the full English reference. The artifact README for the SBRC Tools Showcase committee, in the committee's template (section headings kept in Portuguese, as the template names them), is [`README.md`](README.md).
 
 A reproducible 5G testbed for **command-and-control (C2) of BVLOS drones**, built for a PhD thesis at ITA.
 

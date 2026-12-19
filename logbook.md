@@ -2695,3 +2695,9 @@ matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `sign
   - After the run, 8 × 320 ms green.
   - A second plan from the terminal: `plan_prev_1/` kept, and both zig-zags drawn.
 - The stack is down afterwards. A real mouse click on the Tk window is still the owner's check.
+
+## 2026-12-19 — README in English; demo figure
+- **The owner asked for the README in English.** `README.md` is now in English. The SBRC CTA 2026 instructions (`subinstrucoes.html`, read today) give the template only with Portuguese section names and say that every section is mandatory. They say nothing about the language, or about whether the headings may be translated. The 9 level-1 headings and the "Reivindicações #X" prefixes are therefore kept **exactly** as in the template, each with an English gloss in the body, and `tools/readme-check.py` still passes unchanged. The text is a translation of the Portuguese README, with no new claims and the same numbers. The Portuguese version stays in git history (`116cd93`).
+- **Added:** the telemetry profile `stick` to the demo list, and a demo figure, `docs/img/demo-monitor.png`. The figure is a `--save` redraw of the owner's T3 run `demo_20261219T185912Z` (8 × 320 ms within R; one 12 s switch, failsafe, then RTL). It is labelled as a visual aid.
+- **Not added:** a QGC screenshot. The owner's screen capture includes other desktop windows, so a clean crop from the owner is pending.
+- `README.en.md` header updated to match.
