@@ -1,0 +1,12 @@
+RLS control mode: shared
+outliers (RTT > step median + 1.0 ms): 30; not explained: 0
+    27  UE heartbeat
+     3  RRC
+host-load criterion base rate (all samples): 0%
+detail (all not explained and up to 3 of each other class):
+  seq=  808 t= 32.211s R=100k RTT=37.58 (median 32.12) up+0.26 down+5.25 -> UE heartbeat  drone->GCS: ahead ['heartbeat']
+  seq=  834 t= 33.251s R=100k RTT=37.34 (median 32.12) up+-0.04 down+5.30 -> UE heartbeat  drone->GCS: ahead ['heartbeat']
+  seq=  860 t= 34.291s R=100k RTT=37.59 (median 32.12) up+0.43 down+5.09 -> UE heartbeat  drone->GCS: ahead ['heartbeat']
+  seq=  950 t= 37.891s R=100k RTT=36.72 (median 32.12) up+4.59 down+0.06 -> RRC  GCS->drone: ahead ['rrc'] (156 B = up to 12.48 ms)
+  seq= 1200 t= 47.891s R=100k RTT=37.62 (median 32.12) up+5.65 down+-0.10 -> RRC  GCS->drone: ahead ['rrc'] (156 B = up to 12.48 ms)
+  seq= 1450 t= 57.891s R=100k RTT=38.68 (median 32.12) up+6.66 down+-0.06 -> RRC  GCS->drone: ahead ['rrc'] (156 B = up to 12.48 ms)

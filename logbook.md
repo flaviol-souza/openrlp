@@ -2086,3 +2086,50 @@ The security section recommends a throwaway VM to reviewers.
 **Fix.** The check is now `[ -d /sys/module/gtp5g ]`, which does not depend on a pipe. shellcheck is clean.
 
 **Dry run on boot `faa0670f`** (up 2 min): preconditions OK, nothing ran. No measurement and no file in `results/`, so the boot stays fresh for the session.
+
+## 2026-12-19 — Item 8 RESULT: claim L on boot 2 — **FAIL** (P2, step 3: −2.05 % against ±2 %), as pre-registered
+**Session.**
+- Boot `faa0670f`, fresh (up 5 min at the start), used only for this session.
+- AC power, `perf_mode` off, governor powersave, CPU about 4.2 GHz in every run.
+- `check.sh` ALL OK at 12:19:52.
+- `tools/m3-boot2-session.sh` ran from 12:19 to 12:55 (36 min), in the order A1, B1, … B5.
+- **All 10 runs are valid** (instrument and guard G: probe PDU 2450/2450, 26 other PDU packets, 0 non-RLS), so no replacement was needed. 0 losses.
+- The image manifests are unchanged since the 2026-12-18 rebuild (no diff in `data/manifests/images/`).
+- Evidence:
+  - `data/manifests/m3_rep_2026-12-19_{1..5}/` and `m3_byp_2026-12-19_{1..5}/`;
+  - the aggregates `m3_rep_2026-12-19_aggregate.md` and `m3_byp_2026-12-19_aggregate.md`;
+  - the verdict `m3b_2026-12-19_verdict.txt`;
+  - the session log and the start check in `data/manifests/m3b_2026-12-19/`.
+
+**Verdict (pre-registered rules, from `tools/boot-compare.py`): FAIL.**
+
+| Criterion | Rule | Result |
+|---|---|---|
+| P1 | every step of every A run within ±10 % | yes; the extremes are −5.9 % and −6.1 % (run 5) |
+| P2 | mean error per step within ±2 % | **no**: step 1 −1.04 %, step 2 +0.68 %, **step 3 −2.05 %** |
+| P3 | at least 4 valid A runs | yes, 5 |
+
+**Reported without a rule:**
+- **Boot difference (A):** step 1 −0.61 pp, step 2 +0.43 pp, **step 3 −1.66 pp**. Step 3 is over 1.0 pp, so it is a **limitation for the paper**.
+- **Pooled A** (10 runs, 2 boots): −0.74 % ± 2.60, +0.47 % ± 0.30, −1.22 % ± 2.39.
+- **B (bypass):** P1 yes; P2 yes (−1.10 %, +0.07 %, −1.38 %). B passed P2 with −1.38 %, which is close to A; this does not make B better than A.
+- **B − A at step 2:** −0.006 ms, against +0.185 ms predicted. The predicted bypass shift (`tools/overhead.md`) is **not seen** on this boot. In M3.1 it was +0.127 ms (n = 3 vs 2).
+
+**Exploratory analysis (after the verdict; it does not change it):**
+- **Steps 1 and 3 (1 Mb/s):** the errors follow the **reference** median, not the step.
+  - The "added delay" is the step median minus the median of a separate 20 s reference probe at 100 Mb/s, taken before the trace.
+  - On boot 2, the reference median varied from 0.392 to 0.659 ms (sd 0.092 ms, against 0.018 ms on boot 1). The absolute step medians at 1 Mb/s stayed within sd 0.043–0.048 ms.
+  - Over the 5 A runs, the correlation between the reference median and the step error is −0.91 for step 1 and −0.88 for step 3. B shows the same pattern: run 5 has reference 0.588 ms and errors −5.3 % and −5.9 %.
+- **What this means:** a 0.2 ms swing of the reference is 6 % of a 3.136 ms prediction. It is 0.7 % of the 31.36 ms prediction, which is why step 2 stays small.
+- **Probable cause** (hypothesis, not shown): the run-to-run variation of the base RTT. This logbook already measured it at about 0.1 ms in the p50 (2026-12-04, "CPU power mode: measurement and decision"). It enters the result through the reference, which is taken at another moment than the steps.
+- **Lesson for the design:** the ±2 % mean rule on a 3.1 ms step means ±0.06 ms. That is below the known run-to-run variation of the base RTT. The pre-registration did not account for this. It is recorded here as a design error, not corrected after the fact.
+- The power state did not differ between runs (governor, frequency, temperature 68–70 °C). Host load: 0 in every run.
+
+**Consequences, by the pre-registration:**
+- Claim L is **reported as failed on boot 2** (P2), with both boots shown. It is not rerun until it passes.
+- What holds:
+  - every step of all 10 A runs on 2 boots is within ±10 % of the prediction (P1, the M3 per-run acceptance);
+  - the 100 kb/s step (31.36 ms) has a mean error of +0.25 % and +0.68 % on the two boots.
+- What does not hold: the mean of the 1 Mb/s steps within ±2 % on boot 2.
+- The README and paper number (−0.43 / +0.25 / −0.39 %, one boot) has to be replaced by the two-boot result with this limitation. **Pending the owner's decision** on wording (next entry).
+- Release `data-m3b` with the 10 runs: to prepare.
