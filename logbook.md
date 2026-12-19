@@ -2645,3 +2645,10 @@ matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `sign
   - **"Long switch" started** `demo-switch.sh long` (COM_DL_LOSS_T 10 s → 12 s), showed "running…" and "…" while the window was open, then 12 020 ms red;
   - **not tested here:** a real mouse click on the Tk window. That is the owner's check.
 - After `demo-down`: 0 containers. pyflakes and shellcheck are clean; `readme-check` OK.
+
+## 2026-12-19 — Item 10b fix: the live monitor watched an old demo folder
+- **Owner's report:** the buttons seemed to do nothing.
+- **Cause, from the files:** the monitor showed `demo_20261219T192935Z`, a previous demo, while the demo ON was `demo_20261219T193123Z`. Without a DIR argument, the folder was resolved only once, at start (from `/tmp/demo_dir` in gcs). A later demo-down/demo-up made a new folder that the monitor never picked up.
+- **The button did work:** the "Plan" click at 16:32:52 ran `demo-switch.sh plan` in the running demo (`switch_plan.csv` and `signal.csv` there, 8 switches, done 16:34:22). Its output file went to the old folder, the one the monitor was watching.
+- **Fix:** without DIR, the live loop re-checks the running demo every 5 s and follows it. The window says "now following …", or "no demo is on", and the button logs go to the followed folder.
+- **Test** (harness, Agg; the folder lookup forced to the old folder for the first two calls, so no click on the owner's running demo): the monitor drew `…192935Z`, then switched to `…193123Z`. It showed the owner's plan: 8 switches, D = 320 ms and one 340 ms, all below R = 1000 ms.

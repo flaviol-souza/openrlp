@@ -25,8 +25,9 @@ Gap D per switch (own implementation, cross-checked against tools/c2-gaps.py in 
 consecutive received messages whose later message arrives in [t_drop_on - 0.5 s, min(t_drop_off + 2 s, next t_drop_on)].
 
 Usage:
-  c2-monitor.py [DIR]                live, re-reads the files every 0.5 s (DIR default: the running demo, else the
-                                     newest results/demo_*); --window 120 shows the last 120 s
+  c2-monitor.py [DIR]                live, re-reads the files every 0.5 s. Without DIR it FOLLOWS the running demo
+                                     (checked every 5 s, so a demo-down/demo-up is picked up), else the newest
+                                     results/demo_*; --window 120 shows the last 120 s
   c2-monitor.py DIR --save fig.pdf   replay of any demo run or step C run directory, no screen needed
   c2-monitor.py DIR --gaps           print the gap D of every switch (CSV) and exit (used by test T1)
   options: --mode waypoints|stick (R; default waypoints) --ts MS (T_s, default 0) --source auto|probe|relay
@@ -386,7 +387,8 @@ def st_period(g):
     return v[len(v) // 2] if v else 0.0
 
 
-def default_dir():
+def running_demo():
+    """Folder of the demo that is ON now (written by demo-up in gcs), or None."""
     try:
         name = subprocess.run(["docker", "exec", "gcs", "cat", "/tmp/demo_dir"], capture_output=True, text=True,
                               timeout=5).stdout.strip()
@@ -394,6 +396,13 @@ def default_dir():
             return ROOT / "results" / name
     except (OSError, subprocess.SubprocessError):
         pass
+    return None
+
+
+def default_dir():
+    r = running_demo()
+    if r:
+        return r
     c = sorted(p for p in glob.glob(str(ROOT / "results" / "demo_*")) if not p.endswith("_down"))
     if not c:
         sys.exit("no demo folder: give DIR")
@@ -451,14 +460,14 @@ def main():
     fig.canvas.manager.set_window_title("C2 monitor")
     axes = make_axes(fig, True)
     fig.text(0.01, 0.005, FOOT, fontsize=6, color="grey")
-    state = {"proc": None, "what": ""}
+    state = {"proc": None, "what": "", "d": d, "checked": 0.0}
     status = fig.text(0.5, 0.105, "", ha="center", fontsize=7.5, color="#555555")
 
     def run(what):
         if state["proc"] is not None and state["proc"].poll() is None:
             status.set_text(f"busy: '{state['what']}' is still running")
             return
-        log = open(d / f"demo_switch_{what}_{time.strftime('%H%M%S')}.txt", "w")
+        log = open(state["d"] / f"demo_switch_{what}_{time.strftime('%H%M%S')}.txt", "w")
         state["proc"] = subprocess.Popen([str(ROOT / "tools" / "demo-switch.sh"), what], stdout=log,
                                          stderr=subprocess.STDOUT, cwd=ROOT)
         state["what"] = what
@@ -482,12 +491,22 @@ def main():
     print(f"[monitor] live on {d} (close the window or Ctrl+C to stop)", flush=True)
     try:
         while plt.fignum_exists(fig.number):
+            # without an explicit DIR, follow the demo that is ON (a demo-down/demo-up makes a new folder)
+            if not a.dir and time.monotonic() - state["checked"] >= 5:
+                state["checked"] = time.monotonic()
+                r = running_demo()
+                if r is None:
+                    status.set_text(f"no demo is on: showing {state['d'].name} (buttons need tools/demo-up.sh --cells 2)")
+                elif r != state["d"]:
+                    state["d"] = r
+                    status.set_text(f"now following the running demo {r.name}")
+                    print(f"[monitor] now following {r}", flush=True)
             if state["proc"] is not None and state["proc"].poll() is not None:
                 rc = state["proc"].returncode
                 status.set_text(f"'{state['what']}' finished (rc={rc})" + ("" if rc == 0 else
-                                f": see {d.name}/demo_switch_{state['what']}_*.txt"))
+                                f": see {state['d'].name}/demo_switch_{state['what']}_*.txt"))
                 state["proc"] = None
-            draw(fig, axes, d, a, now_ns=time.monotonic_ns())
+            draw(fig, axes, state["d"], a, now_ns=time.monotonic_ns())
             fig.canvas.draw_idle()
             plt.pause(a.interval)
     except KeyboardInterrupt:
