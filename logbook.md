@@ -1598,3 +1598,65 @@ All four runs were instrument-valid at the first attempt; none was discarded.
 - Any new tool defect: a new FAIL entry; the gate is not changed.
 
 **Correction to the item 4 evidence entry (2026-12-18).** The commit `31826ef` held only `data/manifests/install/SHA256SUMS`: `.gitignore` has `*.log`, so the two attempt-3 logs were not committed. They are added now with `git add -f` and verify against that `SHA256SUMS`. The VM run 2 install logs are added in the same way.
+
+## 2026-12-19 — Item 5, closing run 3 (clean VM from `clean-os`): **not run**, stopped at the artifact preflight by a second tool defect (`check.sh` after a reboot)
+**What happened.** The repo was cloned at `8a81038`, which has the cpufreq fix. The docs branch was not merged yet, which does not touch any script.
+- **Install: PASS.**
+  - First call: 71 s, then REBOOT NEEDED for the HWE kernel.
+  - Second call: PASS in 5 min 14 s.
+
+  | Stage | Time |
+  |---|---|
+  | Docker | 24 s |
+  | gtp5g | 90 s |
+  | stack | 153 s |
+  | check | 16 s |
+  | smoke | 28 s |
+
+- **Deviation from the protocol:** after the install the owner ran `sudo reboot` instead of logging out and back in. Two hours later the owner re-ran `./host/install-ubuntu2204.sh`, which skipped every stage up to the stack.
+- **That re-run: FAIL** at `check.sh`: `UE PDU sessions: 4 (expected 2)`. Every other check was ok.
+- The cpufreq fix **is confirmed on the VM**:
+  - `tools/perf-mode-selftest.sh` PASS;
+  - `run-meta.sh` wrote `governor=n/a` and `perf_mode=n/a (no cpufreq in sysfs: VM or container)`.
+- `tools/artifact-test.sh` refused at its preflight, which is correct: the stack is not ALL OK, so **nothing was run**. Run 3 has no verdict. Nothing is discarded, and no artifact name was used.
+- **Evidence:** the three install logs in `data/manifests/install/20261219_vm_run3/`, with `SHA256SUMS`.
+
+**Cause (reproduced on the lab host).**
+- The containers have no restart policy. After the reboot, `up.sh` (`docker compose up -d`) **restarted the existing containers** instead of recreating them.
+- `docker logs` keeps the lines of **every** earlier run of a container. `check.sh` counted `PDU Session establishment is successful` over the whole log: 2 sessions from before the reboot plus 2 after made 4.
+- The same flaw hides a real fault: an old `NG Setup Response received` line would pass a gNB that failed on its new start.
+- **Reproduction on the lab host:**
+  1. `up.sh`, then stop all 17 containers (`docker stop`, as a reboot does), then `up.sh` again.
+  2. The old count gave 4; the new `check.sh` gave `ALL OK` with "2 PDU sessions".
+  3. The stack was then stopped (`results/checkfix_test_20261219_down/`, a test, not a measurement).
+- **Also seen on the VM:** `check.sh` printed `[ok] performance governor and deep C-states disabled`. `perf-mode.sh verify` passes vacuously when there is no cpufreq, the same flaw already fixed in `run-meta.sh`.
+- **Not explained:** a `check.sh` run straight after the first `up.sh` on the lab host printed FAILED. The output was not kept. A run about 20 s later was ALL OK, and so was one after it. This matches `up.sh` returning before PX4 is ready, which is why the installer and the artifact test wait for the drone; it is not proven.
+
+**Fix (branch `fix/check-after-reboot`, stacked on `docs/host-vm-policy`).**
+- `compose/check.sh` reads the ue, ueransim and upf logs only since each container's last start (`docker logs --since <State.StartedAt>`).
+- Without cpufreq, `check.sh` prints `[n/a] no cpufreq in sysfs`, not `[ok]`.
+- Lab-host checks are unchanged: with cpufreq the `[warn]` / `[ok]` lines are as before. shellcheck shows only the existing info notes.
+- **Reading:** a real reproducibility defect. Any user who reboots after the install and runs `up.sh` or the installer again gets FAILED. The lab workflow never hit it, because `down.sh` removes the containers before each boot.
+
+## 2026-12-19 — Item 5, closing run 4 (same VM, after the `check.sh` fix): pre-registration
+**Why no `restore`.** Install (item 4) is already PASS twice on this sizing:
+- run 2, at `cacc68a`;
+- run 3, at `8a81038`.
+
+The changes since touch only `check.sh` and docs. This run **deliberately exercises the path that failed**: a reboot, then the documented installer re-run.
+
+**Protocol:**
+1. Merge `fix/check-after-reboot` (with `docs/host-vm-policy`) into main and push.
+2. VM, in `~/uas-c2-5g-testbed`:
+   1. `git pull --ff-only`; HEAD must be the pushed commit and `git status` clean.
+   2. `sudo reboot`, a new boot.
+   3. `./host/install-ubuntu2204.sh`: expected RESULT PASS, with stages skipped, ALL OK with the CPU line `[n/a]`, and the smoke test passed.
+   4. `tools/artifact-test.sh --dry-run`, then `tools/artifact-test.sh`.
+3. Host: copy the VM's `results/` **whole**, before any `stop`, `restore` or `destroy`.
+
+**Gate:** unchanged, as accepted on 2026-12-18.
+
+**Outcomes:**
+- PASS: item 5 is closed, and runs 2 and 3 stay as recorded.
+- A real (L) or (I) failure: it is recorded as a limitation of the minimum sizing.
+- A new tool defect: a new entry. The gate is not changed.

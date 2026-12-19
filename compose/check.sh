@@ -20,9 +20,13 @@ for c in $EXPECTED; do
   [ "$st" = "running 0" ] || fail "container $c: $st (expected: running 0)"
 done
 [ "$FAIL" -eq 0 ] && ok "all $(wc -w <<<"$EXPECTED") expected containers exist, are running and have not restarted"
-docker logs ueransim 2>&1 | grep -q "NG Setup Response received" && ok "NG Setup (gNB received the AMF response)" || fail "no NG Setup"
-docker logs upf 2>&1 | grep -i -E "error" | tail -3
-NPDU=$(docker logs ue 2>&1 | grep -c "PDU Session establishment is successful" || true)
+# Logs since the container's LAST start only: `docker logs` keeps the lines of every earlier run of the same
+# container, so after a reboot + up.sh (containers restarted, not recreated) the old lines would count twice
+# (4 PDU sessions instead of 2) or hide a failed new start (an old "NG Setup" line). Logbook 2026-12-19.
+logs_now() { docker logs --since "$(docker inspect -f '{{.State.StartedAt}}' "$1")" "$1" 2>&1; }
+logs_now ueransim | grep -q "NG Setup Response received" && ok "NG Setup (gNB received the AMF response)" || fail "no NG Setup"
+logs_now upf | grep -i -E "error" | tail -3
+NPDU=$(logs_now ue | grep -c "PDU Session establishment is successful" || true)
 [ "$NPDU" -eq 2 ] && ok "the UE 2 PDU sessions (PSI 1 and PSI 2)" || fail "UE PDU sessions: $NPDU (expected 2)"
 
 echo "=== M2: topology ==="
@@ -84,7 +88,8 @@ GOT_PROFILE=$(docker exec drone sh -c 'head -1 /tmp/telemetry_profile.txt' 2>/de
   || fail "telemetry profile applied '${GOT_PROFILE:-none}', requested '$WANT_PROFILE'"
 
 echo "=== CPU power mode ==="
-if "$C2_ROOT/host/perf-mode.sh" verify >/dev/null 2>&1; then ok "performance governor and deep C-states disabled"
+if [ ! -f /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ]; then echo "  [n/a]  no cpufreq in sysfs (VM or container): perf-mode does not apply"
+elif "$C2_ROOT/host/perf-mode.sh" verify >/dev/null 2>&1; then ok "performance governor and deep C-states disabled"
 elif [ "${C2_REQUIRE_PERF:-0}" = "1" ]; then fail "perf-mode not applied (C2_REQUIRE_PERF=1): run host/perf-mode.sh set"
 else echo "  [warn] perf-mode NOT applied: the mode is recorded in the metadata (tools/run-meta.sh); to measure, use C2_PERF_MODE=1"; fi
 
