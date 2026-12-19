@@ -2295,3 +2295,29 @@ Three tool defects were found and fixed during the item:
 - `tab_step_delay.{csv,tex}` and `tab_outliers{.csv,_runs.csv,.tex}` byte-identical to `make_all.py --only L` on the lab `results/`.
 
 No new release is needed. The fresh-clone gate from GitHub runs after the push.
+
+## 2026-12-19 — Item 9, reproduction gate: **PASS** — item 9 CLOSED
+**Gate.** A fresh `git clone` of `origin/main` at `f94fe01`, with no `results/`, then `tools/reproduce.sh` (all). Exit 0, in 59 s including the download.
+- 21 tarballs matched `data/releases.sha256` and their release `.sha256`: data-m3 rep and ctl 1–5, data-m3b rep and byp 1–5, and data-stepC.
+- 52 runs verified against their manifests (10 + 10 + 32).
+- The outlier verdict printed **PASS**, and all 5 figures were produced.
+
+**Comparison with the lab outputs** (`make_all.py --only all` on the lab `results/`): byte-identical for all eight files.
+
+| File | SHA-256 |
+|---|---|
+| `tab_step_delay.csv` | identical; not hashed here |
+| `tab_step_delay.tex` | identical; not hashed here |
+| `tab_outliers.csv` | `39a91b57f5f5bec139c605242cc4bcad193aedb154efba401d8c797d103ba629` |
+| `tab_outliers_runs.csv` | `39a40d7bb9ce120d924356574cd6b98a67038a10299846b6fff88b647232e80f` |
+| `tab_outliers.tex` | identical; not hashed here |
+| `tab_violations.csv` | identical; not hashed here |
+| `tab_violations.tex` | identical; not hashed here |
+| `fig_residual.csv` | identical; not hashed here |
+
+**Item 9 is CLOSED.**
+- Every outlier of claim L is classified and listed, with at most 0.24 % of the samples of any run not explained.
+- The UE-heartbeat class is gone in bypass mode on both boots.
+- All of it is rebuilt from published data by one command.
+
+**Next:** item 10, the QGroundControl demo and the video.
