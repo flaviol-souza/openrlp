@@ -1828,3 +1828,24 @@ shellcheck is clean.
 **6-1:** new `docs/REPRODUCE.md` (figure → claim → release → runs → command). The README Data section and `docs/DATA.md` point to it.
 
 **Pending, the gate 6-5.** The same run from a fresh clone, downloading from GitHub, after the owner publishes `data-m3`, `data-r3b2` and `data-artifact` and pushes this commit.
+
+## 2026-12-19 — Item 6, gate 6-5 attempt 1: FAIL from a tool defect (`reproduce.sh` in a fresh clone); fix; attempt 2 pending the push
+**Releases.** The owner published `data-m3` (24 assets), `data-r3b2` (4) and `data-artifact` (4). Downloaded from GitHub with `tools/fetch-data.sh`, every asset matches `data/releases.sha256` and its release `.sha256`, and every run verifies against its manifest:
+
+| Tag | Assets | Run manifests verified |
+|---|---|---|
+| `data-m3` | 12 | 12 |
+| `data-r3b2` | 2 | 14 |
+| `data-artifact` | 2 | 10 |
+
+**Attempt 1.** A fresh `git clone` of `origin/main` at `339309f`, with no `results/`, then `tools/reproduce.sh`.
+- The downloads passed: 6 tarballs matched git and the release, and the 5 m3 runs and 32 step-C runs verified against their manifests.
+- Then it stopped with exit 1: `results/figures/c2gaps.log: No such file or directory`. A fresh clone has no `results/figures/`, and the script wrote the c2-gaps log before `make_all.py` creates that directory.
+- The local rehearsal had missed this because its destination already held `figures/`.
+- **Verdict: FAIL** (tool defect; the data and the checks were fine).
+
+**Fix** (branch `item6-gate-fix`): `reproduce.sh` creates `<dest>/figures` first.
+
+**Rehearsal** of the fix in the same clone (not the gate: the clone was patched by hand): exit 0. `tab_step_delay.{csv,tex}`, `tab_violations.{csv,tex}` and `fig_residual.csv` are byte-identical to the lab outputs, and all 5 figures were produced.
+
+**Attempt 2 (the gate)** runs after the fix is pushed: a new fresh clone, `tools/reproduce.sh`, and the same comparison. The criteria are unchanged.

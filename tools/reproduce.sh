@@ -21,6 +21,7 @@ while [ $# -gt 0 ]; do
 done
 python3 -c 'import matplotlib' 2>/dev/null || { echo "python3 with matplotlib is needed (pip install matplotlib)" >&2; exit 1; }
 export C2_DATA_DEST="$DEST" C2_RESULTS="$DEST"
+mkdir -p "$DEST/figures"   # a fresh clone has no results/figures/ (gate 6-5, first attempt)
 if [ "$ONLY" = L ] || [ "$ONLY" = all ]; then
   "$ROOT/tools/fetch-data.sh" data-m3 data-m3-rep-{1,2,3,4,5}.tar.gz
 fi
