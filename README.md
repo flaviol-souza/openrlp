@@ -29,7 +29,7 @@ Solid boxes exist in v1; dashed boxes marked *(planned)* (USS, USSF, θ₁ edge 
 | Item | Requirement |
 |---|---|
 | OS | Linux with a real kernel (native or full VM). WSL2 and Docker Desktop do **not** work: `gtp5g` is a kernel module. |
-| Tested on | Ubuntu 22.04.5, kernel 6.8.0-149: lab host (12 vCPU, 31 GB RAM): install and artifact test PASS; a clean VM (4 vCPU, 8 GB RAM): install PASS, artifact test being repeated after a fix for hosts without `cpufreq` (`logbook.md`, 2026-12-19) |
+| Tested on | Ubuntu 22.04.5, kernel 6.8.0-149: lab host (12 vCPU, 31 GB RAM): install and artifact test PASS; a clean VM (4 vCPU, 8 GB RAM): install and artifact test PASS (`logbook.md`, 2026-12-19, closing run 4) |
 | CPU | AVX (MongoDB 4.4 used by free5GC) |
 | Disk | free space on the filesystem of `/var/lib` (Docker), see *Sizing* below. The Ubuntu **Server** installer's default LVM layout does not use the whole disk; extend it first: `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv` |
 | Kernel | the 22.04 HWE 6.8 kernel (`linux-generic-hwe-22.04`): `gtp5g` is built with gcc-12, the compiler of that kernel |

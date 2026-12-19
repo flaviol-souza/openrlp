@@ -1,0 +1,7 @@
+0 s  (L) m3-step: start
+155 s  (L) done
+155 s  (I) new stack with profile stick
+210 s  (I) T_HO 0 ms: artifact_20261219T135620Z_I_t0
+386 s  (I) T_HO 100 ms: artifact_20261219T135620Z_I_t100
+563 s  (I) T_HO 300 ms: artifact_20261219T135620Z_I_t300
+763 s  runs done; stack stopped

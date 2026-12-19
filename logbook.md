@@ -1660,3 +1660,63 @@ The changes since touch only `check.sh` and docs. This run **deliberately exerci
 - PASS: item 5 is closed, and runs 2 and 3 stay as recorded.
 - A real (L) or (I) failure: it is recorded as a limitation of the minimum sizing.
 - A new tool defect: a new entry. The gate is not changed.
+
+## 2026-12-19 — Item 5, closing run 4 (VM, tested minimum): ARTIFACT TEST **PASS** in 12.7 min — item 5 CLOSED
+The run followed the pre-registered protocol with no deviation:
+- `git pull --ff-only` to `18df830`, clean;
+- `sudo reboot`;
+- `./host/install-ubuntu2204.sh`;
+- `tools/artifact-test.sh --dry-run`, then `tools/artifact-test.sh`;
+- `results/` copied whole to the host before anything else.
+
+**The path that failed in run 3 now passes.** After the reboot, the installer re-run gave RESULT PASS in 1 min 22 s.
+- `check.sh` ALL OK, with "the UE 2 PDU sessions" after the containers were restarted (not recreated), and the CPU line `[n/a] no cpufreq in sysfs`.
+- The smoke test passed in 29 s.
+- Log: `install_20261219T135353Z.log`.
+
+**Artifact test:** `results/artifact_20261219T135620Z/` on the VM, with summary.txt SHA-256 `3bcfe2be030926484f859a01ed3b64291e3bd4895656112c2df67b9c16efd515`.
+- `meta.txt`: `git_commit=18df830`, `git_dirty=0`, `ac_power=n/a`, `governor=n/a`, `perf_mode=n/a (no cpufreq in sysfs: VM or container)`.
+- All four runs were instrument-valid at the first attempt; none was discarded.
+- **(L) PASS:** step errors +1.2 %, +0.9 % and +0.3 % (added 3.177, 31.823 and 3.148 ms against 3.138, 31.545 and 3.138 ms predicted).
+- **(I) PASS:**
+
+  | T_HO | D, VM (4 vCPU) | D, lab (12 vCPU) | Violations at T_s 0 / 100 / 300 |
+  |---|---|---|---|
+  | 0 ms | 6.01–9.21 ms | 5.19–8.27 ms | 0/8, 0/8, 0/8 |
+  | 100 ms | 104.15–110.67 ms | 104.50–110.71 ms | 8/8, 0/8, 0/8 |
+  | 300 ms | 304.48–310.46 ms | 304.50–310.55 ms | 8/8, 8/8, 0/8 |
+
+  Every D was also within the paper's +10 ms band (information only). The widened +20 ms band was therefore not needed on the minimum sizing.
+- **Time:** 12.7 min against the 30 min limit.
+
+  | Step | Time |
+  |---|---|
+  | (L) | 155 s |
+  | new stack with the stick profile | 55 s |
+  | each gap run | 176–200 s |
+
+  These are the same as on the lab host.
+
+**Independent check on the lab host.** `tools/artifact-evaluate.py` was re-run on the copied raw data (`--results-root`, `--gaps-root` from the copy): PASS, and its summary is identical line by line to the VM's, apart from the figure path. The artifact `SHA256SUMS` verifies.
+
+**Evidence:** `data/manifests/artifact/artifact_20261219T135620Z_vm/`.
+- Summary, runs, timeline, meta, check_before and the figure, with the artifact's own `SHA256SUMS`.
+- The installer re-run log, with `SHA256SUMS.extra`.
+- The raw run data stays in the host copy `~/vm-run4/` (not in git).
+
+**Item 5 is CLOSED.** The two closing runs are:
+
+| Run | Machine | Commit | Result |
+|---|---|---|---|
+| Run 1 | lab host, recommended sizing | `f889dcd` | PASS, 12.8 min |
+| Run 4 | clean VM, tested minimum | `18df830` | PASS, 12.7 min |
+
+Runs 2 (FAIL) and 3 (not run) stay as recorded. Each exposed a portability defect that the lab workflow could not show:
+- `perf-mode.sh` stopped silently without cpufreq;
+- `check.sh` counted logs across container restarts.
+
+Both are fixed, and both fixes are confirmed on the VM in this run.
+
+**What run 4 does not show.** A different hypervisor or cloud VM (only QEMU/KVM on this host was used), and other Ubuntu releases. It also does not show the commits after `18df830`, which are docs only.
+
+**Next:** item 6, data releases with SHA-256 and one command per figure. The VM can be destroyed (`host/qemu-test-vm.sh destroy --yes`) once the owner no longer needs the raw copy on it.

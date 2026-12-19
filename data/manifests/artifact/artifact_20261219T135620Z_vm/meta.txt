@@ -1,0 +1,45 @@
+date=2026-12-19T13:56:36+00:00
+uptime= 13:56:36 up 2 min,  1 user,  load average: 1.18, 0.59, 0.23
+git_commit=18df8300fcfd74def12fd3a274d176ee8d88fbe7
+git_dirty=0
+kernel=6.8.0-149-generic
+image_free5gc-compose-drone=sha256:e190678ba6e180a2e5499d00bdb26fae4a401285f30281a4615f8b2a159b338a
+image_free5gc-compose-gcs=sha256:456c0c6fab10d6b419b45443b60c759e3e849650285ee1a084e9229f53ea4cfb
+--- C2 telemetry profile (drone)
+profile=waypoints file=/tools/telemetry/waypoints.txt sha256=c2211e231b60bc0a8a34faf64bd18051232fe268c301289524d85edd91f27a1d
+stream HEARTBEAT 1Hz
+stream GLOBAL_POSITION_INT 1Hz
+stream SYS_STATUS 1Hz
+--- testbed containers (id, cpuset)
+c2_cpuset_net=none c2_cpuset_sim=none
+testbed_container=40c57d8eca7702481694b428f79aedca6b323b77def81aa59d8343657d1f5d60 /gcs cpuset=
+testbed_container=8ea8aa96fc9efeda22efa7e6f1eeab517a36dd753754257adb9d6beac720c711 /drone cpuset=
+testbed_container=cfcc64fd0e85448704f8d41f5ba162584a4b85649df159167603f92909a7ab65 /ue cpuset=
+testbed_container=8dfdeea1b4b78946289d05c48e8c0aa212a7c17e1561327d02a0c49f936b5946 /cell cpuset=
+testbed_container=33f664d5ff27fc41bcb7fcfdfabecfbaea3db5bb3770532de0ed71897e38496b /ueransim cpuset=
+testbed_container=c6624e603976a3ddd6ef2fd6b61c66d3e52d872484ceb334c76b0e70d8e943b8 /chf cpuset=
+testbed_container=bdce7240fbacc7df016f4234ef4f83821726ab155284088c225539322a91eae5 /smf cpuset=
+testbed_container=9f59362120e401e76eb97bf03dc4cf6db955e8811f8aebb92d4d28031abcb8c2 /ausf cpuset=
+testbed_container=3ce20fa1a7373e5f683cedd9121a6dcb2c6d221587fd514f5d6b569422e53701 /nssf cpuset=
+testbed_container=6ad3dc4a3db531fa268cf8d40f2717a63517f34c925455e9b277c7f06db1c91b /udm cpuset=
+testbed_container=3a5d57783520e16869b5ed23a94c13fb4ef48dee2c1cb7d34b16030801d801cc /pcf cpuset=
+testbed_container=24fa968cac9778c64894a622dbc075b39fd13b36a4bfea8f9dac767750faee01 /amf cpuset=
+testbed_container=eed53acb786ea7cfeac29856ffb3a28fed724127fb16b0d9cd9dc08aaa14918b /webui cpuset=
+testbed_container=917c8e86620cb1b41c2236d45eb1bfd909ebfcea4269871130b0085671f8a0b5 /udr cpuset=
+testbed_container=9c4cdb495f8d8e831056d8ab5dcdc4c17d70db906353c23679a4465748c91635 /nrf cpuset=
+testbed_container=df6cd9f794da8684e89c10e45a71fcd48eef41d011ebf1697d3961c1f28e35df /mongodb cpuset=
+testbed_container=96fda6c68aa89729f06b66c3a949bcb206d10bab3af418511c9f872dd08e2b28 /upf cpuset=
+--- power / thermal (start)
+ac_power=n/a
+--- cpu power
+cpu_model=Intel(R) Core(TM) i7-10750H CPU @ 2.60GHz
+scaling_driver=n/a
+governor=n/a
+intel_pstate_status=n/a
+no_turbo=n/a
+platform_profile=n/a
+cpuidle_driver=none cpuidle_governor=menu
+perf_mode=n/a (no cpufreq in sysfs: VM or container)
+boot_id=e02eeaf7-a926-4c73-a916-e6eed78f32a2
+nproc=4
+gate=tools/artifact-evaluate.py (band window+20 ms, accepted 2026-12-18)

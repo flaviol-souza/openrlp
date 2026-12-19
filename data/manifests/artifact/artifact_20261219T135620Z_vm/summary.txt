@@ -1,0 +1,13 @@
+(L) radio sets the delay: PASS  [artifact_20261219T135620Z_L]
+  step   1000 kb/s: added   3.177 ms, predicted   3.138 ms, error  +1.2 % OK
+  step    100 kb/s: added  31.823 ms, predicted  31.545 ms, error  +0.9 % OK
+  step   1000 kb/s: added   3.148 ms, predicted   3.138 ms, error  +0.3 % OK
+(I) T_HO   0 ms: PASS  D 6.01-9.21 ms  violations T_s0:0/8 T_s100:0/8 T_s300:0/8  [artifact_20261219T135620Z_I_t0]
+  paper band (info): every D within the paper's +10 ms band
+(I) T_HO 100 ms: PASS  D 104.15-110.67 ms  violations T_s0:8/8 T_s100:0/8 T_s300:0/8  [artifact_20261219T135620Z_I_t100]
+  paper band (info): every D within the paper's +10 ms band
+(I) T_HO 300 ms: PASS  D 304.48-310.46 ms  violations T_s0:8/8 T_s100:8/8 T_s300:0/8  [artifact_20261219T135620Z_I_t300]
+  paper band (info): every D within the paper's +10 ms band
+time: 12.7 min (limit 30 min): OK
+ARTIFACT TEST: PASS
+figure: /home/souza/uas-c2-5g-testbed/results/artifact_20261219T135620Z/fig_artifact.svg

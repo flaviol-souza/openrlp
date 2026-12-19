@@ -1,0 +1,297 @@
+[install 13:53:53] uas-c2-5g-testbed installer, repo 18df830, log /home/souza/uas-c2-5g-testbed/results/install_20261219T135353Z.log
+[install 13:53:53] === stage 0-preflight
+[install 13:53:53] machine: Ubuntu 22.04.5 LTS, kernel 6.8.0-149-generic, virt=kvm, 4 vCPU, 7 GB RAM, 38 GB free on /var/lib/docker
+[install 13:53:53] WARNING: 38 GB free < 40 GB recommended (room for results and rebuilds)
+[install 13:53:53] WARNING: 4 vCPU < 8 recommended; the stack runs, but timing results are not comparable
+[install 13:53:53] WARNING: 7 GB RAM < 16 GB recommended
+[install 13:53:53] sudo may ask for your password (only if something must be installed)
+[install 13:53:53] --- stage 0-preflight done in 0 s
+stage_s 0-preflight 0
+[install 13:53:53] === stage 1-kernel
+[install 13:53:53] kernel 6.8.0-149-generic: HWE 6.8, OK
+[install 13:53:53] --- stage 1-kernel done in 0 s
+stage_s 1-kernel 0
+[install 13:53:53] === stage 2-apt
+[install 13:53:53] all host packages present (git curl ca-certificates python3 linux-headers-6.8.0-149-generic): apt not needed
+[install 13:53:53] --- stage 2-apt done in 0 s
+stage_s 2-apt 0
+[install 13:53:53] === stage 3-docker
+[install 13:53:53] Docker with Compose v2 present: 29.10.2
+[install 13:53:53] --- stage 3-docker done in 0 s
+stage_s 3-docker 0
+[install 13:53:53] === stage 4-submodule
+[install 13:53:53] --- stage 4-submodule done in 0 s
+stage_s 4-submodule 0
+[install 13:53:53] === stage 5-gtp5g
+[install 13:53:53] gtp5g DKMS module for 6.8.0-149-generic exists: skipping registration
+[install 13:53:53] --- stage 5-gtp5g done in 0 s
+stage_s 5-gtp5g 0
+[install 13:53:53] === stage 6-modules
+sctp: sctp 495616
+ifb: loaded
+sch_htb: loaded
+sch_netem: loaded
+cls_u32: loaded
+act_mirred: loaded
+sch_ingress: loaded
+gtp5g: gtp5g 151552
+OK: SCTP and gtp5g loaded in kernel 6.8.0-149-generic (DKMS module, vermagic 6.8.0-149-generic SMP preempt mod_unload modversions ).
+[install 13:53:57] --- stage 6-modules done in 4 s
+stage_s 6-modules 4
+[install 13:53:57] === stage 7-stack
+time="2026-12-19T13:53:57Z" level=warning msg="/home/souza/uas-c2-5g-testbed/third_party/free5gc-compose/docker-compose.yaml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Container mongodb Starting 
+ Container upf Starting 
+ Container mongodb Started 
+ Container nrf Starting 
+ Container upf Started 
+ Container nrf Started 
+ Container amf Starting 
+ Container udr Starting 
+ Container webui Starting 
+ Container smf Starting 
+ Container udm Starting 
+ Container pcf Starting 
+ Container ausf Starting 
+ Container nssf Starting 
+ Container amf Started 
+ Container ueransim Starting 
+ Container ueransim Started 
+ Container udr Started 
+ Container webui Started 
+ Container chf Starting 
+ Container smf Started 
+ Container udm Started 
+ Container pcf Started 
+ Container nssf Started 
+ Container ausf Started 
+ Container chf Started 
+Provisioning subscribers...
+Waiting for WebConsole at http://localhost:5000 (timeout 120s)...
+WebConsole OK (0s)
+JWT token obtained.
+OK  PUT   imsi-208930000000001  (/home/souza/uas-c2-5g-testbed/compose/subscribers/drone-001.json)  HTTP 204
+OK  PUT   imsi-208930000000002  (/home/souza/uas-c2-5g-testbed/compose/subscribers/ue2-001.json)  HTTP 204
+
+Provisioning finished: 2 OK, 0 failures.
+time="2026-12-19T13:54:02Z" level=warning msg="/home/souza/uas-c2-5g-testbed/third_party/free5gc-compose/docker-compose.yaml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+ Image free5gc-compose-gcs Building 
+ Image free5gc-compose-drone Building 
+ Image free5gc-compose-cell Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.45kB done
+#1 DONE 0.0s
+
+#2 [gcs internal] load build definition from Dockerfile
+#2 transferring dockerfile: 727B done
+#2 DONE 0.0s
+
+#3 [cell internal] load build definition from Dockerfile
+#3 transferring dockerfile: 548B done
+#3 DONE 0.0s
+
+#4 [drone internal] load build definition from Dockerfile
+#4 transferring dockerfile: 1.14kB done
+#4 DONE 0.1s
+
+#5 [cell internal] load metadata for docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 DONE 1.1s
+
+#6 [drone internal] load metadata for docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#6 DONE 1.1s
+
+#7 [cell internal] load .dockerignore
+#7 transferring context: 2B done
+#7 DONE 0.0s
+
+#8 [gcs internal] load .dockerignore
+#8 transferring context: 2B done
+#8 DONE 0.0s
+
+#9 [drone internal] load .dockerignore
+#9 transferring context: 2B done
+#9 DONE 0.1s
+
+#10 [drone internal] load build context
+#10 DONE 0.0s
+
+#11 [gcs internal] load build context
+#11 transferring context: 35B done
+#11 DONE 0.0s
+
+#12 [drone 1/5] FROM docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#12 resolve docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52
+#12 resolve docker.io/px4io/px4-sitl-gazebo:v1.18.0@sha256:3b8c020d54dc23f508e90ba39566611a2606138aface2a6404991648382e1a52 0.1s done
+#12 DONE 0.1s
+
+#13 [cell 1/2] FROM docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#13 resolve docker.io/library/python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.1s done
+#13 DONE 0.1s
+
+#14 [gcs 4/5] WORKDIR /gcs
+#14 CACHED
+
+#15 [gcs 2/5] RUN apt-get update -qq && apt-get install -y --no-install-recommends         iproute2         tcpdump         tshark         iputils-ping     && rm -rf /var/lib/apt/lists/*
+#15 CACHED
+
+#16 [gcs 3/5] RUN pip install --no-cache-dir mavsdk==3.17.4 pymavlink==2.4.50 pyulog==1.4.0  # mavsdk v4 changed the API; pymavlink: TIMESYNC cross-check
+#16 CACHED
+
+#17 [cell 2/2] RUN apt-get update -qq && apt-get install -y --no-install-recommends         iproute2     && rm -rf /var/lib/apt/lists/*
+#17 CACHED
+
+#18 [gcs 5/5] COPY smoke_test.py /gcs/smoke_test.py
+#18 CACHED
+
+#10 [drone internal] load build context
+#10 transferring context: 35B done
+#10 DONE 0.0s
+
+#19 [drone 4/5] COPY entrypoint.sh /entrypoint.sh
+#19 CACHED
+
+#20 [drone 2/5] RUN apt-get update -qq && apt-get install -y --no-install-recommends         iproute2         jq     && rm -rf /var/lib/apt/lists/*
+#20 CACHED
+
+#21 [drone 3/5] RUN sed -i 's|^mavlink start -x -u \$udp_gcs_port_local -r 4000000 -f|mavlink start -x -u $udp_gcs_port_local -r 4000000 -f -t ${PX4_GCS_IP:-127.0.0.1}|' /opt/px4-gazebo/etc/init.d-posix/px4-rc.mavlink  && grep -q 'PX4_GCS_IP' /opt/px4-gazebo/etc/init.d-posix/px4-rc.mavlink
+#21 CACHED
+
+#22 [drone 5/5] RUN chmod +x /entrypoint.sh
+#22 CACHED
+
+#23 [cell] exporting to image
+#23 exporting layers done
+#23 exporting manifest sha256:cd5e6e2f76d6222c7e28a81e4c1a9967d53043aef917b86c39f3e18bea87e288 0.0s done
+#23 exporting config sha256:31c02ef42610eae3f9c7b6927f5d242210e7d2aba903574501ae3056dd50bbac 0.0s done
+#23 exporting attestation manifest sha256:86a47a653d9bccc671ecdd0d53724ab6abfbed63cc0de9985f3be9ed88b4398a
+#23 exporting attestation manifest sha256:86a47a653d9bccc671ecdd0d53724ab6abfbed63cc0de9985f3be9ed88b4398a 0.1s done
+#23 exporting manifest list sha256:64a19772dc38fc7405f6f1cea8e93034b7c8c6f8ee70f11c7772190521305d4d
+#23 ...
+
+#24 [gcs] exporting to image
+#24 exporting layers done
+#24 exporting manifest sha256:d3b647d971d90bb2daee3c135186d01a8fa3b02b689341948cce769729d8d311 0.0s done
+#24 exporting config sha256:fe83fb35b6512eeb198393a2b8b6130765a39e9ee90ba8925b529da6e2105457 0.0s done
+#24 exporting attestation manifest sha256:55e89e0a4731f4fea2ad58a92a5f130d727632baacdb950824ed4fdd660aa490 0.1s done
+#24 exporting manifest list sha256:456c0c6fab10d6b419b45443b60c759e3e849650285ee1a084e9229f53ea4cfb 0.1s done
+#24 naming to docker.io/library/free5gc-compose-gcs:latest 0.0s done
+#24 unpacking to docker.io/library/free5gc-compose-gcs:latest 0.0s done
+#24 DONE 0.5s
+
+#23 [cell] exporting to image
+#23 exporting manifest list sha256:64a19772dc38fc7405f6f1cea8e93034b7c8c6f8ee70f11c7772190521305d4d 0.1s done
+#23 naming to docker.io/library/free5gc-compose-cell:latest 0.0s done
+#23 unpacking to docker.io/library/free5gc-compose-cell:latest 0.0s done
+#23 DONE 0.5s
+
+#25 [drone] exporting to image
+#25 exporting layers done
+#25 exporting manifest sha256:6394147963971ce0866015c2b267fb7db9bfbe38bda1862a9a6fdb711bb5ff1d 0.1s done
+#25 exporting config sha256:19e5b3424e4be845c04a2e7b66ebea40c3ac1eecbdef9c395a4c5434285d7941 0.0s done
+#25 exporting attestation manifest sha256:cbc4dee0361a4a0528e5f9c1b1308a12c3228db0914e9c7c3ff3b496372e08a2 0.1s done
+#25 exporting manifest list sha256:e190678ba6e180a2e5499d00bdb26fae4a401285f30281a4615f8b2a159b338a 0.1s done
+#25 naming to docker.io/library/free5gc-compose-drone:latest 0.1s done
+#25 unpacking to docker.io/library/free5gc-compose-drone:latest
+#25 unpacking to docker.io/library/free5gc-compose-drone:latest 0.1s done
+#25 DONE 0.6s
+
+#26 [gcs] resolving provenance for metadata file
+#26 ...
+
+#27 [cell] resolving provenance for metadata file
+#27 DONE 0.1s
+
+#26 [gcs] resolving provenance for metadata file
+#26 DONE 0.1s
+
+#28 [drone] resolving provenance for metadata file
+#28 DONE 0.0s
+ Image free5gc-compose-cell Built 
+ Image free5gc-compose-drone Built 
+ Image free5gc-compose-gcs Built 
+ Container ueransim Running 
+ Container nrf Running 
+ Container amf Running 
+ Container mongodb Running 
+ Container upf Running 
+ Container cell Starting 
+ Container ue Starting 
+ Container cell Started 
+ Container ue Started 
+ Container drone Starting 
+ Container drone Started 
+ Container gcs Starting 
+ Container gcs Started 
+time="2026-12-19T13:54:05Z" level=warning msg="/home/souza/uas-c2-5g-testbed/third_party/free5gc-compose/docker-compose.yaml: the attribute `version` is obsolete, it will be ignored, please remove it to avoid potential confusion"
+NAME       IMAGE                                                                     COMMAND                  SERVICE         CREATED       STATUS                  PORTS
+amf        free5gc/amf:v4.3.0                                                        "./amf -c ./config/a…"   free5gc-amf     2 hours ago   Up 5 seconds            8000/tcp
+ausf       free5gc/ausf:v4.3.0                                                       "./ausf -c ./config/…"   free5gc-ausf    2 hours ago   Up 4 seconds            8000/tcp
+cell       sha256:dfc2a6ad3092849ff0a1bd7b5b9bdc32f839dd5c9e161f23af7c0d6ab36effe6   "sleep infinity"         cell            2 hours ago   Up Less than a second   
+chf        free5gc/chf:v4.3.0                                                        "./chf -c ./config/c…"   free5gc-chf     2 hours ago   Up 4 seconds            2122/tcp, 8000/tcp
+drone      sha256:a333f1f438e9b605e05945f1c67c514fa2355cb0e9b21b5458a6474f7f43be04   "/entrypoint.sh"         drone           2 hours ago   Up Less than a second   
+gcs        sha256:40d6de8ba25e86e743130496f76d057fb028f15d4c132c19c2b5f35c8737bf95   "sh -c 'ip route rep…"   gcs             2 hours ago   Up Less than a second   
+mongodb    mongo:4.4                                                                 "docker-entrypoint.s…"   db              2 hours ago   Up 7 seconds            27017/tcp
+nrf        free5gc/nrf:v4.3.0                                                        "./nrf -c ./config/n…"   free5gc-nrf     2 hours ago   Up 6 seconds            8000/tcp
+nssf       free5gc/nssf:v4.3.0                                                       "./nssf -c ./config/…"   free5gc-nssf    2 hours ago   Up 4 seconds            8000/tcp
+pcf        free5gc/pcf:v4.3.0                                                        "./pcf -c ./config/p…"   free5gc-pcf     2 hours ago   Up 4 seconds            8000/tcp
+smf        free5gc/smf:v4.3.0                                                        "./smf -c ./config/s…"   free5gc-smf     2 hours ago   Up 5 seconds            8000/tcp
+udm        free5gc/udm:v4.3.0                                                        "./udm -c ./config/u…"   free5gc-udm     2 hours ago   Up 4 seconds            8000/tcp
+udr        free5gc/udr:v4.3.0                                                        "./udr -c ./config/u…"   free5gc-udr     2 hours ago   Up 5 seconds            8000/tcp
+ue         free5gc/ueransim:v4.3.0                                                   "./nr-ue -c ./config…"   ue              2 hours ago   Up Less than a second   
+ueransim   free5gc/ueransim:v4.3.0                                                   "./nr-gnb -c ./confi…"   ueransim        2 hours ago   Up 5 seconds            
+upf        free5gc/upf:v4.3.0                                                        "bash -c './upf-ipta…"   free5gc-upf     2 hours ago   Up 6 seconds            
+webui      free5gc/webui:v4.3.0                                                      "./webui -c ./config…"   free5gc-webui   2 hours ago   Up 5 seconds            127.0.0.1:2121-2122->2121-2122/tcp, 127.0.0.1:5000->5000/tcp
+[install 13:54:05] waiting for PX4 (up to 180 s)...
+[install 13:54:30] --- stage 7-stack done in 33 s
+stage_s 7-stack 33
+[install 13:54:30] === stage 8-check
+=== M1: core ===
+  [ok]   all 17 expected containers exist, are running and have not restarted
+  [ok]   NG Setup (gNB received the AMF response)
+  [ok]   the UE 2 PDU sessions (PSI 1 and PSI 2)
+=== M2: topology ===
+  [ok]   ue (free5gc-compose_ran ) and gcs (free5gc-compose_dn ) share no network
+  [ok]   ping forced through eth0 does not reach the GCS
+  [ok]   gcs only on the dn
+=== M2: C2 on the right session (pool 10.61.x) ===
+  [ok]   C2 session on uesimtun1
+  [ok]   route ue -> GCS via uesimtun1
+  [ok]   UPF without NAT pool->dn
+=== M2: MAVLink only inside GTP-U (8 s capture) ===
+  [ok]   0 clear-text MAVLink packets on the ue eth0
+  [ok]   MAVLink on uesimtun1: 34 packets
+  [ok]   GTP-U (2152) on the host: 86 packets
+=== M3: abstract radio only on the ran link ===
+  [ok]   tc on the gNB only on eth0 (ran) and ifb0: [none]
+  [ok]   N3 (eth1, privnet) without tc
+  [ok]   UPF without tc
+  [ok]   ran link only with RLS (0 non-RLS IP packets in 4 s)
+=== Run configuration: CPU sets and telemetry profile ===
+  [ok]   cpusets as requested (net='none', sim='none')
+  [ok]   telemetry profile 'waypoints'
+=== CPU power mode ===
+  [n/a]  no cpufreq in sysfs (VM or container): perf-mode does not apply
+
+ALL OK
+[install 13:54:46] --- stage 8-check done in 16 s
+stage_s 8-check 16
+[install 13:54:46] === stage 9-smoke
+[gcs] Connecting to udpin://0.0.0.0:14550; waiting for heartbeat...
+[gcs] Heartbeat received: drone connected.
+[gcs] Position: lat=47.397971 lon=8.546164 alt_rel=0.0 m
+[gcs] Arming (retried while PX4 preflight checks are not yet passing)...
+[gcs] Arm accepted by PX4.
+[gcs] Taking off to 5.0 m...
+[gcs] Airborne: relative altitude 4.3 m.
+[gcs] Hovered 5 s: relative altitude 5.0 m (max so far 5.0 m).
+[gcs] Landing...
+[gcs] On the ground: relative altitude 0.4 m. Waiting for PX4 auto-disarm...
+[gcs] Disarmed.
+[gcs] SMOKE TEST PASSED: heartbeat, position, arm, takeoff to 5.0 m, hover, land, disarm in 29 s.
+[install 13:55:15] --- stage 9-smoke done in 29 s
+stage_s 9-smoke 29
+versions: kernel=6.8.0-149-generic docker=29.10.2 compose=5.8.1
+versions: gtp5g=0.9.5 submodule=887b9a139643715190cc481df0654e84256ecbe7
+versions: repo=18df8300fcfd74def12fd3a274d176ee8d88fbe7
+[install 13:55:15] RESULT: PASS — ALL OK and SMOKE TEST PASSED; total 1 min 22 s in this invocation
+[install 13:55:15] the stack is running; stop it with ./compose/down.sh
