@@ -60,3 +60,7 @@ To download and check: `tools/fetch-data.sh <tag> [asset ...]` (`--list` shows a
 ## Image contents
 
 `tools/image-manifest.sh` writes `dpkg-query -W` and `pip freeze` of each locally built image to `data/manifests/images/`. Base images are pinned by digest; apt packages are not pinned, so these lists are what you compare if a rebuild behaves differently.
+
+## Licence
+
+The data (`data/` and every `data-*` release asset) is under CC BY 4.0, see [`LICENSE-DATA`](../LICENSE-DATA). The code is MIT (`LICENSE`). Releases published before 2026-12-19 carry no licence note in their release text; `LICENSE-DATA` covers them too.

@@ -163,7 +163,7 @@ O repositório é `uas-c2-5g-testbed` no GitHub, com a raiz achatada e o free5gc
 
 ```
 uas-c2-5g-testbed/
-  README.md  VERSIONS.md  logbook.md  LICENSE
+  README.md  README.en.md  VERSIONS.md  THIRD_PARTY.md  logbook.md  LICENSE  LICENSE-DATA
   host/              módulos do kernel (gtp5g no DKMS, sctp), modo de energia
   compose/           override do compose, configs do UE e do gNB, assinantes, up/down/check
   images/            Dockerfiles: drone (PX4 + Gazebo), gcs (MAVSDK, captura)

@@ -171,7 +171,7 @@ The repository is `uas-c2-5g-testbed` on GitHub, with a flattened root and free5
 
 ```
 uas-c2-5g-testbed/
-  README.md  VERSIONS.md  logbook.md  LICENSE
+  README.md  README.en.md  VERSIONS.md  THIRD_PARTY.md  logbook.md  LICENSE  LICENSE-DATA
   host/              kernel modules (gtp5g in DKMS, sctp), power mode
   compose/           compose override, UE and gNB configs, subscribers, up/down/check
   images/            Dockerfiles: drone (PX4 + Gazebo), gcs (MAVSDK, capture)

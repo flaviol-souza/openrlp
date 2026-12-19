@@ -1,0 +1,15 @@
+Data licence
+
+The measurement data of uas-c2-5g-testbed (the files in data/ and the
+GitHub Release assets data-*.tar.gz with their .sha256 files) are
+Copyright (c) 2026 Flavio Souza and licensed under the Creative Commons
+Attribution 4.0 International licence (CC BY 4.0).
+
+You may share and adapt the data for any purpose, provided you give
+appropriate credit, link to the licence and indicate if changes were made.
+
+Full licence text: https://creativecommons.org/licenses/by/4.0/legalcode
+Summary:           https://creativecommons.org/licenses/by/4.0/
+
+The code of this repository is under the MIT licence (LICENSE). Third-party
+components keep their own licences (THIRD_PARTY.md).

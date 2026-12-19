@@ -1937,3 +1937,34 @@ The 3GPP specifications in `docs/3gpp/` are git-ignored; only `MANIFEST.md`, whi
 - (a) Language and layout of the README. **Recommended:** `README.md` in Portuguese with the exact template headings, because the committee is Brazilian and checks the headings, and the current English README kept as `README.en.md`, linked at the top. Alternative: one English README with Portuguese headings.
 - (b) Data licence. **Recommended:** CC BY 4.0. It allows reuse with attribution and is what Zenodo suggests for data.
 - (c) Badges to request. **Recommended:** all four (D, F, S, R). The evidence for R is the item 6 gate. For F there are the item 4 and item 5 VM runs.
+
+## 2026-12-19 — Item 7 plan ACCEPTED (a, b, c as recommended); 7-1 to 7-3 built
+**Decisions of the owner:**
+- (a) `README.md` in Portuguese, with the exact CTA 2026 headings. The previous English README is kept whole as `README.en.md`, linked both ways.
+- (b) Data under CC BY 4.0.
+- (c) Request all four badges: D, F, S and R.
+
+**7-2 Licences:**
+- New `THIRD_PARTY.md` with 13 rows, each with the licence, how it was checked and how the repository uses the component. Added after the plan, from the images' Debian copyright files: Gazebo Harmonic (Apache), tshark (GPL-2+), tcpdump (BSD-3), iproute2 (GPL-2). The base images are also listed.
+- New `LICENSE-DATA` (CC BY 4.0), and a "Licence" section in `docs/DATA.md`. The releases published before today carry no licence note in their release text. `LICENSE-DATA` names them, and their release text is left unchanged, because editing a release is the owner's public action.
+- `LICENSE` (MIT, code) is unchanged.
+
+**7-1 README.** It follows the 10-section template. Each claim has two paths:
+- (A) `tools/artifact-test.sh`, with the pass bands of 2026-12-18 and the expected values from VM closing run 4;
+- (B) `tools/reproduce.sh --only L|I`, with the paper values.
+
+Times come from the recorded runs:
+- L: 155 s;
+- I: 608 s, including the stack restart;
+- `check.sh`: 16 s;
+- reproduce: 33 s.
+
+The security section recommends a throwaway VM to reviewers.
+
+**The paper title and abstract in the README are marked "provisório"**: the owner replaces them when the paper exists.
+
+**7-3 Check:**
+- New `tools/readme-check.py`. It fails if the title or any CTA section is missing or out of order, if the `## Reivindicações #1/#2` subsections are missing, or if a relative link is broken.
+- On `README.md` it gives OK, exit 0. Negative test, with one heading altered: FAIL, exit 1. pyflakes is clean.
+- Every script in `host/`, `compose/` and `tools/` starts with a usage comment or docstring. This was checked for badge S.
+- The read-through as a CTA reviewer found no missing item. Open point: the provisional title and abstract.
