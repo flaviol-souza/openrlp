@@ -2443,3 +2443,14 @@ Not yet tested: sending the stream over the payload session (PSI 1). The plugin 
 - **Decision for the owner:** keep it as a lab-only demo (test 2 next), or leave it for after v1.
 
 **Text:** new `docs/demo.md` (path, steps, acceptance, video script, camera table), and a README subsection "Demonstração com QGroundControl". `readme-check.py`: OK.
+
+## 2026-12-19 — Item 10 acceptance by the owner with QGC (screen), first attempt
+- **`px4-default`: PASS.** QGC connected, the owner armed, took off, flew and landed. Relay: 49 081 drone→QGC messages, 176 QGC→drone.
+- **`waypoints`: FAIL at acceptance step 2, as the owner saw it.** The owner saw the takeoff as not working and the disarm as rejected. The PX4 log says otherwise:
+  - 14:14:58 armed;
+  - 14:15:00 "Takeoff detected": **the first takeoff worked**;
+  - 14:15:22 "Already higher than takeoff altitude": a second takeoff command while the drone was already in the air.
+  - A disarm in the air is refused by PX4 by design.
+  - **Probable cause (diagnosis from the logs, not yet tested):** the `waypoints` profile sends only HEARTBEAT, GLOBAL_POSITION_INT and SYS_STATUS at 1 Hz. It has no EXTENDED_SYS_STATE (landed state) and no ATTITUDE, so QGC cannot show that the vehicle is flying. The drone obeyed; the pilot display did not show it.
+  - The MAVSDK stand-in passed because it waits for the relative altitude, not for the landed state.
+- **Video: not shown in either profile.** This is expected: the demo uses `gz_x500`, which has no camera. The camera decision is still open.
