@@ -2252,3 +2252,46 @@ Three tool defects were found and fixed during the item:
 **Decisions for the owner:**
 - (a) **Unit of the 1 % rule.** **Recommended:** per run, the stricter reading; the pooled share is reported too. Alternative: pooled only.
 - (b) **Scope.** **Recommended:** the 10 claim-L runs are the criterion; B and the 5 `m3_ctl` runs are descriptive. Alternative: all 20 under the criterion.
+
+## 2026-12-19 — Item 9 plan ACCEPTED (a, b as recommended); built; outlier verdict **PASS**
+**Decisions of the owner:**
+- (a) The 1 % rule applies per run, and the pooled share is reported too.
+- (b) The criterion covers the 10 claim-L runs. The `m3_ctl` runs and the boot-2 bypass runs are descriptive.
+
+**9-1 `classify()`.** It is split out of `tools/m3-outliers.py`, writes nothing, and takes the run's analysis as an argument. `main()` writes as before.
+- On all 20 step runs (rep and ctl of boot 1, rep and byp of boot 2), `classify()` reproduces the stored `outliers.json` and `outliers.txt` byte for byte, from the stored analysis and from `analyze()` on raw (40/40).
+- `main()` output on a copy is identical. pyflakes is clean.
+
+**9-2 `tools/figures/tab_outliers.py`** (in `make_all.py --only L`). It is recomputed from raw and writes:
+- `tab_outliers.csv`: 447 outlier points, one row each, with class and all causes;
+- `tab_outliers_runs.csv`: 20 runs;
+- `tab_outliers.tex`: points per class for each run set, and the descriptive runs split by RLS control.
+
+**9-3 Verdict (rules of the plan): PASS.**
+- Every point in the 10 criterion runs has a class.
+- The share not explained is below 1 % in every run. The worst is `m3_rep_2026-12-04_3`, 5/2100 = 0.24 %. Pooled, it is 0.076 % (16/21000).
+
+| Run set | Samples | Outliers | Not explained | UE heartbeat | Host load (probable) |
+|---|---|---|---|---|---|
+| boot 1, shared (criterion) | 10500 | 157 | 15 | 135 | 0 (no `procload`) |
+| boot 2, shared (criterion) | 10500 | 144 | 1 | 135 | 0 |
+| boot 1 ctl, shared | 4200 | 100 | 1 | 55 | 32 |
+| boot 1 ctl, bypass | 6300 | 43 | 3 | **0** | 34 |
+| boot 2, bypass | 10500 | 3 | 2 | **0** | 0 |
+
+**Supporting result:** the main outlier class, the UE heartbeat waiting in the data queue, is 0 in every bypass run, on both boots, and 55–135 points per set with "shared". This is the M3.1 design working as intended, now on two boots.
+
+**Limit, as planned:** boot 1 has no `procload.csv`, so its 15 unexplained points stay "not explained, candidate: host event".
+
+**9-4 Text and reproduction:**
+- `reproduce.sh --only L` also fetches `data-m3-ctl-1..5` and `data-m3b-byp-1..5`, about 120 MB in total for L. These releases are already published and were verified at the item 6 and item 8 gates.
+- README claim #1: the outlier result. README.en: the validation line. `docs/REPRODUCE.md`: a new row.
+- Roadmap box ticked, in English and Portuguese. Data and disk sizes updated: about 280 MB and 1.9 GB for everything.
+- `readme-check.py`: OK.
+
+**Rehearsal** (`C2_DATA_FROM=results/_release tools/reproduce.sh --only L`):
+- exit 0;
+- 20 run manifests verified;
+- `tab_step_delay.{csv,tex}` and `tab_outliers{.csv,_runs.csv,.tex}` byte-identical to `make_all.py --only L` on the lab `results/`.
+
+No new release is needed. The fresh-clone gate from GitHub runs after the push.

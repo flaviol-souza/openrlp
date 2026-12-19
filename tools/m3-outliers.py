@@ -81,9 +81,13 @@ def parse_frames(path):
     return frames
 
 
-def main(run):
+def classify(run, an=None):
+    """Classify the outliers of one run; writes nothing. Returns (doc, lines): doc is what main() stores in
+    outliers.json, lines what it stores in outliers.txt. `an`: the analysis of the run (m3-analyze.py
+    analyze() or its stored analysis.json); read from analysis.json when not given."""
     run = Path(run)
-    an = json.loads((run / "analysis.json").read_text())
+    if an is None:
+        an = json.loads((run / "analysis.json").read_text())
     t0 = an["t0_monotonic_ns"]
     steps = an["steps"]
     frames = parse_frames(run / "ran_frames.tsv")
@@ -217,12 +221,18 @@ def main(run):
             lines.append(f"  seq={r['seq']:5d} t={r['t_s']:7.3f}s R={r['rate_bps'] / 1e3:.0f}k RTT={r['rtt_ms']:.2f} "
                          f"(median {r['step_median_ms']:.2f}) up+{r['excess_up_ms']:.2f} down+{r['excess_down_ms']:.2f} "
                          f"-> {' + '.join(r['causes'])}  {'; '.join(r['detail'])}")
+    doc = {"threshold_ms": THRESH_MS, "counts": counts,
+           "host_load_criterion": {"pct_of_core": HOST_LOAD_PCT, "window_s": HOST_LOAD_WINDOW_S,
+                                   "base_rate": base_rate},
+           "unexplained": unexplained, "points": results}
+    return doc, lines
+
+
+def main(run):
+    run = Path(run)
+    doc, lines = classify(run)
     (run / "outliers.txt").write_text("\n".join(lines) + "\n")
-    (run / "outliers.json").write_text(json.dumps({"threshold_ms": THRESH_MS, "counts": counts,
-                                                   "host_load_criterion": {"pct_of_core": HOST_LOAD_PCT,
-                                                                           "window_s": HOST_LOAD_WINDOW_S,
-                                                                           "base_rate": base_rate},
-                                                   "unexplained": unexplained, "points": results}, indent=1))
+    (run / "outliers.json").write_text(json.dumps(doc, indent=1))
     print("\n".join(lines))
 
 

@@ -55,7 +55,7 @@ A v1 é a ferramenta que vai ao Salão de Ferramentas do SBRC 2027: C2 real de d
 - [ ] Controle do RLS separado: no degrau de 100 kb/s, os pontos atrás de heartbeat caem para perto de zero e o p99 fica perto do previsto.
 - [ ] Isolamento entre células: um degrau na célula B não altera o RTT do drone na célula A além do ruído.
 - [ ] Troca de célula: mesmo IP antes e depois; interrupção medida dentro de ±10% do T\_HO configurado (sonda a 200 Hz); o RTT passa a seguir a capacidade da nova célula; 5 repetições.
-- [ ] Todo ponto fora do padrão classificado; os não explicados abaixo de 1% das amostras e listados.
+- [x] Todo ponto fora do padrão classificado; os não explicados abaixo de 1% das amostras e listados. *2026-12-19: `tab_outliers.{csv,tex}`; máximo de 0,24 % por execução, 0,076 % no total, nas 10 execuções da afirmação L em 2 boots (logbook, item 9).*
 
 *Reprodutibilidade e artefato (selos D, F, S e R)*
 

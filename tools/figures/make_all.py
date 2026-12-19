@@ -18,12 +18,14 @@ import fig_signal_vs_distance  # noqa: E402
 import fig_signal_vs_gap  # noqa: E402
 import fig_step_delay  # noqa: E402
 import fig_violations  # noqa: E402
+import tab_outliers  # noqa: E402
 from common import DEFAULT_OUT, PREFIX  # noqa: E402
 
 M3_PREFIX = ["m3_rep_2026-12-04", "m3_rep_2026-12-19"]   # claim L: 2 boots (logbook 2026-12-19, item 8)
 # (claim, output, data release, what it shows); "model" = no measured data
 TARGETS = [
     ("L", "fig_step_delay + tab_step_delay.{csv,tex}", "data-m3 (m3-rep-1..5) + data-m3b (m3b-rep-1..5)", "added C2 delay per capacity step vs prediction"),
+    ("L", "tab_outliers.{csv,tex} + tab_outliers_runs.csv", "data-m3 (rep, ctl) + data-m3b (rep, byp)", "every probe outlier classified and listed; < 1 % not explained per run"),
     ("I", "fig_violations + tab_violations.{csv,tex}", "data-stepC", "share of switches with D > R + T_s, 95 % CI"),
     ("I", "fig_residual", "data-stepC", "D minus the effective drop window, band [0, 10] ms"),
     ("I", "fig_signal_vs_gap", "data-stepC", "modelled signal vs C2 gap, one run"),
@@ -44,6 +46,7 @@ if __name__ == "__main__":
         sys.exit(0)
     if a.only in ("L", "all"):
         fig_step_delay.main(M3_PREFIX, a.out)
+        tab_outliers.main(a.out)
     if a.only in ("I", "all"):
         fig_signal_vs_gap.main(a.run, a.out)
         fig_violations.main(a.prefix, a.out)

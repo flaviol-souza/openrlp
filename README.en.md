@@ -179,6 +179,7 @@ Validation so far (all from tool output; details and data hashes in the logbook)
 - **Trace-driven radio:** `tools/m3-step.sh` (1 Mb/s → 100 kb/s → 1 Mb/s, RLS control shared), 5 repetitions on each of 2 boots.
   - Every step of all 10 runs is within ±10 % of the predicted added delay; the extremes are −6.1 % and +3.5 %.
   - Mean error per step: boot 1 (2026-12-04) −0.43 %, +0.25 %, −0.39 %; boot 2 (2026-12-19) −1.04 %, +0.68 %, −2.05 %.
+  - Every outlier (RTT > step median + 1 ms) is classified from the `ran` capture and listed (`tab_outliers.csv`). At most 0.24 % of the samples of any run are not explained (roadmap criterion: < 1 %); pooled, 0.076 %. The main class, the UE heartbeat in the data queue (135 points per boot with RLS control shared), is gone in `bypass` mode (0 points).
   - The pre-registered ±2 % mean rule **failed on boot 2** at step 3; see *Known limitations* (`data/manifests/m3_rep_2026-12-0{4,19}_aggregate.md`, `m3b_2026-12-19_verdict.txt`).
 - **RLS control out of the data queue:** sharing the queue, the p99 of the 100 kb/s step is 37.1 ms and 27–28 samples per run wait behind a UERANSIM heartbeat. With `--control bypass`, the p99 falls to 32.2–32.8 ms and that count goes to 0 (`data/manifests/m3_ctl_*_aggregate.md`).
 - **Isolation between cells (M4a):** a capacity step in cell B leaves cell A's RTT equivalent within ±0.5 ms (p50 and p99, 90% CI, TOST, 10 balanced step-vs-sham pairs, one boot; `data/manifests/m4a_iso3_2026-12-12_verdict.txt`).
