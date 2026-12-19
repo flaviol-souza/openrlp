@@ -2182,3 +2182,33 @@ The rep and byp packages are about 11.9 MB each; the boot-2 runs also hold `px4.
 - `fetch-data.sh data-m3b` (all 11 assets) verifies 10 run manifests.
 
 **Pending:** the owner publishes `data-m3b`. Then the gate repeats item 6's (a fresh clone, `tools/reproduce.sh` from GitHub, a byte comparison), and item 8 is closed.
+
+## 2026-12-19 — Item 8, reproduction gate: **PASS** — item 8 CLOSED (claim L reported with 2 boots; pre-registered verdict on boot 2: FAIL, P2)
+**Release.** The owner published `data-m3b` with 22 assets. A first `gh release view` count printed 12; listing the names showed all 22.
+
+**Gate.** A fresh `git clone` of `origin/main` at `577695e`, with no `results/`, then `tools/reproduce.sh`.
+- Exit 0, in 53 s including the download.
+- 11 tarballs matched `data/releases.sha256` and their release `.sha256`: data-m3 rep 1–5, **data-m3b rep 1–5** and data-stepC.
+- 42 runs verified against their manifests (5 + 5 + 32), and all 5 figures were produced.
+
+**Comparison with the lab outputs** (made now by `make_all.py --only all` from the lab `results/`): byte-identical for all five files.
+- `tab_step_delay.{csv,tex}`: two boots, 30 rows. `tab_step_delay.csv` has SHA-256 `9a5db403f9600cf892ee6cf6177c79c69cff24173fb1d188894259a11cd39610`.
+- `tab_violations.{csv,tex}` and `fig_residual.csv`.
+- The claim-I hashes equal those recorded at the item 6 gate.
+- A first comparison printed DIFFERS for the claim-I files. That was a missing reference: the scratch folder of the item 6 lab outputs was cleared by the reboot. The outputs were then regenerated and compared.
+
+**All of `data-m3b` from GitHub:** 11 assets, 10 run manifests verified. The first download of `data-m3b-byp-1` failed once with a transient curl error; the URL answered 200 when checked, and the retry passed. No change was needed.
+
+**Item 8 is CLOSED.**
+- Claim L now rests on 10 runs over 2 boots.
+- Every step is within ±10 % of the prediction.
+- The pre-registered mean rule (±2 %) failed on boot 2 at step 3 (−2.05 %). This is reported as a limitation, with its probable cause: the separate reference probe.
+
+Three tool defects were found and fixed during the item:
+- the false gtp5g STOP;
+- the guard reading of `rls_types.txt`, before any run;
+- the manifests written before `rc`.
+
+**Kept for after v1 (method):** measure the reference inside the step run (before and after, or in-run segments at 100 Mb/s), and state the mean rule in ms, sized against the known run-to-run variation of the base RTT. That would be a new pre-registration, not a replacement of this one.
+
+**Next:** item 9, outlier classification.
