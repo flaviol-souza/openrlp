@@ -1849,3 +1849,28 @@ shellcheck is clean.
 **Rehearsal** of the fix in the same clone (not the gate: the clone was patched by hand): exit 0. `tab_step_delay.{csv,tex}`, `tab_violations.{csv,tex}` and `fig_residual.csv` are byte-identical to the lab outputs, and all 5 figures were produced.
 
 **Attempt 2 (the gate)** runs after the fix is pushed: a new fresh clone, `tools/reproduce.sh`, and the same comparison. The criteria are unchanged.
+
+## 2026-12-19 — Item 6, gate 6-5 attempt 2: **PASS** — item 6 CLOSED
+**Run.** A fresh `git clone` of `origin/main` at `367d15b`, with no `results/`, then `tools/reproduce.sh`.
+- Exit 0, in 33 s including the download, on the lab host.
+- The script downloaded `data-m3` (`m3-rep-1..5`) and `data-stepC` from GitHub. All 6 tarballs matched `data/releases.sha256` and the release `.sha256`, and all 37 runs (5 m3 and 32 step-C) verified against their manifests.
+- The gap analysis was recomputed from the raw streams, and all 5 figures were produced.
+
+**Comparison with the lab outputs** (made by `make_all.py` from the lab `results/` with the same code): byte-identical for all five files.
+
+| File | SHA-256 |
+|---|---|
+| `tab_step_delay.csv` | `7e4155ab5df10a8255e69285bfd9a201f904ce97f9ed991c1db6db4fd7b78fd6` |
+| `tab_step_delay.tex` | identical (no hash recorded) |
+| `tab_violations.csv` | `59e0ed41f329b65382f28fa8f941f2d2c24ac89b68fba2b83d1e94133a0c2fa6` |
+| `tab_violations.tex` | identical (no hash recorded) |
+| `fig_residual.csv` | `eeb36d4ff0bbab9f8e91437f7c6e5051f0dfd008e63d719db450249ae264b15b` |
+
+**Item 6 is CLOSED.** Every figure and table of the v1 paper (claims L and I) is rebuilt by one command from published data only, with every byte checked against SHA-256 records in git. The two defects found on the way are recorded above: the stale analysis copy in `data-stepC`, and the missing `figures/` directory in a fresh clone.
+
+**Limits.**
+- The gate ran on the lab host's Python (3.10, matplotlib 3.10.3). Another matplotlib version can draw differently; that is why the gate compares data files, not images.
+- The clean VM is not used here: it is reserved for release points, by the README policy.
+- Zenodo (DOI) is done at submission (`docs/DATA.md`, layer 3).
+
+**Next:** item 7, the README in the committee template, plus licences.
