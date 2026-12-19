@@ -4,6 +4,15 @@
 
 The acceptance criteria are fixed in `logbook.md` (entry of 2026-12-18, "clean-VM install test") before the first attempt.
 
+## 0. When to use the VM
+
+Day-to-day work and every measurement happen on the lab host. The clean VM is used only at a release point, about 30 min each time (install and artifact test from `clean-os`, on one pushed commit):
+- a change to `host/install-ubuntu2204.sh`, to a Dockerfile or a base image, or to the Ubuntu release;
+- a fix for a defect that only the VM showed (for example, no `cpufreq` in sysfs: logbook, 2026-12-19);
+- before each version (v1, a submission).
+
+`restore` reverts the disk to `clean-os` and erases everything done since. **Copy `results/` out whole** before any `restore` or `destroy`; `stop` only powers off and keeps the disk.
+
 ## 1. The VM
 
 | Item | Value | Why |
@@ -31,7 +40,7 @@ The lab host has hardware virtualization (`/dev/kvm`), QEMU and enough free reso
 2. Create the VM: `host/qemu-test-vm.sh create ~/Downloads/ubuntu-22.04.5-live-server-amd64.iso`. The installer opens in a QEMU window. Choose a minimal install, create your user, and tick **Install OpenSSH server**; add no other package. **Wait until the install finishes**, choose "Reboot Now", log in, and run `uname -r` **inside the VM**. The Server installer's default LVM layout leaves about half of the disk unused (the installer's preflight then fails: 19 GB free on a 60 GB disk); extend it before the snapshot: `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv`, then `df -h /`. Nothing else: no `git clone`, no `apt`. If it shows 5.15, the attempt also exercises the HWE kernel stage (one extra reboot, counted in the time).
 3. Snapshot the clean system: `host/qemu-test-vm.sh snapshot`. It powers the VM off first, and it refuses if the disk holds less than 1 GB, i.e. if the OS was not installed.
 4. For each attempt: `host/qemu-test-vm.sh restore && host/qemu-test-vm.sh start`, wait about 30 s, then `ssh -p 2222 <user>@127.0.0.1`, and follow section 2. `start --gui` shows the console instead.
-5. Copy the log out: `scp -P 2222 '<user>@127.0.0.1:uas-c2-5g-testbed/results/install_*.log' data/manifests/install/`.
+5. Copy **all** results out before any `restore` or `destroy` (`restore` erases them): `mkdir -p ~/vm-results && scp -r -P 2222 '<user>@127.0.0.1:uas-c2-5g-testbed/results/*' ~/vm-results/`. The pattern `artifact_*` alone misses the `DESCARTADA_*` runs. Then archive what is evidence (install logs, the artifact summary) under `data/manifests/`; note that `.gitignore` ignores `*.log`, so add logs with `git add -f`.
 6. When item 4 is closed: `host/qemu-test-vm.sh destroy --yes`.
 
 Do not run the VM during a measurement session. KVM and VirtualBox cannot hold VT-x at the same time; the script refuses to start while a VirtualBox VM runs.

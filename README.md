@@ -29,7 +29,7 @@ Solid boxes exist in v1; dashed boxes marked *(planned)* (USS, USSF, θ₁ edge 
 | Item | Requirement |
 |---|---|
 | OS | Linux with a real kernel (native or full VM). WSL2 and Docker Desktop do **not** work: `gtp5g` is a kernel module. |
-| Tested on | Ubuntu 22.04.5, kernel 6.8.0-149: lab host (12 vCPU, 31 GB RAM) and a clean VM (4 vCPU, 8 GB RAM) |
+| Tested on | Ubuntu 22.04.5, kernel 6.8.0-149: lab host (12 vCPU, 31 GB RAM): install and artifact test PASS; a clean VM (4 vCPU, 8 GB RAM): install PASS, artifact test being repeated after a fix for hosts without `cpufreq` (`logbook.md`, 2026-12-19) |
 | CPU | AVX (MongoDB 4.4 used by free5GC) |
 | Disk | free space on the filesystem of `/var/lib` (Docker), see *Sizing* below. The Ubuntu **Server** installer's default LVM layout does not use the whole disk; extend it first: `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv` |
 | Kernel | the 22.04 HWE 6.8 kernel (`linux-generic-hwe-22.04`): `gtp5g` is built with gcc-12, the compiler of that kernel |
@@ -108,6 +108,15 @@ tools/artifact-test.sh              # about 15 min (limit 30); stops the stack a
 | (I) a cell switch with a drop of T_HO interrupts the C2 for about T_HO | `tools/m4a-gap-run.sh`, stick mode (R = 40 ms), T_HO = 0, 100 and 300 ms, 8 switches each | the violation table of the paper (8 switches per row), and every interruption D within [drop window, window + 20 ms] (D ≤ 20 ms at T_HO = 0) |
 
 The pass bands were fixed before any artifact run (`logbook.md`, 2026-12-18). They are wider than the paper's +10 ms so that the test also passes on the minimum sizing (4 vCPU); the +10 ms check is printed for information. An invalid run is kept as `DESCARTADA_<run>` and repeated once. Output: `results/artifact_<UTC>/summary.txt` and `fig_artifact.svg`. Artifact runs are not paper data. The gate is checked on synthetic data by `python3 tools/artifact-evaluate-selftest.py`.
+
+### Where to test: the lab host or a clean VM
+
+| Where | When | What runs there |
+|---|---|---|
+| **Lab host** | every day: each code change, the self-tests (`tools/artifact-evaluate-selftest.py`, `tools/perf-mode-selftest.sh`), the artifact test and every measurement | everything except a clean install |
+| **Clean VM** at the tested minimum (4 vCPU, 8 GB; `docs/vm-install-test.md`) | only at a release point: a change to `host/install-ubuntu2204.sh`, to a Dockerfile or base image, or to the Ubuntu release, and before each version (v1, a submission) | install from `clean-os`, then `tools/artifact-test.sh`, on one pushed commit |
+
+The VM exists because it differs from the lab host in ways the host cannot show: no `cpufreq` in sysfs, no AC power state, fewer cores, a fresh package cache. A fix for something only the VM showed is closed only by a VM run. The lab host is never used to measure while the VM runs.
 
 ## Quick start
 
