@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # demo-switch.sh — cell switches for the QGC demo (item 10b). NOT a measurement. Needs tools/demo-up.sh --cells 2.
 #
-#   tools/demo-switch.sh plan [--t-ho 0.3]   the step C cell plan and MODELLED signal (tools/traces/plan_stepC.csv,
+#   tools/demo-switch.sh plan [--t-ho 0.3]   (if the UE is in cell 2, first a T_HO = 0 switch back to cell 1)
+#                                            the step C cell plan and MODELLED signal (tools/traces/plan_stepC.csv,
 #                                            signal_stepC.csv): 90 s, 8 switches at t = 10, 20, ..., 80 s. The
 #                                            trajectory is SYNTHETIC: the flight in QGC does not cause the switches.
 #   tools/demo-switch.sh long [--t-ho S]     one switch to the other cell. Default window: COM_DL_LOSS_T of the
@@ -23,17 +24,37 @@ docker exec gcs test -e /tmp/demo_on 2>/dev/null || die "the demo is not on (too
 DEMO=$(docker exec gcs cat /tmp/demo_dir 2>/dev/null || true)     # written by demo-up for the running demo
 [ -n "$DEMO" ] && [ -f "$ROOT/results/$DEMO/serving_cell" ] || die "the running demo has no 2 cells (tools/demo-up.sh --cells 2)"
 D="$ROOT/results/$DEMO"; CD="/results/$DEMO"
+exec 9> "$D/.switch.lock"                       # one switch run at a time (terminal and monitor buttons)
+flock -n 9 || die "another demo-switch is running in $DEMO"
 UE_RAN_IP=$(docker exec ue ip -4 -o addr show eth0 | awk '{split($4,a,"/"); print a[1]}')
 CUR=$(cat "$D/serving_cell")
 
 case "$MODE" in
   plan)
     T_HO="${T_HO:-0.3}"
-    [ "$CUR" = 1 ] || die "the plan starts in cell 1; the UE is in cell $CUR (switch back: tools/demo-switch.sh long --t-ho 0)"
+    if [ "$CUR" != 1 ]; then
+      # the plan starts in cell 1 (plan_stepC.csv); after a long switch the UE is in cell 2: bring it back with a
+      # switch of zero drop window (T_HO = 0; step C measured 5.4-6.9 ms of reconfiguration gap for it). Logged.
+      N=1; while [ -e "$D/switch_reset_$N.csv" ]; do N=$((N + 1)); done
+      sleep 2                               # let the previous switch's gap window close first
+      say "UE in cell $CUR: back to cell 1 first (T_HO 0, logged as switch_reset_$N.csv)"
+      docker exec cell python3 /tools/cellctl.py switch --ue-ip "$UE_RAN_IP" --to 1 --t-ho 0 \
+        --log "$CD/switch_reset_$N.csv" > "$D/switch_reset_$N.txt" 2>&1 || die "switch back to cell 1 failed"
+      echo 1 > "$D/serving_cell"; CUR=1
+      sleep 2
+    fi
     printf 't_s,down_bps,up_bps\n0,100000000,100000000\n' > "$D/trace_100M.csv"
     say "plan: 90 s, 8 switches at t = 10..80 s, T_HO $T_HO s (synthetic trajectory, MODELLED signal)"
     # live marker for the monitor: cellctl writes its logs only at the end of the run. CLOCK_MONOTONIC is one clock
     # for the host and every container (same kernel); the true t0 is in cell_run.txt afterwards.
+    if [ -e "$D/switch_plan.csv" ]; then    # a second plan in the same demo: keep the first one's logs, never overwrite
+      K=1; while [ -e "$D/plan_prev_$K" ]; do K=$((K + 1)); done
+      mkdir "$D/plan_prev_$K"
+      for f in plan_pending.txt switch_plan.csv signal.csv cell_run.txt cell_updates.csv cell_updates_B.csv; do
+        [ -e "$D/$f" ] && mv "$D/$f" "$D/plan_prev_$K/"
+      done
+      say "previous plan logs kept in results/$DEMO/plan_prev_$K/"
+    fi
     echo "start_ns=$(python3 -c 'import time; print(time.monotonic_ns())') t_ho_s=$T_HO plan=/tools/traces/plan_stepC.csv signal=/tools/traces/signal_stepC.csv" > "$D/plan_pending.txt"
     docker exec cell python3 /tools/cellctl.py run --trace "$CD/trace_100M.csv" --cell 1 --out "$CD/cell_updates.csv" \
       --cell-trace "2:$CD/trace_100M.csv:$CD/cell_updates_B.csv" \

@@ -2652,3 +2652,16 @@ matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `sign
 - **The button did work:** the "Plan" click at 16:32:52 ran `demo-switch.sh plan` in the running demo (`switch_plan.csv` and `signal.csv` there, 8 switches, done 16:34:22). Its output file went to the old folder, the one the monitor was watching.
 - **Fix:** without DIR, the live loop re-checks the running demo every 5 s and follows it. The window says "now following …", or "no demo is on", and the button logs go to the followed folder.
 - **Test** (harness, Agg; the folder lookup forced to the old folder for the first two calls, so no click on the owner's running demo): the monitor drew `…192935Z`, then switched to `…193123Z`. It showed the owner's plan: 8 switches, D = 320 ms and one 340 ms, all below R = 1000 ms.
+
+## 2026-12-19 — Item 10b fix: "Plan" after "Long switch"
+- **Defect, found in review:** after a long switch the UE stays in cell 2, and `demo-switch.sh plan` (which starts in cell 1, per `plan_stepC.csv`) stopped with an error.
+- **Fix in `demo-switch.sh plan`:** if the UE is not in cell 1, it waits 2 s and switches back with T_HO = 0. The switch is logged as `switch_reset_<n>.csv` and drawn by the monitor.
+- **Second defect, found while testing:** a second plan in the same demo overwrote the first plan's logs. My own test overwrote the owner's 16:32 plan logs in `demo_20261219T193123Z` (demo data, not a measurement). From now on, the previous plan's files move to `plan_prev_<k>/` and the monitor still draws their switches.
+- **Third change:** a lock (`flock` on `.switch.lock` in the demo folder) allows one switch run at a time, so a button and a terminal command cannot overlap.
+- **Tests on the running demo** (`demo_20261219T193123Z`, drone on the ground):
+  - "long 0.3 s" then "plan": the reset ran (2→1, T_HO 0) and the plan ran its 8 switches, ending with the UE in cell 1;
+  - a second "plan" during the first was refused by the lock;
+  - the second plan's logs went to the main folder and the first plan's to `plan_prev_1/`;
+  - reset gap D = 20.2 ms, the probe spacing, so no visible gap;
+  - the first reset, without the 2 s wait, took the 340 ms of the preceding long switch into its window. That is why the wait was added.
+- T1 still md5 ce4602114e8c21686d7e07b4fa036348. shellcheck and pyflakes are clean.

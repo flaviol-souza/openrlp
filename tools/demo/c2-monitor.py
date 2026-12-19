@@ -66,7 +66,9 @@ def read_csv(path):
 # ---------- inputs ----------
 def switches(d):
     rows = []
-    for name in ["switch.csv", "switch_plan.csv"] + sorted(os.path.basename(p) for p in glob.glob(str(d / "switch_long_*.csv"))):
+    extra = (glob.glob(str(d / "plan_prev_*" / "switch_plan.csv")) + glob.glob(str(d / "switch_long_*.csv"))
+             + glob.glob(str(d / "switch_reset_*.csv")))
+    for name in ["switch.csv", "switch_plan.csv"] + sorted(os.path.relpath(p, d) for p in extra):
         for r in read_csv(d / name):
             if r.get("t_drop_on_ns") and r.get("t_drop_off_ns"):
                 rows.append({"from": int(r["from"]), "to": int(r["to"]), "t_ho_s": float(r["t_ho_s"]),
