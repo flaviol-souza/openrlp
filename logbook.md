@@ -2035,3 +2035,45 @@ The security section recommends a throwaway VM to reviewers.
 **Decision for the owner:**
 - (a) **Include condition B?** **Recommended: yes.** It costs 25 min on the same boot. It ties the paper data (shared) to the testbed's current default (bypass) that reviewers will run. Without B, that link rests on the n = 3 vs 2 M3.1 runs and the artifact test only.
 - **Date:** the owner chooses the boot, and reboots the host. The agent does not reboot.
+
+## 2026-12-19 — Item 8 pre-registration ACCEPTED (with condition B); session tools built and tested without measuring; guard G clarified before any run
+**Acceptance.** The owner accepted the pre-registration with condition B, and pushed it (`ae5b39a`) before any run.
+
+**Clarification of guard G** (written before any run, from the files of the 2026-12-04 runs):
+- `rls_types.txt` lists RLS type 6 (PDU transmission) **by frame size**. Besides the probe rows (154 B, 2450 per direction), it has small rows of other sizes: RRC system information and similar, 25–26 packets per run on 2026-12-04, and 22 in the 2026-12-18 artifact run.
+- G therefore reads as follows:
+  - the dominant type-6 size per direction is the probe; the size is the same in both directions, with 2450 ± 5 % packets;
+  - **at most 50 other type-6 packets** in total, about twice the 2026-12-04 value, so that telemetry or any other flow crossing the queue (hundreds of packets) fails G;
+  - 0 non-RLS packets.
+- The pass criteria P1–P3 are unchanged.
+
+**Tools:**
+- `tools/boot-compare.py`:
+  - `--guard <run>`;
+  - the verdict, with `--a1/--a2/--b` and P1/P2/P3 as pre-registered, the boot difference (flagged above 1.0 pp), pooled A, and B − A at step 2.
+  - It reuses `instrument_validity` from `m3-aggregate.py` and writes nothing into the runs.
+- `tools/m3-boot2-session.sh`:
+  - **preconditions:** a date other than 2026-12-04; **no `results/*/session.txt` with the current boot_id**; no run name taken (`_1.._6`, also as `DESCARTADA_`); AC power; `gtp5g` loaded. `--dry-run` stops after the preconditions.
+  - **session:** fresh stack, `check.sh` ALL OK, image manifests, the fixed order through `m3-repeat.sh` with `C2_CONTROL`, guard G after each run, renaming of an invalid run (results and manifests) to `DESCARTADA_`, one `_6` per condition, the aggregates, and the verdict in `data/manifests/m3b_<date>_verdict.txt`.
+
+**Tests** (no measurement; nothing written into `results/`):
+- **Guard G** on the real 2026-12-04 and 2026-12-18 runs: all 9 runs (5 rep, 3 ctl bypass, the 2026-12-18 artifact L run) are valid. The first version of G counted every size row and refused all of them. That was found by this test and fixed in the clarification above.
+- **Verdict on copies** (A2 = copies of the boot-1 runs with another boot_id, B = the 3 `m3_ctl` bypass runs): PASS, boot difference 0.00 pp, pooled 10 runs over 2 boots. B − A at step 2 is +0.138 ms, against a predicted +0.185 ms.
+- **Negative cases** on copies:
+
+  | Case | Result |
+  |---|---|
+  | one run at +12 % | FAIL (P1) |
+  | every run at +3 % | FAIL (P2) |
+  | extra flow on `ran` | excluded by G |
+  | non-RLS packets | excluded by G |
+  | `instrument_valid=0` | excluded |
+  | only 2 valid runs left | INCONCLUSIVE (P3) |
+
+- **Session script:**
+  - shellcheck is clean.
+  - `--dry-run` on the current boot stops, correctly: "this boot already has measurement runs" (the 2026-12-18 artifact runs).
+  - With the date 2026-12-04 it stops at once.
+  - **Mocked full session** in a scratch tree, with the stack and `m3-repeat.sh` stubbed and the real guard, aggregate and verdict: the right order; the tampered A3 is renamed `DESCARTADA_` (run and manifest) and replaced by `_6`; both aggregates and the verdict are written.
+
+**Next:** the owner reboots the host, and starts the session as below. The agent does not reboot.
