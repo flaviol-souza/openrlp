@@ -2587,3 +2587,11 @@ matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `sign
 **Open for the owner:**
 - **T3 on screen:** QGC and the monitor side by side; fly with `waypoints-pilot`; `demo-switch.sh plan` during the flight; then `long` in flight, to see the PX4 failsafe.
 - Confirm or replace the ITA altitude (646 m).
+
+## 2026-12-19 — Item 10b fix: live monitor crashed on the owner's screen (Qt plugin)
+- **Owner's report:** `python3 tools/demo/c2-monitor.py` aborted with "Could not load the Qt platform plugin xcb". The live mode used QtAgg.
+- **My test had missed it:** T2's live check ran with `QT_QPA_PLATFORM=offscreen`, which never loads the xcb plugin.
+- **Not reproduced from the agent's shell:** both QtAgg and TkAgg ran 15 s on DISPLAY :1 until the timeout. The owner's terminal environment differs, and the cause is not established.
+- **Fix:** the live mode now uses **TkAgg by default** (`--backend`, or `MPLBACKEND`). tkinter 8.6 ships with the host python3, and TkAgg does not use Qt at all. Checked on DISPLAY :1: it ran until the timeout.
+  - Not yet confirmed on the owner's terminal.
+- **QGC map zoom 150 m:** QGC keeps the map zoom in `~/.config/QGroundControl/QGroundControl.ini` (`[FlightMapPosition] FlightMapZoom`, now 16.67). It writes the file when QGC exits, and QGC was running. The agent did not edit it.

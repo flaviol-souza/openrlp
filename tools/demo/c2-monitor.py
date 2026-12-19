@@ -24,6 +24,7 @@ Usage:
   c2-monitor.py DIR --save fig.pdf   replay of any demo run or step C run directory, no screen needed
   c2-monitor.py DIR --gaps           print the gap D of every switch (CSV) and exit (used by test T1)
   options: --mode waypoints|stick (R; default waypoints) --ts MS (T_s, default 0) --source auto|probe|relay
+           --backend TkAgg (live GUI; default)
 """
 import argparse
 import csv
@@ -292,6 +293,9 @@ def main():
     ap.add_argument("--source", choices=("auto", "probe", "relay"), default="auto")
     ap.add_argument("--window", type=float, default=0.0, help="live: show only the last N s (0: everything)")
     ap.add_argument("--interval", type=float, default=0.5, help="live: redraw period (s)")
+    ap.add_argument("--backend", default=os.environ.get("MPLBACKEND", "TkAgg"),
+                    help="live: matplotlib GUI backend (default TkAgg: tkinter ships with python3; QtAgg can abort when "
+                         "a pip PyQt does not match the system Qt plugins)")
     a = ap.parse_args()
     d = Path(a.dir) if a.dir else default_dir()
     if not d.is_dir():
@@ -314,7 +318,10 @@ def main():
         fig.savefig(a.save, dpi=150)
         print(f"[monitor] wrote {a.save}")
         return 0
-    matplotlib.use("QtAgg", force=True)
+    try:
+        matplotlib.use(a.backend, force=True)
+    except ImportError as e:
+        sys.exit(f"[monitor] GUI backend {a.backend} not available ({e}); try --backend QtAgg, or use --save")
     import matplotlib.pyplot as plt  # noqa: F811  (re-import after the backend switch)
     fig = plt.figure(figsize=(6.4, 9.0))
     fig.canvas.manager.set_window_title("C2 monitor")
