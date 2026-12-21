@@ -16,7 +16,7 @@ Most files here were written for one milestone of the project (`m3-*`, `m4a-*`) 
 
 ## Self-tests (offline: no Docker, no testbed; run in CI)
 
-`artifact-evaluate-selftest.py`, `c2-gaps-selftest.py`, `cellctl-selftest.py`, `m4a-r3-evaluate-selftest.py`, `m4a-selftest.py`, `m4a-v2-selftest.py`, `m4a-v2p-selftest.py`, `perf-mode-selftest.sh`, and `signal-model.py selftest`. Python needs `numpy` and `pyyaml`.
+`artifact-evaluate-selftest.py`, `c2-gaps-selftest.py`, `cellctl-selftest.py`, `m4a-r3-evaluate-selftest.py`, `m4a-selftest.py`, `m4a-v2-selftest.py`, `m4a-v2p-selftest.py`, `perf-mode-selftest.sh`, and `signal-model.py selftest`. Python needs `numpy`, `pyyaml` and `scipy` (`c2-gap-aggregate.py`, called by `c2-gaps-selftest.py`).
 
 ## Run bookkeeping
 

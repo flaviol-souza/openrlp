@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - run: python3 -m pip install --user numpy==1.26.4 pyyaml==6.0.2
+      - run: python3 -m pip install --user numpy==1.26.4 pyyaml==6.0.2 scipy==1.15.2
       - run: |
           set -e
           for t in tools/*-selftest.py; do echo "== $t"; python3 "$t"; done
