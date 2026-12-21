@@ -37,6 +37,7 @@ v1 is the tool that goes to the SBRC 2027 Tools Track (Salão de Ferramentas): r
 | RLS control (heartbeats and SI) in a priority class | M3.1 | Done (2026-12-04): a separate class outside the data queue ("bypass"), not strict priority (logbook 2026-12-04) |
 | K cells and cell switch (H0), no load | M4a | Done with known limitations (2026-12-14) |
 | C2 interruption during a cell switch (one-way streams, survival time, modelled signal) | Step C | Done (2026-12-15) |
+| Signal-triggered switch: a cell plan compiled from a modelled flight under 3GPP rules (A3), run by the same actuator | Signal trigger | Phases 0–3 done, V2' passed (2026-12-16). Claim S (handovers only) in v1 if it passes by 2027-01-08, else after v1 (logbook 2026-12-21). Phase 4 (RLF, OUTAGE) and Experiment E: after v1 |
 | Pluggable load interface, validated only with constant UDP | M4c | Not included in v1 (optional; left out of the scope, 2026-12-19) |
 | Demo mode with QGroundControl | Demo | Done (2026-12-19, items 10 and 10b) |
 | Artifact package: badges README, evaluation VM, minimal test | Artifact | Done (2026-12-18/19, items 4–8) |

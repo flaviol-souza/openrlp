@@ -34,6 +34,7 @@ A v1 é a ferramenta que vai ao Salão de Ferramentas do SBRC 2027: C2 real de d
 | Host, núcleo 5G, drone sobre 5G, sonda validada, rádio dirigido por trace | M0–M3 | Concluído |
 | Controle do RLS (heartbeats e SI) numa classe de prioridade | M3.1 | A fazer |
 | K células e troca de célula (H0), sem carga | M4a | A fazer |
+| Troca disparada por sinal: plano de células compilado de um voo modelado com as regras do 3GPP (A3), executado pelo mesmo atuador | Disparo por sinal | Fases 0–3 feitas, V2' passou (16/12/2026). Reivindicação S (só trocas) na v1 se passar até 08/01/2027; senão, depois da v1 (logbook 21/12/2026). Fase 4 (RLF, OUTAGE) e Experimento E: depois da v1 |
 | Interface de carga plugável, validada só com UDP constante | M4c | Opcional: entra se couber no prazo |
 | Modo de demonstração com QGroundControl | Demo | A fazer |
 | Pacote do artefato: README de selos, VM de avaliação, teste mínimo | Artefato | A fazer |

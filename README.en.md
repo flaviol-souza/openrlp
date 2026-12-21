@@ -263,6 +263,7 @@ Copy `compose/subscribers/drone-001.json`, change `ueId`, `permanentKeyValue`, `
 | M3.1 | RLS control out of the data queue | done |
 | M4a | K cells and cell switch (H0), no load | done, with known limitations |
 | Step C | C2 interruption during a cell switch (one-way streams, survival time, modelled signal) | done |
+| Signal trigger | Cell plan compiled from a modelled flight under 3GPP rules (A3) | phases 0–3 done, V2' passed; claim S (handovers only) in v1 if it passes by 2027-01-08; phase 4 (RLF, OUTAGE) and Experiment E after v1 |
 | Demo | QGroundControl demonstration profile | v1 |
 | Artifact | Artifact README, evaluation VM, minimal test, tag `v1.0` | v1 |
 | M4c | Pluggable background-load interface | optional in v1 |

@@ -2724,3 +2724,27 @@ matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `sign
   - Artifact Done (items 4–8);
   - **M4c "Not included in v1".** It was optional and was never built; this is the agent's reading of the scope rule ("whatever does not pass leaves the scope"), **for the owner to confirm**.
 - **Left for the owner, outside this session:** the demo video, related work (item 11), the paper and its review by the advisors, and the final `v1.0` gate and tag.
+
+## 2026-12-21 — v1 scope amended: claim S (handover only) enters v1, time-boxed to 2027-01-08; offline viability check fixed before it runs; cleanup task added
+**Owner's decision (2026-12-21), amending the scope decision of 2026-12-18** (the last paragraph of "Deviation…", which put phase 4 and Experiment E after v1).
+- **In v1, if it passes by 2027-01-08: claim S.** A cell plan compiled by `tools/signal-model.py` (phase 1: A3 only, no RLF, no OUTAGE) from the main scenario `tools/signal-models/uma_av_3p5.yaml` is executed on the testbed by the validated actuator (`cellctl.py`, gated by R3, R3b2 and V2'). The check is event by event: each switch happens at its planned time, and its interruption D is classified as the plan predicts (violate / no violation / uncertain against R + T_s).
+- **Still after v1:** phase 4 (RLF, OUTAGE, V0-4/5/6, V1) and the rest of Experiment E (the offline sweep and the RLF configuration). Claim S is a slice of the Experiment E confirmation (spec §7), handovers only.
+- **Gate:** no PASS by 2027-01-08 → option A: the paper keeps claims L and I only, the signal trigger is "compiler implemented, validation ongoing", and whatever S produced is reported as it came out.
+- No Experiment E data exists, so this scope change is made before any result. The main scenario has not been compiled yet (phase 1 ran only toy cases).
+- **M4c:** "Not included in v1" (2026-12-19) stays as the agent's reading, still for the owner to confirm.
+
+**Arithmetic from the YAML, no run (it shapes the check below).** The compiler gives every handover the same interruption, so the predicted class depends on the mode and T_s, never on the event. Predicted D = interruption + 7 ms; the band is ±10 ms (`summarize` in `signal-model.py`).
+- With the main interruption, 40 ms (TR 36.777 HOExecutionDelay): D = 47 ms. Stick T_s = 0 (limit 40) is **uncertain**; every other mode and T_s is no violation. **No event can be predicted "violate".**
+- With the 62 ms variant (TS 38.133 bound, already in the YAML): D = 69 ms, so stick T_s = 0 is **violate** and the rest no violation.
+- So claim S needs the 62 ms variant (or a higher one) for the "violate" class to be tested at all. Which values S runs is fixed in its pre-registration, not after the check.
+
+**Offline viability check (model output, no testbed), fixed before running:**
+- Inputs: `uma_av_3p5.yaml` as committed, main trajectory (start 150 m beside the line of sites), seeds 1 to 5. **These five seeds are also the flights of claim S, whatever they produce**, so no flight is picked after seeing its plan.
+- Reported per seed: handover count, distinct cells, minimum time between events, ping-pong count, flight duration.
+- **Stop rule (go to option A):** the median handover count over seeds 1–5 is below 4, or any seed has two events closer than 0.5 s (the actuator would have to be changed, which v1 does not do).
+- **Not a stop, recorded:** more than 9 distinct cells. `cellctl` accepts at most 9 (`setup`, `--cells 1..9`). The way out, to be declared in the pre-registration: the plan maps each physical cell to one of two `tc` classes, alternating at every switch, and the log keeps both. The cell classes are interchangeable on this testbed (same capacity, no competing load), and the actuator does not change.
+
+**Cleanup task added to v1, before the freeze** (owner's request): wrong notes, unnecessary comments, unused code, forgotten tests, obsolete results. Rules:
+- An inventory first (read only); the owner approves the list; the changes go on their own branch.
+- Nothing in `results/` is deleted. Obsolete results are marked in the docs, invalid runs are renamed `DESCARTADA_*`. `third_party/` is not touched.
+- Scripts that produced published runs get behaviour-preserving edits only, each followed by the self-tests and the T1 md5 check. A script moves to `tools/history/` only if `reproduce.sh` and the README do not call it.
