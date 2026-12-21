@@ -28,6 +28,7 @@ Most files here were written for one milestone of the project (`m3-*`, `m4a-*`) 
 | `image-manifest.sh` | what each locally built image contains |
 | `quiet-session.sh`, `procload.py`, `perf-ab.sh` | measurement sessions alone on the host; host CPU load; CPU power-mode A/B |
 | `readme-check.py` | README against the artifact committee template |
+| `results-inventory.py` | read-only classification of `results/` (`docs/results-inventory.md`) |
 
 ## Milestone scripts (history; kept for the runs they produced)
 
