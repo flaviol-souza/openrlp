@@ -127,7 +127,7 @@ Todo parâmetro vem de um YAML versionado no repositório (`tools/signal-models/
   - número de eventos por tipo;
   - trocas de ida e volta (definição [H]: retorno à célula anterior em menos de `T_pp`);
   - tempo total sem dados;
-  - para cada modo e T_s, **violações previstas** = eventos com `interruption_ms` + 10 ms > R + T_s (os 10 ms são a banda do C-14b);
+  - para cada modo e T_s, **violações previstas** = eventos com `interruption_ms` + 10 ms > R + T_s (os 10 ms são a banda do C-14b); *(Nota, 21/12/2026: o código usa D previsto = `interruption_ms` + 7 ms com a faixa de ±10 ms em volta de R + T_s, gerando três classes; ver `summarize` em `tools/signal-model.py`.)*
   - violações por hora de voo.
 
 ---

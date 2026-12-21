@@ -107,7 +107,7 @@ tools/artifact-test.sh              # about 15 min (limit 30); stops the stack a
 | Check | What it runs | Passes when |
 |---|---|---|
 | (L) the abstract radio sets the C2 delay | `tools/m3-step.sh`: 1 Mb/s → 100 kb/s → 1 Mb/s | every step within ±10 % of its predicted added delay |
-| (I) a cell switch with a drop of T_HO interrupts the C2 for about T_HO | `tools/m4a-gap-run.sh`, stick mode (R = 40 ms), T_HO = 0, 100 and 300 ms, 8 switches each | the violation table of the paper (8 switches per row), and every interruption D within [drop window, window + 20 ms] (D ≤ 20 ms at T_HO = 0) |
+| (I) a cell switch with a drop of T_HO interrupts the C2 for D within [effective drop window, window + 10 ms] | `tools/m4a-gap-run.sh`, stick mode (R = 40 ms), T_HO = 0, 100 and 300 ms, 8 switches each | the violation table of the paper (8 switches per row), and every interruption D within [drop window, window + 20 ms] (D ≤ 20 ms at T_HO = 0) |
 
 The pass bands were fixed before any artifact run (`logbook.md`, 2026-12-18). They are wider than the paper's +10 ms so that the test also passes on the minimum sizing (4 vCPU); the +10 ms check is printed for information. An invalid run is kept as `DESCARTADA_<run>` and repeated once. Output: `results/artifact_<UTC>/summary.txt` and `fig_artifact.svg`. Artifact runs are not paper data. The gate is checked on synthetic data by `python3 tools/artifact-evaluate-selftest.py`.
 
@@ -264,9 +264,9 @@ Copy `compose/subscribers/drone-001.json`, change `ueId`, `permanentKeyValue`, `
 | M4a | K cells and cell switch (H0), no load | done, with known limitations |
 | Step C | C2 interruption during a cell switch (one-way streams, survival time, modelled signal) | done |
 | Signal trigger | Cell plan compiled from a modelled flight under 3GPP rules (A3) | phases 0–3 done, V2' passed; claim S (handovers only) after v1 (viability check STOP, 2026-12-21); phase 4 (RLF, OUTAGE) and Experiment E after v1 |
-| Demo | QGroundControl demonstration profile | v1 |
-| Artifact | Artifact README, evaluation VM, minimal test, tag `v1.0` | v1 |
-| M4c | Pluggable background-load interface | optional in v1 |
+| Demo | QGroundControl demonstration profile | done |
+| Artifact | Artifact README, evaluation VM, minimal test, tag `v1.0` | done; tag `v1.0` pending |
+| M4c | Pluggable background-load interface | not included in v1 |
 | After v1 | M4b application profiles, M4d load models, M5 θ₁, M6 θ₂, M7 USSF, M8 automation | planned |
 
 ## Known limitations

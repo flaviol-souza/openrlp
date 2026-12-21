@@ -98,6 +98,8 @@ while read -r MODE T REP <&3; do
 done 3< <(schedule)
 
 RUN_NAME="${PFX}_boot${BOOT}_down_final" "$ROOT/compose/down.sh" >/dev/null 2>&1
+# ls | grep kept as in the published runs: a glob would change the no-match case (literal pattern) and was not proved equivalent.
+# shellcheck disable=SC2010
 mapfile -t ALL < <(ls -d "$RES/${PFX}"_stick_t* "$RES/${PFX}"_waypoints_t* 2>/dev/null | grep -v "_down_")
 python3 "$ROOT/tools/c2-gap-aggregate.py" "$RES/${PFX}_boot${BOOT}_aggregate.md" "${ALL[@]}" | tail -40
 cp "$RES/${PFX}_boot${BOOT}_aggregate.md" "$RES/${PFX}_boot${BOOT}.txt" "$RES/${PFX}_boot${BOOT}_schedule.txt" \

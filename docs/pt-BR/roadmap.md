@@ -2,6 +2,8 @@
 
 Dec 3, 2026 · @Flavio
 
+> **Nota (21/12/2026):** esta tradução é do roadmap de 03/12/2026. Só a tabela de escopo da v1 abaixo foi atualizada; o estado completo e atual está em [`docs/roadmap.md`](../roadmap.md) (inglês).
+
 ## Objetivo e escopo
 
 O testbed emula uma rede 5G com rádio abstrato, por onde drones simulados (PX4) trocam C2 e payload com uma estação de solo. Ele existe para medir se a rede, preparando pelo plano de voo e agindo pelo KPI, mantém o enlace de comando dentro do requisito R com probabilidade de violação ≤ ε, gastando menos recurso que a reserva permanente.
@@ -32,12 +34,13 @@ A v1 é a ferramenta que vai ao Salão de Ferramentas do SBRC 2027: C2 real de d
 | Entra na v1 | Marco | Situação |
 | --- | --- | --- |
 | Host, núcleo 5G, drone sobre 5G, sonda validada, rádio dirigido por trace | M0–M3 | Concluído |
-| Controle do RLS (heartbeats e SI) numa classe de prioridade | M3.1 | A fazer |
-| K células e troca de célula (H0), sem carga | M4a | A fazer |
+| Controle do RLS (heartbeats e SI) numa classe de prioridade | M3.1 | Concluído (04/12/2026): classe separada fora da fila de dados, não prioridade estrita |
+| K células e troca de célula (H0), sem carga | M4a | Concluído com limitações conhecidas (14/12/2026) |
+| Interrupção do C2 numa troca de célula (fluxos de ida, tempo de sobrevivência, sinal modelado) | Passo C | Concluído (15/12/2026) |
 | Troca disparada por sinal: plano de células compilado de um voo modelado com as regras do 3GPP (A3), executado pelo mesmo atuador | Disparo por sinal | Fases 0–3 feitas, V2' passou (16/12/2026). Reivindicação S (só trocas): a checagem de viabilidade deu STOP, então fica para depois da v1 (logbook 21/12/2026). Fase 4 (RLF, OUTAGE) e Experimento E: depois da v1 |
-| Interface de carga plugável, validada só com UDP constante | M4c | Opcional: entra se couber no prazo |
-| Modo de demonstração com QGroundControl | Demo | A fazer |
-| Pacote do artefato: README de selos, VM de avaliação, teste mínimo | Artefato | A fazer |
+| Interface de carga plugável, validada só com UDP constante | M4c | Não incluído na v1 (opcional; fora do escopo, 19/12/2026) |
+| Modo de demonstração com QGroundControl | Demo | Concluído (19/12/2026, itens 10 e 10b) |
+| Pacote do artefato: README de selos, VM de avaliação, teste mínimo | Artefato | Concluído (18–19/12/2026, itens 4–8) |
 
 **Fora da v1:** modelos de carga (multidão ou outro pedido pelo coorientador, M4d); perfis de aplicação a partir da TS 22.125 e do SAIL (C1, M4b); θ₁ (M5), θ₂ (M6) e USSF (M7); mais de um drone; vídeo do payload.
 

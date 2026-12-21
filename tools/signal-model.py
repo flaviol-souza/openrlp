@@ -9,7 +9,6 @@ with its provenance (docs/3gpp-check.md); the model is a MODEL: geometry, propag
 Phase 1: A3 handovers only (no RLF/OUTAGE yet: spec 3.5 is phase 4).
 """
 import argparse
-import csv
 import hashlib
 import json
 import math
@@ -75,7 +74,7 @@ def summarize(cfg, res, seed):
             * res["eval_period_s"] * 1000,
             "los_links": int(sum(res["los"])), "links": len(res["los"]),
             "predicted_violations": pred,
-            "note": "predicted violation = interruption_ms + 10 ms (C-14b band) > R + T_s; MODEL output"}
+            "note": "predicted D = interruption_ms + 7 ms; violate if D > R + T_s + 10 ms, no_violation if D < R + T_s - 10 ms, else uncertain (C-14b band); MODEL output"}
 
 
 def write_outputs(cfg, res, seed, yaml_sha, out):

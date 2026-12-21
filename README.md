@@ -6,7 +6,7 @@
 
 **Abstract (draft).** Drone operations beyond visual line of sight (BVLOS) depend on a command-and-control (C2) link with known latency and availability. This artifact is a testbed that connects a simulated drone (PX4 SITL + Gazebo) to a ground control station (GCS) **only** through the user plane of a real 5G core (free5GC) and a simulated RAN (UERANSIM). The radio is abstract: one `tc` queue per cell, driven by a capacity trace. The testbed measures C2 delay and interruption at the application layer, with validated instruments. The artifact checks two claims of the paper:
 - **(L)** the abstract radio determines the C2 delay: every step is within ±10 % of the prediction, over 10 runs and 2 boots;
-- **(I)** a cell switch with a drop of duration T_HO interrupts the C2 for about T_HO, and the table of survival-time violations matches the prediction written before the measurements.
+- **(I)** a cell switch with a drop of duration T_HO interrupts the C2 for D within [effective drop window, window + 10 ms], and the table of survival-time violations matches the prediction written before the measurements.
 
 ![Testbed architecture](docs/img/architecture.svg)
 
@@ -193,7 +193,7 @@ tools/reproduce.sh --only L         # about 120 MB of data, about 1 min
   - In the 1 Mb/s steps (3.1 ms), the error follows the median of the reference probe, measured separately before the step. That median ranged from 0.39 to 0.66 ms on this boot; the correlation is −0.9. This is the likely cause, identified after the verdict.
   - The 100 kb/s step (31 ms) had mean errors of +0.25 % and +0.68 % (`logbook.md`, 2026-12-19, item 8).
 
-## Reivindicações #2 (I): a cell switch with a drop of T_HO interrupts the C2 for about T_HO
+## Reivindicações #2 (I): a cell switch with a drop of T_HO interrupts the C2 for D within [effective drop window, window + 10 ms]
 
 *(Claim #2.)* The interruption D is the largest gap between two received messages, in either direction, within ±2 s of a cell switch, measured with two one-way 200 Hz streams. A switch **violates** (R, T_s) if D > R + T_s, with R = 40 ms (stick mode) and survival time T_s ∈ {0, 100, 300, 1000} ms (3GPP TS 22.125 and TS 22.261).
 

@@ -7,3 +7,14 @@ jobs:
       - uses: actions/checkout@v4
       - run: shellcheck -x -S warning compose/*.sh host/*.sh tools/*.sh images/drone/entrypoint.sh
       - run: python3 -m py_compile tools/*.py
+  selftests:
+    # offline self-tests: no Docker, no testbed, a few seconds each (logbook 2026-12-21, cleanup)
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install --user numpy==1.26.4 pyyaml==6.0.2
+      - run: |
+          set -e
+          for t in tools/*-selftest.py; do echo "== $t"; python3 "$t"; done
+          echo "== signal-model selftest"; python3 tools/signal-model.py selftest
+          echo "== perf-mode selftest"; bash tools/perf-mode-selftest.sh

@@ -78,7 +78,6 @@ def plan(a):
           f"delta={d:.2f} m t_start={10.0 - (HALF_SPAN + d) / SPEED:.3f} s")
     for t, frm, tgt, sv, tv in sw:
         print(f"switch t={t:.3f}s cell {frm}->{tgt}: serving {sv:.2f} dBm, target {tv:.2f} dBm")
-    allv = [v for _, _, lv in rows for v in lv]
     print(f"switches={len(sw)} A->B={sum(1 for s in sw if s[1] == 1)} B->A={sum(1 for s in sw if s[1] == 2)} "
           f"lowest serving level at a switch {min(s[3] for s in sw):.2f} dBm")
 

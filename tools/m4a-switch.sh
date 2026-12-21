@@ -22,7 +22,6 @@ TRACE_S=80
 PROBE_S=$((TRACE_S + 8))
 RATE=200
 QLIM=50
-PLAN="step_plan"
 CAP_IMG="${CAP_IMG:-free5gc-compose-gcs}"
 OUT="$ROOT/results/$RUN"
 GRES="/results/$RUN"
