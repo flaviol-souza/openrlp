@@ -1,0 +1,10 @@
+seed  HO  other  cells  min_gap_s  ping_pong  duration_s
+   1  59      0     14       0.40          1       240.0
+   2  48      0     14       0.80          0       240.0
+   3  53      0     14       0.40          1       240.0
+   4  52      0     14       0.60          1       240.0
+   5  51      0     14       0.40          1       240.0
+median HO = 52  (stop if < 4)
+seeds with events closer than 0.5 s: [1, 3, 5]  (stop if any)
+seeds with more than 9 distinct cells: [1, 2, 3, 4, 5]  (recorded, not a stop)
+VERDICT: STOP (option A)

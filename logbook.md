@@ -2748,3 +2748,36 @@ matplotlib, on the host. It reads only files: the relay log, `switch.csv`, `sign
 - An inventory first (read only); the owner approves the list; the changes go on their own branch.
 - Nothing in `results/` is deleted. Obsolete results are marked in the docs, invalid runs are renamed `DESCARTADA_*`. `third_party/` is not touched.
 - Scripts that produced published runs get behaviour-preserving edits only, each followed by the self-tests and the T1 md5 check. A script moves to `tools/history/` only if `reproduce.sh` and the README do not call it.
+
+## 2026-12-21 — Claim S offline viability check: STOP under the rule fixed before the run → option A for v1
+Run after commit `b21606b` (rule fixed and committed first). `tools/s-viability.py results/s_viability_2026-12-21` (new, read-only analysis of `signal-model.py compile` outputs; MODEL output, no testbed). Manifest: `data/manifests/s_viability_2026-12-21/`. Tool output:
+
+```
+seed  HO  other  cells  min_gap_s  ping_pong  duration_s
+   1  59      0     14       0.40          1       240.0
+   2  48      0     14       0.80          0       240.0
+   3  53      0     14       0.40          1       240.0
+   4  52      0     14       0.60          1       240.0
+   5  51      0     14       0.40          1       240.0
+median HO = 52  (stop if < 4)
+seeds with events closer than 0.5 s: [1, 3, 5]  (stop if any)
+seeds with more than 9 distinct cells: [1, 2, 3, 4, 5]  (recorded, not a stop)
+VERDICT: STOP (option A)
+```
+
+- **Verdict: STOP.** Seeds 1, 3 and 5 have two events 0.40 s apart (one 10 ms-grid A3 evaluation chain after another). By the rule, **claim S leaves v1 and v1 goes with option A** (claims L and I; the signal trigger is "compiler implemented, validation ongoing").
+- **The rule is not changed after seeing the data.** Its 0.5 s threshold was [H], set as a guard for the actuator, not derived from a measurement of what `cellctl` can execute. Whether 0.4 s is executable is an open question for the after-v1 pre-registration, not a reason to reopen v1.
+- **Recorded, not claimed (model output):** 48 to 59 handovers in a 240 s, 4 km flight at 120 m (about 12 to 15 per km), at most 1 ping-pong per flight under the MTS 1 s definition, and 14 distinct cells per flight (above the 9 that `cellctl` accepts).
+- **For a claim S after v1, already known:** the cell-to-class mapping is needed (14 cells); the 62 ms interruption variant is needed for the "violate" class to be tested (entry above); the minimum event spacing must come from an actuator measurement.
+
+**Cleanup inventory (read only; for the owner to approve before any change):**
+1. **CI is red on `main`:** the last four pushes failed the `shellcheck` job. Three warnings: SC2010 (`ls | grep`) in `tools/m4a-gap-session.sh:101` and `tools/m4a-switch-session.sh:93`, SC2034 (`PLAN` unused) in `tools/m4a-switch.sh:25`. These scripts produced published runs, so behaviour-preserving edits only.
+2. **Unused code (pyflakes):** `tools/c2-gaps.py` imports `statistics` and `sys` without using them; `tools/signal-model.py` imports `csv`; `tools/signal-plan.py:81` assigns `allv` and never uses it.
+3. **Self-tests not in CI:** 8 (`artifact-evaluate`, `c2-gaps`, `cellctl`, `m4a-r3-evaluate`, `m4a`, `m4a-v2p`, `m4a-v2` and `perf-mode` self-tests) plus `signal-model.py selftest`. `cellctl-selftest.py` and `m4a-v2-selftest.py` are not mentioned outside the logbook.
+4. **Wrong or out-of-date notes:**
+   - `docs/pt-BR/roadmap.md`: M3.1, M4a, Demo and Artifact still "A fazer" (done in the English roadmap);
+   - `README.en.md` roadmap: Demo and Artifact "v1", M4c "optional in v1" (the English roadmap says done and not included);
+   - `README.en.md:110`, claim I: "interrupts the C2 for about T_HO" (what was measured is D within [window, window + 20 ms]);
+   - `tools/signal-model.py:78`: the summary note says "interruption + 10 ms > R + T_s", but the code predicts D = interruption + 7 ms with a ±10 ms band.
+5. **Results:** `results/` holds 527 folders (5.6 GB); 300 have no manifest (mostly sub-runs, dry runs and demos). They need a classification (published, superseded, demo, invalid), not deletion.
+6. **`tools/`:** separate the main path from the milestone scripts (`tools/README.md` or `tools/history/`).
