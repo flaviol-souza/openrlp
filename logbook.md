@@ -2781,3 +2781,10 @@ VERDICT: STOP (option A)
    - `tools/signal-model.py:78`: the summary note says "interruption + 10 ms > R + T_s", but the code predicts D = interruption + 7 ms with a ±10 ms band.
 5. **Results:** `results/` holds 527 folders (5.6 GB); 300 have no manifest (mostly sub-runs, dry runs and demos). They need a classification (published, superseded, demo, invalid), not deletion.
 6. **`tools/`:** separate the main path from the milestone scripts (`tools/README.md` or `tools/history/`).
+
+## 2026-12-21 — Post-hoc note on the claim S STOP (written AFTER the result); new standing pre-registration rule
+**Post hoc, labelled as such.** The STOP does not depend on the 0.5 s spacing threshold. With the main interruption, 40 ms (TR 36.777), the compiler predicts D = 47 ms for every handover. For stick at T_s = 0 (limit 40 ms) that falls in the ±10 ms "uncertain" band, and every other mode and T_s is "no violation". **The "violate" class is empty**, whatever the spacing threshold, so claim S as designed could not test the class that matters. Only the 62 ms variant (D = 69 ms) makes it non-empty. This was written in the scope entry above as arithmetic, before the run; it is restated here as the reason that carries the decision.
+- **Correction to the plan B proposal:** it said that claim S did not need phase 4. It does. A meaningful signal-triggered claim needs long events: RLF and OUTAGE (phase 4), or the stress interruptions (62, 100, 300 ms). The order stays: phase 4, then Experiment E, after v1.
+- **To check after v1, before any number is written (model output):** 12 to 15 handovers per km at 120 m, with events 0.4 s apart. Compare with the TR 36.777 mobility results used in phase 1, and count how many are between sectors of the same site or back-and-forth.
+
+**Standing rule for every pre-registration, from now on:** before compiling or running anything, write the **paper count of the predicted classes** (from the fixed parameters: interruption, R, T_s, the instrument band). If a class that the experiment means to test comes out empty, the design is wrong and is changed before any run. This sits beside the feasibility count already required.
