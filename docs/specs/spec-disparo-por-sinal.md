@@ -1,7 +1,7 @@
 # Especificação — Troca de célula disparada pelo modelo de sinal (opção 3)
 
 Destinatário: agente de implementação. Responsável pelas decisões: Flavio.
-Base: código de `uas-c2-5g-testbed` enviado em 2026-12-15 (`tools/cellctl.py`, `tools/signal-plan.py`, `tools/c2-gaps.py`, logbook até "Paper figures as scripts").
+Base: código do repositório (hoje OpenRLP) enviado em 2026-12-15 (`tools/cellctl.py`, `tools/signal-plan.py`, `tools/c2-gaps.py`, logbook até "Paper figures as scripts").
 Regra geral: **nada roda no testbed antes de o pré-registro (seção 7) estar commitado pelo responsável.** Valem as regras de sempre: não apagar `results/`, descartes viram `DESCARTADA_*`, nenhum nome de execução é reutilizado, nenhum artefato publicado é sobrescrito.
 
 Legenda: **[3GPP ⚠]** = vem de especificação 3GPP; o número exato da cláusula e a versão (Release 19, mesma política do M1) devem ser conferidos no documento e registrados no YAML de parâmetros antes do uso. **[H]** = hipótese de modelagem, escolhida por nós e declarada como tal.

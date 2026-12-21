@@ -40,7 +40,7 @@ The lab host has hardware virtualization (`/dev/kvm`), QEMU and enough free reso
 2. Create the VM: `host/qemu-test-vm.sh create ~/Downloads/ubuntu-22.04.5-live-server-amd64.iso`. The installer opens in a QEMU window. Choose a minimal install, create your user, and tick **Install OpenSSH server**; add no other package. **Wait until the install finishes**, choose "Reboot Now", log in, and run `uname -r` **inside the VM**. The Server installer's default LVM layout leaves about half of the disk unused (the installer's preflight then fails: 19 GB free on a 60 GB disk); extend it before the snapshot: `sudo lvextend -r -l +100%FREE /dev/ubuntu-vg/ubuntu-lv`, then `df -h /`. Nothing else: no `git clone`, no `apt`. If it shows 5.15, the attempt also exercises the HWE kernel stage (one extra reboot, counted in the time).
 3. Snapshot the clean system: `host/qemu-test-vm.sh snapshot`. It powers the VM off first, and it refuses if the disk holds less than 1 GB, i.e. if the OS was not installed.
 4. For each attempt: `host/qemu-test-vm.sh restore && host/qemu-test-vm.sh start`, wait about 30 s, then `ssh -p 2222 <user>@127.0.0.1`, and follow section 2. `start --gui` shows the console instead.
-5. Copy **all** results out before any `restore` or `destroy` (`restore` erases them): `mkdir -p ~/vm-results && scp -r -P 2222 '<user>@127.0.0.1:uas-c2-5g-testbed/results/*' ~/vm-results/`. The pattern `artifact_*` alone misses the `DESCARTADA_*` runs. Then archive what is evidence (install logs, the artifact summary) under `data/manifests/`; note that `.gitignore` ignores `*.log`, so add logs with `git add -f`.
+5. Copy **all** results out before any `restore` or `destroy` (`restore` erases them): `mkdir -p ~/vm-results && scp -r -P 2222 '<user>@127.0.0.1:openrlp/results/*' ~/vm-results/`. The pattern `artifact_*` alone misses the `DESCARTADA_*` runs. Then archive what is evidence (install logs, the artifact summary) under `data/manifests/`; note that `.gitignore` ignores `*.log`, so add logs with `git add -f`.
 6. When item 4 is closed: `host/qemu-test-vm.sh destroy --yes`.
 
 Do not run the VM during a measurement session. KVM and VirtualBox cannot hold VT-x at the same time; the script refuses to start while a VirtualBox VM runs.
@@ -51,11 +51,11 @@ Do not run the VM during a measurement session. KVM and VirtualBox cannot hold V
 2. Follow only the README. Today that is:
    ```bash
    sudo apt-get update && sudo apt-get install -y git
-   git clone --recurse-submodules https://github.com/flaviol-souza/uas-c2-5g-testbed.git
-   cd uas-c2-5g-testbed
+   git clone --recurse-submodules https://github.com/flaviol-souza/openrlp.git
+   cd openrlp
    ./host/install-ubuntu2204.sh
    ```
-3. If the installer says `REBOOT NEEDED`: `sudo reboot`, log in again, `cd uas-c2-5g-testbed`, run `./host/install-ubuntu2204.sh` again. The reboot counts in the time.
+3. If the installer says `REBOOT NEEDED`: `sudo reboot`, log in again, `cd openrlp`, run `./host/install-ubuntu2204.sh` again. The reboot counts in the time.
 4. **Stop the clock** when the installer prints `RESULT: PASS` (it ends with `ALL OK` and `SMOKE TEST PASSED`).
 5. Copy out `results/install_*.log` (one file per invocation) and record what is listed in section 4.
 

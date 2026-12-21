@@ -1,8 +1,12 @@
-# uas-c2-5g-testbed: a reproducible 5G testbed for the command-and-control (C2) link of BVLOS drones
+# OpenRLP: Checking Drone C2 Requirements under 5G Handover Interruptions
+
+**Required C2 Link Performance (RLP)** is the concept published by JARUS in 2016 (*Required C2 Link Performance (RLP) concept*) for the performance a drone's command-and-control (C2) link must deliver. OpenRLP checks drone C2 against RLP-style requirements: it replays 5G handover interruptions with controlled timing and duration over a real 5G core, and checks each one against a C2 requirement fixed before the measurement.
+
+**Roadmap in three verbs:** *check* (v1: interruptions set by a script, checked against R + T_s) → *predict from the signal* (after v1: cell switches compiled from a modelled 3GPP signal) → *prepare and act* (thesis: the network prepares from the flight plan and acts on the KPI).
 
 > Full reference, with every detail of the measurements: [`README.en.md`](README.en.md). This README follows the template of the SBRC artifact committee (CTA); its section headings are kept in Portuguese, exactly as in the template.
 
-**Paper (working title):** *A reproducible 5G testbed for measuring the latency and interruption of the C2 link of BVLOS drones*.
+**Paper:** *OpenRLP: Checking Drone C2 Requirements under 5G Handover Interruptions*.
 
 **Abstract (draft).** Drone operations beyond visual line of sight (BVLOS) depend on a command-and-control (C2) link with known latency and availability. This artifact is a testbed that connects a simulated drone (PX4 SITL + Gazebo) to a ground control station (GCS) **only** through the user plane of a real 5G core (free5GC) and a simulated RAN (UERANSIM). The radio is abstract: one `tc` queue per cell, driven by a capacity trace. The testbed measures C2 delay and interruption at the application layer, with validated instruments. The artifact checks two claims of the paper:
 - **(L)** the abstract radio determines the C2 delay: every step is within ±10 % of the prediction, over 10 runs and 2 boots;
@@ -28,7 +32,7 @@
 Repository layout:
 
 ```
-uas-c2-5g-testbed/
+openrlp/
 ├── host/              kernel modules (gtp5g via DKMS, sctp, tc), CPU power mode, installer
 ├── compose/           compose override, UE and gNB configs, subscribers, up / down / check
 ├── images/            drone (PX4 + Gazebo), gcs (MAVSDK, capture), cell (radio controller)
@@ -111,8 +115,8 @@ To **regenerate the figures** from the published data you only need bash, curl, 
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git
-git clone --recurse-submodules https://github.com/flaviol-souza/uas-c2-5g-testbed.git
-cd uas-c2-5g-testbed
+git clone --recurse-submodules https://github.com/flaviol-souza/openrlp.git
+cd openrlp
 ./host/install-ubuntu2204.sh            # --preflight-only: only checks the machine, changes nothing
 ```
 

@@ -1,4 +1,8 @@
-# uas-c2-5g-testbed
+# OpenRLP: Checking Drone C2 Requirements under 5G Handover Interruptions
+
+**Required C2 Link Performance (RLP)** is the concept published by JARUS in 2016 (*Required C2 Link Performance (RLP) concept*) for the performance a drone's command-and-control (C2) link must deliver. OpenRLP checks drone C2 against RLP-style requirements: it replays 5G handover interruptions with controlled timing and duration over a real 5G core, and checks each one against a C2 requirement fixed before the measurement.
+
+**Roadmap in three verbs:** *check* (v1: interruptions set by a script, checked against R + T_s) → *predict from the signal* (after v1: cell switches compiled from a modelled 3GPP signal) → *prepare and act* (thesis: the network prepares from the flight plan and acts on the KPI).
 
 > This is the full English reference. The artifact README for the SBRC Tools Showcase committee, in the committee's template (section headings kept in Portuguese, as the template names them), is [`README.md`](README.md).
 
@@ -59,7 +63,7 @@ The host scripts load kernel modules and change `/sys` through **privileged cont
 ## Repository layout
 
 ```
-uas-c2-5g-testbed/
+openrlp/
 ├── host/              kernel modules (gtp5g via DKMS, sctp, tc modules), CPU power mode
 ├── compose/           compose override, UE and gNB configs, subscribers, up / down / check
 ├── images/            drone (PX4 + Gazebo), gcs (MAVSDK, capture), cell (radio controller)
@@ -75,7 +79,7 @@ uas-c2-5g-testbed/
 Clone with the submodule:
 
 ```bash
-git clone --recurse-submodules https://github.com/flaviol-souza/uas-c2-5g-testbed.git
+git clone --recurse-submodules https://github.com/flaviol-souza/openrlp.git
 # or, in an existing clone:
 git submodule update --init --recursive
 ```
@@ -86,8 +90,8 @@ On a fresh Ubuntu 22.04 (native or full VM; see Requirements), as a normal user 
 
 ```bash
 sudo apt-get update && sudo apt-get install -y git
-git clone --recurse-submodules https://github.com/flaviol-souza/uas-c2-5g-testbed.git
-cd uas-c2-5g-testbed
+git clone --recurse-submodules https://github.com/flaviol-souza/openrlp.git
+cd openrlp
 ./host/install-ubuntu2204.sh            # --preflight-only: check the machine, change nothing
 ```
 

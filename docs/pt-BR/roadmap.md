@@ -163,10 +163,10 @@ São cinco componentes próprios; o resto é configuração de software pronto. 
 
 ## Estrutura do repositório e convenções
 
-O repositório é `uas-c2-5g-testbed` no GitHub, com a raiz achatada e o free5gc-compose como submódulo. Os dados brutos ficam fora do git; os manifestos com SHA-256 ficam dentro.
+O repositório é `openrlp` no GitHub (OpenRLP; renomeado em 21/12/2026, ver `logbook.md`), com a raiz achatada e o free5gc-compose como submódulo. Os dados brutos ficam fora do git; os manifestos com SHA-256 ficam dentro.
 
 ```
-uas-c2-5g-testbed/
+openrlp/
   README.md  README.en.md  VERSIONS.md  THIRD_PARTY.md  logbook.md  LICENSE  LICENSE-DATA
   host/              módulos do kernel (gtp5g no DKMS, sctp), modo de energia
   compose/           override do compose, configs do UE e do gNB, assinantes, up/down/check

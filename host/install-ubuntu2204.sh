@@ -2,8 +2,8 @@
 # install-ubuntu2204.sh — from a fresh Ubuntu 22.04 (native or full VM) to "ALL OK" and a flying smoke test.
 #
 # Run it from the cloned repository, as a normal user with sudo rights:
-#   git clone --recurse-submodules https://github.com/flaviol-souza/uas-c2-5g-testbed.git
-#   cd uas-c2-5g-testbed && ./host/install-ubuntu2204.sh
+#   git clone --recurse-submodules https://github.com/flaviol-souza/openrlp.git
+#   cd openrlp && ./host/install-ubuntu2204.sh
 #   ./host/install-ubuntu2204.sh --preflight-only     (only checks the machine; changes nothing)
 #
 # Stages (each timed; full log and summary in results/install_<UTC time>.log):
@@ -100,7 +100,7 @@ docker_stages() {
 if [ "${1:-}" = "--docker-stages" ]; then docker_stages; exit 0; fi
 PREFLIGHT_ONLY=0; [ "${1:-}" = "--preflight-only" ] && PREFLIGHT_ONLY=1
 T_START=$(date +%s)
-log "uas-c2-5g-testbed installer, repo $(git rev-parse --short HEAD 2>/dev/null || echo '?'), log $LOG"
+log "OpenRLP installer, repo $(git rev-parse --short HEAD 2>/dev/null || echo '?'), log $LOG"
 
 # ---------------------------------------------------------------- 0 preflight
 stage 0-preflight

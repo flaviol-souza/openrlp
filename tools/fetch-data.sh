@@ -21,7 +21,7 @@
 # Needs: curl (or C2_DATA_FROM), tar, sha256sum. No login: the releases are public.
 set -uo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-REPO_URL="${C2_REPO_URL:-https://github.com/flaviol-souza/uas-c2-5g-testbed}"
+REPO_URL="${C2_REPO_URL:-https://github.com/flaviol-souza/openrlp}"
 LIST="$ROOT/data/releases.sha256"
 DEST="${C2_DATA_DEST:-$ROOT/results}"
 FROM="${C2_DATA_FROM:-}"

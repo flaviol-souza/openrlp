@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use OpenRLP, please cite it as below."
+title: "OpenRLP: Checking Drone C2 Requirements under 5G Handover Interruptions"
+type: software
+authors:
+  - family-names: Souza
+    given-names: Flavio
+    affiliation: "Instituto Tecnológico de Aeronáutica (ITA)"
+repository-code: "https://github.com/flaviol-souza/openrlp"
+license: MIT
+keywords:
+  - 5G
+  - drone
+  - UAS
+  - command and control
+  - C2
+  - handover
+  - BVLOS
+  - free5GC
+  - testbed
+  - reproducibility
+abstract: >-
+  OpenRLP checks drone command-and-control (C2) against RLP-style requirements
+  (Required C2 Link Performance, JARUS 2016). It replays 5G handover
+  interruptions with controlled timing and duration over a real 5G core
+  (free5GC, UERANSIM, PX4 SITL) and checks each one against a C2 requirement
+  fixed before the measurement.
