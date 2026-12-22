@@ -1,0 +1,1 @@
+One cell switch (stick mode, T_HO = 100 ms): each tick is a received C2 message, per direction. The shaded band is the drop window applied by the controller; D is the largest gap between two received messages; the switch violates the requirement if D > R + T_s (here 40 ms, T_s = 0).
