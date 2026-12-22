@@ -6,7 +6,8 @@
 # 1. tools/fetch-data.sh downloads only the releases the figures need and checks every tarball against
 #    data/releases.sha256 and the release, and every run against its manifest in data/manifests/
 #    (claim L: data-m3 rep and ctl 1..5, data-m3b rep and byp 1..5, about 120 MB; the ctl and byp runs
-#    only feed the descriptive columns of tab_outliers; claim I: data-stepC, about 160 MB).
+#    only feed the descriptive columns of tab_outliers; claim I: data-stepC, about 160 MB; --only all also
+#    data-r3b2, about 60 MB, for the actuator start delay in numbers.tex).
 # 2. tools/figures/make_all.py draws the figures and writes the tables into <DEST>/figures/.
 # DEST defaults to results/; runs already there that verify are used as they are, nothing is overwritten.
 # Needs: bash, curl, tar, sha256sum, python3 with matplotlib. No Docker, no 5G stack, no login.
@@ -29,6 +30,9 @@ if [ "$ONLY" = L ] || [ "$ONLY" = all ]; then
 fi
 if [ "$ONLY" = I ] || [ "$ONLY" = all ]; then
   "$ROOT/tools/fetch-data.sh" data-stepC
+fi
+if [ "$ONLY" = all ]; then
+  "$ROOT/tools/fetch-data.sh" data-r3b2 data-r3b2.tar.gz   # actuator start delay for numbers.tex (make_numbers.py), about 60 MB
 fi
 if [ "$ONLY" = I ] || [ "$ONLY" = all ]; then
   # Claim I needs the gap analysis. It is recomputed here from the raw one-way streams with the current

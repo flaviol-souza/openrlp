@@ -17,7 +17,9 @@ import fig_residual  # noqa: E402
 import fig_signal_vs_distance  # noqa: E402
 import fig_signal_vs_gap  # noqa: E402
 import fig_step_delay  # noqa: E402
+import fig_switch_timeline  # noqa: E402
 import fig_violations  # noqa: E402
+import make_numbers  # noqa: E402
 import tab_outliers  # noqa: E402
 from common import DEFAULT_OUT, PREFIX  # noqa: E402
 
@@ -29,6 +31,8 @@ TARGETS = [
     ("I", "fig_violations + tab_violations.{csv,tex}", "data-stepC", "share of switches with D > R + T_s, 95 % CI"),
     ("I", "fig_residual", "data-stepC", "D minus the effective drop window, band [0, 10] ms"),
     ("I", "fig_signal_vs_gap", "data-stepC", "modelled signal vs C2 gap, one run"),
+    ("I", "fig_switch_timeline", "data-stepC", "one switch: messages, drop window, D, R + T_s (example fixed by rule)"),
+    ("all", "numbers.tex + numbers-check.md", "the tables above + data-r3b2 + files in git", "every number the paper quotes, with its source"),
     ("model", "fig_signal_vs_distance", "none (model only; thesis, not the Salao paper)", "signal level vs inter-site distance"),
 ]
 
@@ -51,5 +55,7 @@ if __name__ == "__main__":
         fig_signal_vs_gap.main(a.run, a.out)
         fig_violations.main(a.prefix, a.out)
         fig_residual.main(a.prefix, a.out)
+        fig_switch_timeline.main(a.out)
     if a.only == "all":
         fig_signal_vs_distance.main(a.out)
+        make_numbers.main(a.out)
