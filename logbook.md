@@ -2801,3 +2801,12 @@ VERDICT: STOP (option A)
 - **Changed:** READMEs (title, RLP definition in the first line, roadmap in three verbs: check → predict from the signal → prepare and act), repository layout and clone commands, `docs/vm-install-test.md`, both roadmaps, the spec header, `LICENSE-DATA`, installer comment and log line, `tools/fetch-data.sh` default URL; new `CITATION.cff` and `.zenodo.json`. The CI workflow holds no URL.
 - **Kept on purpose:** the old name in earlier entries of this logbook (history) and in the two VM artifact `summary.txt` copies under `data/manifests/artifact/` (recorded evidence whose SHA-256 is in this logbook; editing them would break it). The VM name `uas-c2-install-test` in `host/qemu-test-vm.sh` stays, because an existing VM disk lives under that path.
 - **Order:** the owner renames the repository on GitHub, then pushes. GitHub redirects the old URL, but `fetch-data.sh` uses the new one by default, so `reproduce.sh` needs the rename done first.
+
+## 2026-12-22 — Paper inputs: selection rule for the switch-timeline figure (fixed BEFORE the figure exists)
+The paper-inputs package (owner's request of 2026-12-22, branch `paper-inputs`) includes one figure with the timeline of a single cell switch: C2 messages over time, the drop window, the largest gap D and the line R + T_s. To avoid choosing an example after seeing it, the example is fixed here by rule, as the advisor suggested:
+- **Run:** `m4a_gap_c1_stick_t100_1` (step C, stick, T_HO = 100 ms; "first run" = suffix `_1`, the numbering of `tools/m4a-gap-session.sh`, not the execution order).
+- **Switch:** the first switch event of that run (`i = 1`, at t ≈ 10 s), both directions.
+- **Limit drawn:** R + T_s with R = 40 ms (stick) and T_s = 0.
+- **Window shown:** from 0.2 s before to 0.4 s after the effective start of the switch.
+- No other switch is plotted, and the rule is not changed after the figure is drawn.
+- **Disclosure:** the D values of this switch (110.50 ms GCS→drone, 105.31 ms drone→GCS) were seen once on 2026-12-22, while reading the format of `results/analysis/c2gaps/<run>/gaps.json`, before this entry. The rule above is the one the advisor proposed before that, so no choice was made on those values.
