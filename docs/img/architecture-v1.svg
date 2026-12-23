@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 620" width="1140" height="930" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="OpenRLP v1 architecture">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a9099"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2563eb"/></marker></defs>
+<rect width="760" height="620" fill="#ffffff"/>
+<text x="24" y="32" font-size="15" font-weight="600" fill="#1f2937" text-anchor="start">OpenRLP v1: drone C2 over a real 5G core, checked at every cell switch</text>
+<!-- 5G core -->
+<rect x="24" y="56" width="712" height="104" rx="8" fill="#f4f5f7" stroke="#8a9099" stroke-width="1"/>
+<text x="40" y="76" font-size="13" font-weight="600" fill="#1f2937" text-anchor="start">5G core (free5GC v4.3.0)</text>
+<text x="40" y="116" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">also running:</text>
+<text x="40" y="134" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">AUSF, UDM, UDR, NSSF, CHF</text>
+<rect x="322" y="96" width="92" height="48" rx="8" fill="#ffffff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="368" y="116" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">AMF</text>
+<text x="368" y="134" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="middle">access</text>
+<rect x="424" y="96" width="92" height="48" rx="8" fill="#ffffff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="470" y="116" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">SMF</text>
+<text x="470" y="134" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="middle">session</text>
+<rect x="526" y="96" width="92" height="48" rx="8" fill="#ffffff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="572" y="116" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">NRF</text>
+<text x="572" y="134" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="middle">registry</text>
+<rect x="628" y="96" width="92" height="48" rx="8" fill="#ffffff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="674" y="116" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">PCF</text>
+<text x="674" y="134" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="middle">policy</text>
+<!-- gNB node -->
+<rect x="24" y="196" width="376" height="196" rx="8" fill="#f4f5f7" stroke="#8a9099" stroke-width="1"/>
+<text x="40" y="220" font-size="13" font-weight="600" fill="#1f2937" text-anchor="start">gNB node</text>
+<rect x="40" y="232" width="344" height="32" rx="8" fill="#ffffff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="212" y="252" font-size="13" font-weight="400" fill="#1f2937" text-anchor="middle">nr-gnb (UERANSIM v4.3.0): real N2 and N3</text>
+<rect x="40" y="276" width="104" height="40" rx="8" fill="#ffffff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="92" y="292" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">Cell 1</text>
+<text x="92" y="308" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="middle">tc: DL + UL</text>
+<rect x="160" y="276" width="104" height="40" rx="8" fill="#ffffff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="212" y="292" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">Cell 2</text>
+<text x="212" y="308" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="middle">tc: DL + UL</text>
+<rect x="280" y="276" width="104" height="40" rx="8" fill="#ffffff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="332" y="292" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">Cell K</text>
+<text x="332" y="308" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="middle">tc: DL + UL</text>
+<rect x="40" y="328" width="344" height="48" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="212" y="348" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">Cell controller</text>
+<text x="212" y="366" font-size="11" font-weight="400" fill="#6b7280" text-anchor="middle">trace-driven capacity · hard cell switch* · logs t_sw</text>
+<!-- UPF and ground station -->
+<rect x="440" y="232" width="140" height="56" rx="8" fill="#ffffff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="510" y="254" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">UPF</text>
+<text x="510" y="272" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="middle">GTP-U (gtp5g)</text>
+<rect x="600" y="300" width="136" height="76" rx="8" fill="#ffffff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="668" y="322" font-size="13" font-weight="600" fill="#1f2937" text-anchor="middle">Ground station</text>
+<text x="668" y="340" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="middle">MAVSDK</text>
+<text x="668" y="356" font-size="11.5" font-weight="400" fill="#2563eb" text-anchor="middle">c2probe</text>
+<!-- drone -->
+<rect x="24" y="436" width="252" height="88" rx="8" fill="#ffffff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="40" y="460" font-size="13" font-weight="600" fill="#1f2937" text-anchor="start">Drone</text>
+<text x="40" y="478" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">nr-ue: C2 PDU session (own slice)</text>
+<text x="40" y="494" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">PX4 SITL + Gazebo (gz_x500)</text>
+<text x="40" y="510" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">MAVLink C2, <tspan fill="#2563eb">c2probe</tspan></text>
+<!-- OpenRLP checker -->
+<rect x="300" y="420" width="436" height="104" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="316" y="442" font-size="13" font-weight="600" fill="#1f2937" text-anchor="start">OpenRLP check (c2-gaps.py; live view: c2-monitor)</text>
+<text x="316" y="462" font-size="11.5" font-weight="400" fill="#374151" text-anchor="start">per switch and direction: D = largest gap between received</text>
+<text x="316" y="478" font-size="11.5" font-weight="400" fill="#374151" text-anchor="start">C2 messages in [t_sw − 0.5 s, t_end + 2 s]</text>
+<text x="316" y="498" font-size="11.5" font-weight="600" fill="#1f2937" text-anchor="start">violation if D &gt; R + T_s</text>
+<text x="316" y="514" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">R from TS 22.125 (stick 40 ms, waypoints 1 s); T_s: tolerance grid</text>
+<!-- 5G arrows -->
+<path d="M368 144V232" fill="none" stroke="#8a9099" stroke-width="1.25" marker-end="url(#a)"/>
+<path d="M470 144V232" fill="none" stroke="#8a9099" stroke-width="1.25" marker-end="url(#a)"/>
+<path d="M384 248H440" fill="none" stroke="#8a9099" stroke-width="1.25" marker-start="url(#a)" marker-end="url(#a)"/>
+<path d="M510 288V338H600" fill="none" stroke="#8a9099" stroke-width="1.25" marker-start="url(#a)" marker-end="url(#a)"/>
+<path d="M140 436V392" fill="none" stroke="#8a9099" stroke-width="1.25" marker-start="url(#a)" marker-end="url(#a)"/>
+<text x="376" y="184" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">N2</text>
+<text x="478" y="184" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">N4</text>
+<text x="412" y="240" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="middle">N3</text>
+<text x="518" y="326" font-size="11.5" font-weight="400" fill="#6b7280" text-anchor="start">N6</text>
+<text x="148" y="410" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">RLS over UDP 4997</text>
+<text x="148" y="424" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">= abstract radio</text>
+<!-- log arrows into the check -->
+<path d="M352 376V420" fill="none" stroke="#2563eb" stroke-width="1.25" stroke-dasharray="3 3" marker-end="url(#b)"/>
+<path d="M668 376V420" fill="none" stroke="#2563eb" stroke-width="1.25" stroke-dasharray="3 3" marker-end="url(#b)"/>
+<path d="M276 500H300" fill="none" stroke="#2563eb" stroke-width="1.25" stroke-dasharray="3 3" marker-end="url(#b)"/>
+<text x="360" y="402" font-size="11" font-weight="400" fill="#2563eb" text-anchor="start">switch log (t_sw)</text>
+<text x="660" y="402" font-size="11" font-weight="400" fill="#2563eb" text-anchor="end">receive logs</text>
+<!-- legend and notes -->
+<rect x="24" y="549" width="16" height="14" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="48" y="560" font-size="11.5" font-weight="400" fill="#1f2937" text-anchor="start">developed in OpenRLP</text>
+<rect x="216" y="549" width="16" height="14" rx="3" fill="#fff" stroke="#8a9099" stroke-width="1.25"/>
+<text x="240" y="560" font-size="11.5" font-weight="400" fill="#1f2937" text-anchor="start">off-the-shelf, configured</text>
+<path d="M408 556H440" fill="none" stroke="#2563eb" stroke-width="1.25" stroke-dasharray="3 3" marker-end="url(#b)"/>
+<text x="448" y="560" font-size="11.5" font-weight="400" fill="#1f2937" text-anchor="start">measurement logs</text>
+<text x="24" y="588" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">Networks: ran (UE ↔ gNB radio link), privnet (core, N2/N3/N4), dn (UPF ↔ ground station, N6).</text>
+<text x="24" y="606" font-size="11" font-weight="400" fill="#6b7280" text-anchor="start">* Hard cell switch: break-before-make; the UE's data is dropped for T_HO in both directions.</text>
+</svg>

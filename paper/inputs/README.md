@@ -7,10 +7,10 @@ Rules: excerpts are verbatim (byte-checked); every number in `numbers.tex` is co
 
 | Section | File | What it holds |
 |---|---|---|
-| 1 Intro | `figures/architecture.pdf` | the testbed in one picture (export of `docs/img/architecture.svg`) |
+| 1 Intro | `figures/architecture.pdf` | OpenRLP v1 in one picture (export of `docs/img/architecture-v1.svg`: only what exists in v1, plus the check D > R + T_s) |
 | 2 Problem & Requirements | `excerpts/s2-definitions.md` | step-C pre-registration (D, R, T_s, violation, C-3b prediction) and its result |
 | 2 Problem & Requirements | `provenance-R.md` | where R = 40 / 1000 ms and the T_s grid come from (TS 22.125 v19.2.0 Table 7.2-1; T_s: no norm) |
-| 3 Architecture | `figures/architecture.pdf` | components; the ones marked planned are listed below |
+| 3 Architecture | `figures/architecture.pdf` | components, interfaces and the measurement logs that feed the check; nothing planned is drawn |
 | 4 Measurement & Reproducibility Controls | `excerpts/s4-controls.md` | V2 and its infeasibility, V2', R3, R3b (T_HO = 0 defect), R3b2, the 2026-12-18 deviation, data releases (item 6) |
 | 4 Measurement & Reproducibility Controls | `figures/fig_switch_timeline.pdf` (+ `.caption.txt`) | one switch: messages, drop window, D, R + T_s (example fixed by rule before drawing) |
 | 5.1 Artifact / instrument | `excerpts/s5-artifact.md` | items 4 (clean VM, failed attempts), 5 (artifact test, both tool defects), 6 (identical reproduction) |
@@ -29,9 +29,9 @@ Rules: excerpts are verbatim (byte-checked); every number in `numbers.tex` is co
 | all | `numbers-check.md` | each macro against the value already published; differences listed and explained |
 | all | `numbers-manual.md` | numbers with a source but not recomputable from the releases |
 
-## Components marked "planned" in the architecture figure
+## Architecture figure: v1 only
 
-USS (script, dashed box), USSF in the 5G core, "QoS requests" (core → PCF), the θ₁ AF session with QoS and the edge agent θ₁, θ₂ in the cell controller, and the background load per cell (M4c, not in v1). The legend reads "planned (not in v1)".
+The paper figure (`docs/img/architecture-v1.svg`, logbook 2026-12-23) shows only what exists in v1. The planned parts (USS, USSF, the θ₁ edge agent, θ₂, background load) are left out; they stay in the README figure `docs/img/architecture.svg`, dashed and marked "(planned)". USSF is the thesis's own network function, in the style of the 3GPP UAS NF; it is not a 3GPP name.
 
 ## How to regenerate
 
@@ -40,7 +40,7 @@ tools/reproduce.sh --only all            # fetches data-m3, data-m3b, data-stepC
 tools/paper-excerpts.py check            # every excerpt byte-identical to the logbook lines it names
 ```
 
-`numbers.tex`, `numbers-check.md` and the files in `figures/` named `fig_*` / `tab_*` are snapshots of `results/figures/` from a fresh clone (logbook 2026-12-22). `architecture.pdf` is a headless Chrome print of `docs/img/architecture.svg`; `demo-monitor.pdf` comes from a demo run that is in no release.
+`numbers.tex`, `numbers-check.md` and the files in `figures/` named `fig_*` / `tab_*` are snapshots of `results/figures/` from a fresh clone (logbook 2026-12-22). `architecture.pdf` is a headless Chrome print of `docs/img/architecture-v1.svg`; `demo-monitor.pdf` comes from a demo run that is in no release.
 
 ## Tasks for the owner
 

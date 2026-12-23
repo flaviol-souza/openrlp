@@ -30,7 +30,8 @@ Needs `bash`, `curl`, `tar`, `sha256sum` and `python3` with `matplotlib`. It run
 | `fig_residual.{pdf,png}`, `fig_residual.csv` | **I** | `data-stepC` | same | D minus the effective drop window for each switch and direction, with the band [0, 10] ms |
 | `fig_signal_vs_gap.{pdf,png}` | **I**, supporting | `data-stepC` | `m4a_gap_c1_stick_t300_1` | modelled signal level against the measured C2 gap on one time axis |
 | `fig_signal_vs_distance.{pdf,png}` | model only (thesis, not the Salão paper) | none | none | signal level against inter-site distance |
-| `docs/img/architecture.svg` | none | none | none | testbed architecture, drawn by hand, no data |
+| `docs/img/architecture.svg` | none | none | none | testbed architecture with the planned parts, drawn by hand, no data |
+| `docs/img/architecture-v1.svg` | none | none | none | v1 only, with the check D > R + T_s (paper figure), drawn by hand, no data |
 
 `python3 tools/figures/make_all.py --list` prints this list.
 

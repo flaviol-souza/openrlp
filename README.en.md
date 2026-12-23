@@ -16,7 +16,7 @@ A simulated drone (PX4 SITL + Gazebo) talks to a ground control station (GCS) **
 
 ![Testbed architecture](docs/img/architecture.svg)
 
-Solid boxes exist in v1; dashed boxes marked *(planned)* (USS, USSF, θ₁ edge agent, θ₂, background load) are outside v1. The core and the gNB are real at the protocol level (N2, N3, N4, N6); only the radio is abstract.
+Solid boxes exist in v1; dashed boxes marked *(planned)* (USS, USSF, θ₁ edge agent, θ₂, background load) are outside v1. USSF is the thesis's own network function, not a 3GPP name. The core and the gNB are real at the protocol level (N2, N3, N4, N6); only the radio is abstract. A v1-only version, with the check D > R + T_s and the logs that feed it, is [`docs/img/architecture-v1.svg`](docs/img/architecture-v1.svg).
 
 - **The UE has no path to the GCS except the 5G user plane.** Three Docker networks: `ran` (UE ↔ gNB radio link, UDP/4997), `privnet` (core, N2/N3/N4), `dn` (UPF ↔ GCS, N6). `ue` is only on `ran`; `gcs` is only on `dn`. The topology enforces this, not a route someone must remember.
 - The PX4 container shares the network namespace of the `ue` container (`network_mode: service:ue`), like an onboard computer behind a modem.
